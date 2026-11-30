@@ -19,10 +19,11 @@ def _run(launcher: str, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-# restServer and mainServer are left out: they connect to the
-# configuration database when they import their server modules.
+# mainServer is left out: it connects to the configuration database when
+# it imports its server module.
 @pytest.mark.parametrize(
-    "launcher", ["copy", "deploy", "export", "import", "manage", "setup"]
+    "launcher",
+    ["copy", "deploy", "export", "import", "manage", "restServer", "setup"],
 )
 def test_launcher_help_prints_options_and_exits_with_1(launcher: str) -> None:
     result = _run(launcher, "--help")

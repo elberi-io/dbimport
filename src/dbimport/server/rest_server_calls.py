@@ -415,7 +415,7 @@ class DBCalls:
         # 		logging.basicConfig(format=logFormat, level=logging.INFO)
         # 		logPropagate = True
 
-        self.logger = "gunicorn.error"
+        self.logger = "restServer"
         log = logging.getLogger(self.logger)
         log.debug("Executing dbimport.server.rest_server_calls.__init__()")
 

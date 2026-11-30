@@ -64,7 +64,7 @@ def verify_password(password, hashed_password):
         return False
 
 
-logger = "gunicorn.error"
+logger = "restServer"
 log = logging.getLogger(logger)
 
 tags_metadata = [

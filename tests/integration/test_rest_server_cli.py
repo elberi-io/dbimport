@@ -1,6 +1,7 @@
 import contextlib
 import json
 import os
+import re
 import signal
 import socket
 import ssl
@@ -22,13 +23,21 @@ from cryptography.x509.oid import NameOID
 from tests.configdb import REPO_ROOT
 
 REST_SERVER = REPO_ROOT / "bin" / "restServer"
+# Time, level and logger name of a line in the --debug format.
+LOG_LINE = re.compile(
+    r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,\d{3} [A-Z]+ (\S+) ", re.MULTILINE
+)
 
 
 @dataclass
 class Server:
-    process: subprocess.Popen[str]
+    process: subprocess.Popen[bytes]
     url: str
     logdir: Path
+    output_file: Path
+
+    def output(self) -> str:
+        return self.output_file.read_text()
 
     def get(self, path: str) -> tuple[int, str]:
         context = ssl.create_default_context()
@@ -42,8 +51,16 @@ class Server:
     def stop(self) -> tuple[int, str]:
         """Sends SIGTERM and returns the exit code and the output."""
         self.process.send_signal(signal.SIGTERM)
-        output, _ = self.process.communicate(timeout=60)
-        return self.process.returncode, output
+        self.process.wait(timeout=60)
+        return self.process.returncode, self.output()
+
+    def end(self) -> str:
+        """Kills the process group and returns the output; workers outlive
+        a killed main process."""
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(self.process.pid, signal.SIGKILL)
+        self.process.wait()
+        return self.output()
 
 
 def _write_certificate(directory: Path) -> tuple[Path, Path]:
@@ -85,8 +102,7 @@ def _wait_until_answering(server: Server) -> None:
     deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         if server.process.poll() is not None:
-            output, _ = server.process.communicate()
-            pytest.fail(f"restServer ended early:\n{output}")
+            pytest.fail(f"restServer ended early:\n{server.end()}")
         try:
             server.get("/status")
             return
@@ -96,15 +112,19 @@ def _wait_until_answering(server: Server) -> None:
 
 
 @pytest.fixture
-def start_server(
+def launch_server(
     clean_config_db: None, tmp_path: Path
-) -> Iterator[Callable[[str], Server]]:
-    """Starts bin/restServer with an action, 2 workers, TLS and a free
-    port; the server is killed after the test if it still runs."""
+) -> Iterator[Callable[..., Server]]:
+    """Starts bin/restServer with the arguments, 2 workers, TLS and a free
+    port, without waiting for it; the server is killed after the test if
+    it still runs."""
     started: list[Server] = []
 
-    def _start(action: str) -> Server:
-        keyfile, certfile = _write_certificate(tmp_path)
+    def _launch(
+        *arguments: str, keyfile: Path | None = None, certfile: Path | None = None
+    ) -> Server:
+        if keyfile is None or certfile is None:
+            keyfile, certfile = _write_certificate(tmp_path)
         port = _free_port()
         settings = {
             "DBIMPORT_SERVER__RESTSERVER_ADDRESS": "127.0.0.1",
@@ -114,32 +134,43 @@ def start_server(
             "DBIMPORT_SERVER__RESTSERVER_CERTFILE": str(certfile),
             "DBIMPORT_SERVER__LOGDIR": str(tmp_path),
         }
-        process = subprocess.Popen(
-            [sys.executable, str(REST_SERVER), action],
-            env={**os.environ, **settings},
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            start_new_session=True,
-        )
-        server = Server(process, f"https://127.0.0.1:{port}", tmp_path)
+        # A file, not a pipe: a pipe nobody reads blocks a server that
+        # writes much.
+        output_file = tmp_path / f"output-{len(started)}.txt"
+        with output_file.open("wb") as output:
+            process = subprocess.Popen(
+                [sys.executable, str(REST_SERVER), *arguments],
+                env={**os.environ, **settings},
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        server = Server(process, f"https://127.0.0.1:{port}", tmp_path, output_file)
         started.append(server)
+        return server
+
+    yield _launch
+    for server in started:
+        server.end()
+
+
+@pytest.fixture
+def start_server(launch_server: Callable[..., Server]) -> Callable[..., Server]:
+    """Starts bin/restServer like launch_server and waits until it answers."""
+
+    def _start(*arguments: str) -> Server:
+        server = launch_server(*arguments)
         _wait_until_answering(server)
         return server
 
-    yield _start
-    # Workers outlive a killed main process and keep the output pipe open,
-    # so the whole process group goes.
-    for server in started:
-        with contextlib.suppress(ProcessLookupError):
-            os.killpg(server.process.pid, signal.SIGKILL)
-        server.process.communicate()
+    return _start
 
 
-def test_rest_server_no_daemon_answers_status_over_tls(
-    start_server: Callable[[str], Server],
+@pytest.mark.parametrize("action", ["run", "noDaemon"])
+def test_rest_server_foreground_answers_status_over_tls(
+    start_server: Callable[..., Server], action: str
 ) -> None:
-    server = start_server("noDaemon")
+    server = start_server(action)
 
     status, body = server.get("/status")
 
@@ -147,11 +178,73 @@ def test_rest_server_no_daemon_answers_status_over_tls(
     assert json.loads(body)["status"] == "ok"
 
 
-def test_rest_server_no_daemon_ends_with_0_on_sigterm(
-    start_server: Callable[[str], Server],
+@pytest.mark.parametrize("action", ["run", "noDaemon"])
+def test_rest_server_foreground_ends_with_0_on_sigterm(
+    start_server: Callable[..., Server], action: str
 ) -> None:
-    server = start_server("noDaemon")
+    server = start_server(action)
 
     returncode, _ = server.stop()
 
     assert returncode == 0
+
+
+def test_rest_server_run_logs_to_stdout_and_the_log_files(
+    start_server: Callable[..., Server],
+) -> None:
+    server = start_server("run")
+    server.get("/status")
+
+    _, output = server.stop()
+
+    server_log = (server.logdir / "restServer.log").read_text()
+    access_log = (server.logdir / "restServer_access.log").read_text()
+    assert "Application startup complete" in server_log
+    assert "GET /status" in access_log
+    assert "Application startup complete" in output
+    assert "GET /status" in output
+
+
+def test_rest_server_no_daemon_warns_that_it_is_deprecated(
+    start_server: Callable[..., Server],
+) -> None:
+    server = start_server("noDaemon")
+
+    _, output = server.stop()
+
+    assert "restServer noDaemon is deprecated, use restServer run" in output
+
+
+def test_rest_server_run_with_a_key_of_another_certificate_ends_with_1(
+    launch_server: Callable[..., Server], tmp_path: Path
+) -> None:
+    other = tmp_path / "other"
+    other.mkdir()
+    keyfile, _ = _write_certificate(other)
+    _, certfile = _write_certificate(tmp_path)
+
+    server = launch_server("run", keyfile=keyfile, certfile=certfile)
+    try:
+        returncode = server.process.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        pytest.fail(f"restServer still runs:\n{server.end()}")
+
+    assert returncode == 1
+    assert "restServer_keyfile" in server.output()
+
+
+def test_rest_server_run_debug_logs_only_dbimport_and_uvicorn(
+    start_server: Callable[..., Server],
+) -> None:
+    server = start_server("run", "--debug")
+    server.get("/status")
+    server.stop()
+
+    server_log = (server.logdir / "restServer.log").read_text()
+    loggers = set(LOG_LINE.findall(server_log))
+    assert "uvicorn.error" in loggers
+    assert {
+        name
+        for name in loggers
+        if name not in ("restServer", "root") and not name.startswith("uvicorn")
+    } == set()
