@@ -168,7 +168,6 @@
   "src/dbimport/server/daemon.py": {
     "E711": 4,
     "E712": 2,
-    "E722": 1,
     "F841": 1,
     "G002": 1,
     "UP031": 3

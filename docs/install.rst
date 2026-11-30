@@ -248,18 +248,13 @@ CDP/CDH::
 DBImport Server
 --------------------
 
-The server part of DBImport handles Atlas auto discovery of remote RDBMS schemas and the asynchronous copy of data between two or more DBImport instances. It also contains a simple REST interface in order to query the status of the DBImport Server for monitoring purposes.
+The server part of DBImport (*mainServer*) handles Atlas auto discovery of remote RDBMS schemas and the asynchronous copy of data between two or more DBImport instances. The REST server (*restServer*) answers the requests of the web UI. Both run in the foreground under a service manager; :doc:`servers` describes how to run them and gives systemd units.
 
-The REST server for the web UI runs in the foreground under a service manager; :doc:`servers` describes how to run it and gives a systemd unit.
-
-Two directories is required for the DBImport server. One for log files and where the pid file should be written. These are configured in the DBImport configurarion file in the [Server] section. Please create these two directories and change permission to the user running the DBImport server. For default user and path, the following can be used::
+The servers write their log files to the directory *logdir* in the [Server] section of the configuration file. Create it and give it to the user running the servers. For the default user and path, the following can be used::
 
         mkdir /var/log/dbimport
-        mkdir /var/run/dbimport
         chown dbimport /var/log/dbimport
-        chown dbimport /var/run/dbimport
         chmod 700 /var/log/dbimport
-        chmod 700 /var/run/dbimport
 
 **distcp configuration for multi instance ingestion**
 
@@ -298,7 +293,7 @@ To go back to an earlier version of DBImport, run *setup --downgradeDB* with the
 
 If you deploy DAGs to another DBImport instance (*deploy --deployTarget*), upgrade that instance too: *deploy* stops with an error while the two configuration databases are at different schema revisions.
 
-*restServer* runs in the foreground only in versions after 1.00.006 (ADR-0008): start it with *restServer run* from a service manager such as systemd (see :doc:`servers`). *restServer start*, *stop*, *restart* and *status* end with an error, and gunicorn is no longer used.
+*restServer* and *mainServer* run in the foreground only in versions after 1.00.006 (ADR-0008): start them with *restServer run* and *mainServer run* from a service manager such as systemd (see :doc:`servers`). Their actions *start*, *stop*, *restart* and *status* end with an error. The *pidfile* setting in the [Server] section is no longer used and can be removed, and gunicorn and the daemons package are no longer used.
 
 When upgrading from 1.00.006 or earlier: the code moved from *bin/* into the *dbimport* package and the web UI from *bin/Server/html* to *ui*. Change *root* in *conf/webserver.cfg* to */usr/local/dbimport/ui/dist* (see *conf/webserver.cfg.dist*) and build the UI again with *setup --buildHTML*.
 

@@ -19,10 +19,10 @@ import getopt
 import os
 import ssl
 import sys
-from typing import Any
 
 import uvicorn
 
+from dbimport.cli.server_logging import logging_config
 from dbimport.common import constants as constant
 from dbimport.settings import get_settings
 
@@ -42,55 +42,6 @@ def print_help():
     print("  -v, --debug        Turn on extensive debug output.")
     print("  -V, --version      Displays the version of DBImport")
     sys.exit(1)
-
-
-def logging_config(logdir: str, debug: bool) -> dict[str, Any]:
-    """Logging of the REST server as a logging.config.dictConfig dict.
-
-    uvicorn applies it in every worker process. Messages go to stdout and
-    to <logdir>/restServer.log, the access log to stdout and to
-    <logdir>/restServer_access.log. The files are reopened when logrotate
-    moves them. debug raises only the loggers restServer and uvicorn to
-    DEBUG; the root logger stays at INFO, as libraries such as botocore
-    log request and response bodies at DEBUG.
-    """
-    if debug:
-        log_format = "%(asctime)s %(levelname)s %(name)s %(funcName)s - %(message)s"
-    else:
-        log_format = "%(asctime)s %(levelname)s - %(message)s"
-    level = "DEBUG" if debug else "INFO"
-    return {
-        "version": 1,
-        "disable_existing_loggers": False,
-        "formatters": {"default": {"format": log_format}},
-        "handlers": {
-            "stdout": {
-                "class": "logging.StreamHandler",
-                "formatter": "default",
-                "stream": "ext://sys.stdout",
-            },
-            "file": {
-                "class": "logging.handlers.WatchedFileHandler",
-                "formatter": "default",
-                "filename": os.path.join(logdir, "restServer.log"),
-            },
-            "access_file": {
-                "class": "logging.handlers.WatchedFileHandler",
-                "formatter": "default",
-                "filename": os.path.join(logdir, "restServer_access.log"),
-            },
-        },
-        "loggers": {
-            "restServer": {"level": level},
-            "uvicorn": {"level": level},
-            "uvicorn.access": {
-                "handlers": ["stdout", "access_file"],
-                "level": level,
-                "propagate": False,
-            },
-        },
-        "root": {"handlers": ["stdout", "file"], "level": "INFO"},
-    }
 
 
 def main(argv):
@@ -177,7 +128,14 @@ def main(argv):
         workers=settings.restserver_workers,
         ssl_keyfile=settings.restserver_keyfile,
         ssl_certfile=settings.restserver_certfile,
-        log_config=logging_config(settings.logdir, debug),
+        log_config=logging_config(
+            os.path.join(settings.logdir, "restServer.log"),
+            debug,
+            debug_loggers=("restServer", "uvicorn"),
+            separate_files={
+                "uvicorn.access": os.path.join(settings.logdir, "restServer_access.log")
+            },
+        ),
         timeout_graceful_shutdown=GRACEFUL_SHUTDOWN_SECONDS,
     )
 

@@ -23,7 +23,6 @@ dependencies = [
     "charset-normalizer==3.5.2",
     "click==8.5.0",
     "cryptography==50.0.2",
-    "daemons==1.3.2",
     "decorator==5.3.1",
     "dnspython==2.9.2",
     "ecdsa==0.19.2",
@@ -46,7 +45,6 @@ dependencies = [
     "packaging==26.3",
     "pandas==2.2.1",
     "pendulum==3.3.0",
-    "psutil==7.2.2",
     "pure-sasl==0.6.2",
     "pure-transport==0.2.0",
     "pyasn1==0.6.5",
@@ -168,7 +166,7 @@ ignore = ["N815"]
 "src/dbimport/operations/import_operations.py" = ["B904", "B905", "E711", "E712", "E722", "F841", "G002", "UP031"]
 "src/dbimport/schedule/airflow_dags.py" = ["B904", "DTZ007", "E711", "E712", "E722", "F841", "G002", "UP031"]
 "src/dbimport/server/atlas_discovery.py" = ["E711", "E712", "E722", "F841", "G002", "UP031"]
-"src/dbimport/server/daemon.py" = ["E711", "E712", "E722", "F841", "G002", "UP031"]
+"src/dbimport/server/daemon.py" = ["E711", "E712", "F841", "G002", "UP031"]
 "src/dbimport/server/rest_server.py" = ["B904", "E711", "E712", "N803"]
 "src/dbimport/server/rest_server_calls.py" = ["B904", "E711", "E712", "E722", "F841", "G002", "UP031"]
 "src/dbimport/catalog/glue.py" = ["B904", "E712", "F841", "UP031"]
@@ -313,14 +311,12 @@ module = [
     "TCLIService.*",
     "boto3.*",
     "botocore.*",
-    "daemons.*",
     "jaydebeapi",
     "jose.*",
     "jpype.*",
     "kafka.*",
     "pam",
     "pandas.*",
-    "psutil",
     "puretransport.*",
     "pyhive.*",
     "pyspark.*",

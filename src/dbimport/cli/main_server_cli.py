@@ -16,24 +16,24 @@
 # under the License.
 
 import getopt
-import logging
+import logging.config
 import os
+import signal
 import sys
 
-import psutil
-
+from dbimport.cli.server_logging import logging_config
 from dbimport.common import constants as constant
 from dbimport.server import daemon
 from dbimport.settings import get_settings
+
+UNIT = "dbimport-main-server"
 
 
 def print_help():
     print("Usage: ./mainServer <action> <options>")
     print("Actions:")
-    print("  start              Start the DBImport Main server")
-    print("  stop               Stop the DBImport Main server")
-    print("  restart            Restart the DBImport Main server")
-    print("  status             Check status of DBImport Main server")
+    print("  run                Run the DBImport Main server in the foreground")
+    print("  noDaemon           Same as run (deprecated)")
     print("")
     print("Options:")
     print("  --help             Show this help message and exit")
@@ -42,152 +42,83 @@ def print_help():
     sys.exit(1)
 
 
-def setup_logger(name, logfile, log_format, logging_level, log_propagate=True):
-    new_logger = logging.getLogger(name)
-    new_logger.propagate = log_propagate
-    log_handler = logging.FileHandler(logfile)
-    log_handler.setFormatter(logging.Formatter(log_format))
-    log_handler.setLevel(logging_level)
-    new_logger.addHandler(log_handler)
+def stop(signum, frame):
+    sys.exit(0)
 
 
 def main(argv):
 
-    if argv == []:
-        print_help()
-
-    try:
-        action = sys.argv[1]
-        opts, args = getopt.getopt(argv[1:], "vVh", ["version", "help", "debug"])
-    except getopt.GetoptError:
-        print_help()
-
-    logging_level = logging.INFO
+    debug = False
     display_version = False
+    action = ""
 
-    for opt, _arg in opts:
-        if opt in ("-h", "--help"):
+    if argv != []:
+        try:
+            action = sys.argv[1]
+            opts, args = getopt.getopt(argv[1:], "vVh", ["version", "help", "debug"])
+        except getopt.GetoptError:
             print_help()
-        elif opt in ("-V", "--version"):
-            display_version = True
-        elif opt in ("-v", "--debug"):
-            logging_level = logging.DEBUG
+
+        for opt, _arg in opts:
+            if opt in ("-h", "--help"):
+                print_help()
+            elif opt in ("-V", "--version"):
+                display_version = True
+            elif opt in ("-v", "--debug"):
+                debug = True
+
+    if action in ("start", "stop", "restart", "status"):
+        print(
+            f"mainServer {action} is no longer supported. The Main server runs "
+            "in the foreground with 'mainServer run'; a service manager starts "
+            f"and stops it, for example systemd: systemctl {action} {UNIT}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    if action not in ("run", "noDaemon"):
+        print_help()
 
     if display_version:
         print(f"DBImport version: {constant.VERSION}")
         sys.exit(0)
 
-    logdir = get_settings().server.logdir
-    pidfile = get_settings().server.pidfile
-    dist_cp_separate_logs = get_settings().server.distcp_separate_logs
-
-    # Initiate the logging functions with the correct level
-    if logging_level == logging.DEBUG and action == "noDaemon":
-        log_format = "%(asctime)s %(levelname)s %(name)s %(funcName)s - %(message)s"
-    elif logging_level == logging.DEBUG and action != "noDaemon":
-        log_format = "%(asctime)s %(levelname)s %(funcName)s - %(message)s"
-    elif logging_level != logging.DEBUG and action == "noDaemon":
-        log_format = "%(asctime)s %(levelname)s %(name)s - %(message)s"
-    elif logging_level != logging.DEBUG and action != "noDaemon":
-        log_format = "%(asctime)s %(levelname)s - %(message)s"
-
     if action == "noDaemon":
-        logging.basicConfig(stream=sys.stdout, format=log_format, level=logging_level)
-        log_propagate = True
-    else:
-        # If we run in daemon mode, we log everything from the root logger to /dev/null.
-        logging.basicConfig(
-            filename="/dev/null", format=log_format, level=logging_level
+        print(
+            "mainServer noDaemon is deprecated, use mainServer run",
+            file=sys.stderr,
         )
-        log_propagate = False
 
-    # Setup the loggers
-    setup_logger(
-        name="server",
-        logfile=f"{logdir}/dbimport_server.log",
-        log_format=log_format,
-        logging_level=logging_level,
-        log_propagate=log_propagate,
-    )
-    setup_logger(
-        name="atlasDiscovery",
-        logfile=f"{logdir}/atlasDiscovery.log",
-        log_format=log_format,
-        logging_level=logging_level,
-        log_propagate=log_propagate,
-    )
-    setup_logger(
-        name="restServer",
-        logfile=f"{logdir}/restServer.log",
-        log_format=log_format,
-        logging_level=logging_level,
-        log_propagate=log_propagate,
-    )
-    setup_logger(
-        name="werkzeug",
-        logfile=f"{logdir}/restServer.log",
-        log_format=log_format,
-        logging_level=logging_level,
-        log_propagate=log_propagate,
-    )
-    setup_logger(
-        name="waitress",
-        logfile=f"{logdir}/restServer.log",
-        log_format=log_format,
-        logging_level=logging_level,
-        log_propagate=log_propagate,
-    )
+    settings = get_settings().server
 
-    if not dist_cp_separate_logs:
-        dist_cp_logfile = f"{logdir}/distCP.log"
-        setup_logger(
-            name="distCP",
-            logfile=dist_cp_logfile,
-            log_format=log_format,
-            logging_level=logging_level,
+    if settings.distcp_separate_logs:
+        dist_cp_files = {
+            f"distCP-thread{thread_id}": f"distCP-thread{thread_id}.log"
+            for thread_id in range(settings.distcp_threads)
+        }
+    else:
+        dist_cp_files = {"distCP": "distCP.log"}
+    atlas_files = {"atlasDiscovery": "atlasDiscovery.log"} | {
+        f"atlasCrawler-thread{thread_id}": "atlasDiscovery.log"
+        for thread_id in range(settings.atlas_threads)
+    }
+
+    logging.config.dictConfig(
+        logging_config(
+            os.path.join(settings.logdir, "dbimport_server.log"),
+            debug,
+            debug_loggers=("server",),
+            separate_files={
+                name: os.path.join(settings.logdir, filename)
+                for name, filename in (atlas_files | dist_cp_files).items()
+            },
         )
-    else:
-        dist_cp_threads = get_settings().server.distcp_threads
+    )
 
-        for thread_id in range(0, dist_cp_threads):
-            dist_cp_log_name = f"distCP-thread{thread_id}"
-            dist_cp_logfile = f"{logdir}/distCP-thread{thread_id}.log"
-            setup_logger(
-                name=dist_cp_log_name,
-                logfile=dist_cp_logfile,
-                log_format=log_format,
-                logging_level=logging_level,
-            )
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
 
-    d = daemon.ServerDaemon(pidfile=pidfile)
-    d.set_config(action=action, log_format=log_format)
-
-    if action == "start":
-        print("Starting DBImport Main Server")
-        d.start()
-    elif action == "noDaemon":
-        d.run()
-    elif action == "stop":
-        print("Stopping DBImport Main Server")
-        d.stop()
-    elif action == "restart":
-        d.restart()
-    elif action == "status":
-        if os.path.isfile(pidfile):
-            with open(pidfile) as f:
-                pid = int(f.readline().strip())
-
-            if psutil.pid_exists(pid):
-                print(f"DBImport Main Server is running with pid {pid}")
-                sys.exit(0)
-            else:
-                print("DBImport Main Server is not running")
-                sys.exit(1)
-        else:
-            print("DBImport Main Server is not running")
-            sys.exit(1)
-    else:
-        print_help()
+    daemon.ServerDaemon().run()
 
 
 def run() -> None:
