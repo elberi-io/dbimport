@@ -496,7 +496,7 @@ class ServerDaemon(run.RunDaemon):
         # 			self.common_config.remove_temporary_files()
         # 			sys.exit(1)
 
-        except:
+        except Exception:
             print("Unexpected error: ")
             print(sys.exc_info())
             self.config_db_session = None
