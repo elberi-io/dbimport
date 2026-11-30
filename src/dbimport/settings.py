@@ -148,7 +148,6 @@ class CredentialsSettings(BaseModel):
 
 class ServerSettings(BaseModel):
     logdir: str
-    pidfile: str
     distcp_threads: int
     distcp_separate_logs: bool
     distcp_yarnqueue: str

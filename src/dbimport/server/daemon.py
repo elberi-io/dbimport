@@ -25,7 +25,6 @@ from queue import Empty, Queue
 from typing import Any
 
 import sqlalchemy as sa
-from daemons.prefab import run
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -230,11 +229,7 @@ def finish_copy(
     remote_session.commit()
 
 
-class ServerDaemon(run.RunDaemon):
-    def set_config(self, action, log_format):
-        self.action = action
-        self.log_format = log_format
-
+class ServerDaemon:
     def run(self):
         # This is the main event loop where the 'real' daemonwork happens
         log = logging.getLogger("server")
