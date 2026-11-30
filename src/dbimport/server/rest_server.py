@@ -7,7 +7,6 @@ import bcrypt
 import pam
 from fastapi import Depends, FastAPI, HTTPException, Response, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from gunicorn.app.wsgiapp import WSGIApplication
 from jose import JWTError, jwt
 
 from dbimport.common import constants as constant
@@ -25,22 +24,6 @@ AUTHENTICATION_METHOD = common_config.get_config_value(
 SECRET_KEY = common_config.get_config_value("restserver_secret_key")
 ACCESS_TOKEN_EXPIRE_MINUTES = common_config.get_config_value("restserver_token_ttl")
 ALGORITHM = "HS256"
-
-
-class StandaloneApplication(WSGIApplication):
-    def __init__(self, app_uri, options=None):
-        self.options = options or {}
-        self.app_uri = app_uri
-        super().__init__()
-
-    def load_config(self):
-        config = {
-            key: value
-            for key, value in self.options.items()
-            if key in self.cfg.settings and value is not None
-        }
-        for key, value in config.items():
-            self.cfg.set(key.lower(), value)
 
 
 def get_password_hash(password):
@@ -64,7 +47,7 @@ def verify_password(password, hashed_password):
         return False
 
 
-logger = "gunicorn.error"
+logger = "restServer"
 log = logging.getLogger(logger)
 
 tags_metadata = [

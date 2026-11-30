@@ -16,46 +16,26 @@
 # under the License.
 
 import getopt
-import logging
 import os
-import signal
+import ssl
 import sys
+from typing import Any
 
-from gunicorn import glogging
-from gunicorn.app.wsgiapp import WSGIApplication
+import uvicorn
 
 from dbimport.common import constants as constant
-
-# Kept although unused: importing dbimport.server.rest_server connects to the
-# configuration database. Without it, the gunicorn workers would make
-# that connection after they fork.
-from dbimport.server import rest_server  # noqa: F401
 from dbimport.settings import get_settings
 
-
-class StandaloneApplication(WSGIApplication):
-    def __init__(self, app_uri, options=None):
-        self.options = options or {}
-        self.app_uri = app_uri
-        super().__init__()
-
-    def load_config(self):
-        unknown = sorted(key for key in self.options if key not in self.cfg.settings)
-        if unknown:
-            raise ValueError(f"Unknown gunicorn settings: {', '.join(unknown)}")
-        for key, value in self.options.items():
-            if value is not None:
-                self.cfg.set(key.lower(), value)
+APP = "dbimport.server.rest_server:app"
+UNIT = "dbimport-rest-server"
+GRACEFUL_SHUTDOWN_SECONDS = 30
 
 
 def print_help():
-    print("Usage: ./server <action> <options>")
+    print("Usage: ./restServer <action> <options>")
     print("Actions:")
-    print("  start              Start the DBImport REST server")
-    print("  stop               Stop the DBImport REST server")
-    print("  restart            Stop and start the DBImport REST server")
-    print("  noDaemon           Start the DBImport REST server running in foreground")
-    print("  status             Check status of DBImport REST server")
+    print("  run                Run the DBImport REST server in the foreground")
+    print("  noDaemon           Same as run (deprecated)")
     print("")
     print("Options:")
     print("  --help             Show this help message and exit")
@@ -64,20 +44,59 @@ def print_help():
     sys.exit(1)
 
 
-def setup_logger(name, logfile, log_format, logging_level, log_propagate=True):
-    new_logger = logging.getLogger(name)
-    new_logger.propagate = log_propagate
-    log_handler = logging.FileHandler(logfile)
-    log_handler.setFormatter(logging.Formatter(log_format))
-    log_handler.setLevel(logging_level)
-    new_logger.addHandler(log_handler)
+def logging_config(logdir: str, debug: bool) -> dict[str, Any]:
+    """Logging of the REST server as a logging.config.dictConfig dict.
+
+    uvicorn applies it in every worker process. Messages go to stdout and
+    to <logdir>/restServer.log, the access log to stdout and to
+    <logdir>/restServer_access.log. The files are reopened when logrotate
+    moves them. debug raises only the loggers restServer and uvicorn to
+    DEBUG; the root logger stays at INFO, as libraries such as botocore
+    log request and response bodies at DEBUG.
+    """
+    if debug:
+        log_format = "%(asctime)s %(levelname)s %(name)s %(funcName)s - %(message)s"
+    else:
+        log_format = "%(asctime)s %(levelname)s - %(message)s"
+    level = "DEBUG" if debug else "INFO"
+    return {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {"default": {"format": log_format}},
+        "handlers": {
+            "stdout": {
+                "class": "logging.StreamHandler",
+                "formatter": "default",
+                "stream": "ext://sys.stdout",
+            },
+            "file": {
+                "class": "logging.handlers.WatchedFileHandler",
+                "formatter": "default",
+                "filename": os.path.join(logdir, "restServer.log"),
+            },
+            "access_file": {
+                "class": "logging.handlers.WatchedFileHandler",
+                "formatter": "default",
+                "filename": os.path.join(logdir, "restServer_access.log"),
+            },
+        },
+        "loggers": {
+            "restServer": {"level": level},
+            "uvicorn": {"level": level},
+            "uvicorn.access": {
+                "handlers": ["stdout", "access_file"],
+                "level": level,
+                "propagate": False,
+            },
+        },
+        "root": {"handlers": ["stdout", "file"], "level": "INFO"},
+    }
 
 
 def main(argv):
 
-    logging_level = logging.INFO
+    debug = False
     display_version = False
-    daemon_mode = False
     action = ""
 
     if argv != []:
@@ -93,137 +112,74 @@ def main(argv):
             elif opt in ("-V", "--version"):
                 display_version = True
             elif opt in ("-v", "--debug"):
-                logging_level = logging.DEBUG
+                debug = True
 
-    if action not in ["start", "stop", "restart", "status", "noDaemon"]:
+    if action in ("start", "stop", "restart", "status"):
+        print(
+            f"restServer {action} is no longer supported. The REST server runs "
+            "in the foreground with 'restServer run'; a service manager starts "
+            f"and stops it, for example systemd: systemctl {action} {UNIT}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    if action not in ("run", "noDaemon"):
         print_help()
-        sys.exit(0)
-
-    if action in ("start", "restart"):
-        daemon_mode = True
 
     if display_version:
         print(f"DBImport version: {constant.VERSION}")
         sys.exit(0)
 
-    logdir = get_settings().server.logdir
-    pidfile = get_settings().server.pidfile
-    rest_server_address = get_settings().server.restserver_address
-    rest_server_port = get_settings().server.restserver_port
-    rest_server_workers = get_settings().server.restserver_workers
-    rest_server_keyfile = get_settings().server.restserver_keyfile
-    rest_server_certfile = get_settings().server.restserver_certfile
+    if action == "noDaemon":
+        print(
+            "restServer noDaemon is deprecated, use restServer run",
+            file=sys.stderr,
+        )
 
-    if not os.path.isfile(rest_server_keyfile):
+    settings = get_settings().server
+
+    if not os.path.isfile(settings.restserver_keyfile):
         print(
             "The restServer keyfile cant be opened.\n"
             + "Please check the path in the configuration file for settings Server/restServer_keyfile"
         )
         sys.exit(1)
 
-    if not os.path.isfile(rest_server_certfile):
+    if not os.path.isfile(settings.restserver_certfile):
         print(
             "The restServer certfile cant be opened.\n"
             + "Please check the path in the configuration file for settings Server/restServer_certfile"
         )
         sys.exit(1)
 
-    if logging_level == logging.DEBUG:
-        log_format = "%(asctime)s %(levelname)s %(name)s %(funcName)s - %(message)s"
-    else:
-        log_format = "%(asctime)s %(levelname)s - %(message)s"
-
-    if not daemon_mode:
-        logging.basicConfig(stream=sys.stdout, format=log_format, level=logging_level)
-        log_propagate = True
-    else:
-        # If we run in daemon mode, we log everything from the root logger to /dev/null.
-        logging.basicConfig(
-            filename="/dev/null", format=log_format, level=logging_level
+    # uvicorn loads them in each worker and restarts a worker that fails
+    # there without end. The empty password makes an encrypted key fail
+    # instead of asking for its passphrase.
+    try:
+        ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(
+            settings.restserver_certfile, settings.restserver_keyfile, password=""
         )
-        log_propagate = False
+    except OSError as error:
+        print(
+            f"The restServer keyfile and certfile cant be loaded: {error}\n"
+            + "Please check the settings Server/restServer_keyfile and Server/restServer_certfile in the configuration file"
+        )
+        sys.exit(1)
 
-    # Setup the loggers
-    setup_logger(
-        name="server",
-        logfile=f"{logdir}/restServer.log",
-        log_format=log_format,
-        logging_level=logging_level,
-        log_propagate=log_propagate,
+    # Importing the app connects to the configuration database, so a
+    # server that cannot reach it ends here instead of in every worker.
+    from dbimport.server import rest_server  # noqa: F401
+
+    uvicorn.run(
+        APP,
+        host=settings.restserver_address,
+        port=settings.restserver_port,
+        workers=settings.restserver_workers,
+        ssl_keyfile=settings.restserver_keyfile,
+        ssl_certfile=settings.restserver_certfile,
+        log_config=logging_config(settings.logdir, debug),
+        timeout_graceful_shutdown=GRACEFUL_SHUTDOWN_SECONDS,
     )
-
-    glogging.Logger.datefmt = ""
-    glogging.Logger.error_fmt = log_format
-    glogging.Logger.access_fmt = log_format
-    glogging.Logger.syslog_fmt = log_format
-
-    if logging_level == logging.DEBUG:
-        gunicorn_debug_level = "debug"
-    else:
-        gunicorn_debug_level = "info"
-
-    if daemon_mode:
-        gunicorn_access_log = f"{logdir}/restServer_access.log"
-        gunicorn_error_log = f"{logdir}/restServer.log"
-    else:
-        gunicorn_access_log = "-"
-        gunicorn_error_log = "-"
-
-    options = {
-        "bind": f"{rest_server_address}:{rest_server_port}",
-        "workers": rest_server_workers,
-        "worker_class": "uvicorn.workers.UvicornWorker",
-        "loglevel": gunicorn_debug_level,
-        "accesslog": gunicorn_access_log,
-        "errorlog": gunicorn_error_log,
-        "daemon": daemon_mode,
-        "keyfile": rest_server_keyfile,
-        "certfile": rest_server_certfile,
-        "control_socket_disable": True,
-    }
-
-    if action == "start":
-        print("Starting DBImport REST Server")
-        StandaloneApplication("dbimport.server.rest_server:app", options).run()
-
-    elif action == "noDaemon":
-        StandaloneApplication("dbimport.server.rest_server:app", options).run()
-
-    elif action == "stop":
-        print("Stopping DBImport REST Server")
-        for line in os.popen(
-            'ps ax|grep -E "/(restServer|dbimport-rest-server) (restart|start)$|/(restServer|dbimport-rest-server) noDaemon"|grep -v grep'
-        ):
-            pid = int(line.split()[0])
-            os.kill(pid, signal.SIGTERM)
-
-    elif action == "restart":
-        print("Stopping DBImport REST Server")
-        current_pid = os.getpid()
-        for line in os.popen(
-            'ps ax|grep -E "/(restServer|dbimport-rest-server) (restart|start)$|/(restServer|dbimport-rest-server) noDaemon"|grep -v grep'
-        ):
-            pid = int(line.split()[0])
-            if pid == current_pid:
-                continue
-            os.kill(pid, signal.SIGTERM)
-
-        print("Starting DBImport REST Server")
-        StandaloneApplication("dbimport.server.rest_server:app", options).run()
-
-    elif action == "status":
-        processes = os.popen(
-            'ps ax|grep -E "/(restServer|dbimport-rest-server) start$"|grep -v grep'
-        ).read()
-        if processes == "":
-            print("DBImport REST Server is not running")
-            sys.exit(1)
-        else:
-            print("DBImport REST Server is running")
-            sys.exit(0)
-
-    else:
-        print_help()
 
 
 def run() -> None:

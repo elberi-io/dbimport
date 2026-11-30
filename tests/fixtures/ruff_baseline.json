@@ -40,9 +40,6 @@
     "E712": 7,
     "F841": 2
   },
-  "src/dbimport/cli/rest_server_cli.py": {
-    "F841": 1
-  },
   "src/dbimport/cli/setup_cli.py": {
     "F841": 3
   },

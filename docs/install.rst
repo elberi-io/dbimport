@@ -248,7 +248,9 @@ CDP/CDH::
 DBImport Server
 --------------------
 
-The server part of DBImport handles Atlas auto discovery of remote RDBMS schemas and the asynchronous copy of data between two or more DBImport instances. It also contains a simple REST interface in order to query the status of the DBImport Server for monitoring purposes. 
+The server part of DBImport handles Atlas auto discovery of remote RDBMS schemas and the asynchronous copy of data between two or more DBImport instances. It also contains a simple REST interface in order to query the status of the DBImport Server for monitoring purposes.
+
+The REST server for the web UI runs in the foreground under a service manager; :doc:`servers` describes how to run it and gives a systemd unit.
 
 Two directories is required for the DBImport server. One for log files and where the pid file should be written. These are configured in the DBImport configurarion file in the [Server] section. Please create these two directories and change permission to the user running the DBImport server. For default user and path, the following can be used::
 
@@ -295,6 +297,8 @@ When upgrading from a version before 1.0.0: upgrade to 1.00.006 first and run *s
 To go back to an earlier version of DBImport, run *setup --downgradeDB* with the newer version first, once for each schema revision that the newer version added. Each run undoes one revision; it does not go below the schema of 1.00.006.
 
 If you deploy DAGs to another DBImport instance (*deploy --deployTarget*), upgrade that instance too: *deploy* stops with an error while the two configuration databases are at different schema revisions.
+
+*restServer* runs in the foreground only in versions after 1.00.006 (ADR-0008): start it with *restServer run* from a service manager such as systemd (see :doc:`servers`). *restServer start*, *stop*, *restart* and *status* end with an error, and gunicorn is no longer used.
 
 When upgrading from 1.00.006 or earlier: the code moved from *bin/* into the *dbimport* package and the web UI from *bin/Server/html* to *ui*. Change *root* in *conf/webserver.cfg* to */usr/local/dbimport/ui/dist* (see *conf/webserver.cfg.dist*) and build the UI again with *setup --buildHTML*.
 
