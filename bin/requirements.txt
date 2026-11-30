@@ -4,6 +4,12 @@ alembic==1.20.1 ; sys_platform == 'linux' \
     --hash=sha256:83490def1f723413db5096591f7609ac52544805be93849170088ed04f5a2e0b \
     --hash=sha256:9970712cfb81ea26c8658d378aaa5b8f6ff9146e5bb111d70497c164016cf598
     # via dbimport
+annotated-doc==0.0.7 ; sys_platform == 'linux' \
+    --hash=sha256:0a30ef8f5322a4173720ae6712dc9a5e58f5a19868f3f167b4b5778db066c2b5 \
+    --hash=sha256:6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6
+    # via
+    #   dbimport
+    #   fastapi
 annotated-types==0.8.0 ; sys_platform == 'linux' \
     --hash=sha256:13b2beaad985e05e2d6407ee4c4f35590b11f8d693a258a561055cac8f64cab7 \
     --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
@@ -15,6 +21,7 @@ anyio==4.16.0 ; sys_platform == 'linux' \
     --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
     # via
     #   dbimport
+    #   fastapi
     #   starlette
     #   watchfiles
 bcrypt==4.3.0 ; sys_platform == 'linux' \
@@ -176,9 +183,9 @@ ecdsa==0.19.2 ; sys_platform == 'linux' \
     # via
     #   dbimport
     #   python-jose
-fastapi==0.110.0 ; sys_platform == 'linux' \
-    --hash=sha256:266775f0dcc95af9d3ef39bad55cff525329a931d5fd51930aadd4f428bf7ff3 \
-    --hash=sha256:87a1f6fb632a218222c5984be540055346a8f5d8a68e8f6fb647b1dc9934de4b
+fastapi==0.165.0 ; sys_platform == 'linux' \
+    --hash=sha256:896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b \
+    --hash=sha256:dd94d4128319c1e1d50535ab023ab698f850a4d2822f0e181747b46f4ff3c0ab
     # via dbimport
 future==1.0.0 ; sys_platform == 'linux' \
     --hash=sha256:929292d34f5872e70396626ef385ec22355a1fae8ad29e1a734c3e43f9fbc216 \
@@ -284,6 +291,12 @@ numpy==1.26.4 ; sys_platform == 'linux' \
     # via
     #   dbimport
     #   pandas
+opentelemetry-api==1.45.2 ; sys_platform == 'linux' \
+    --hash=sha256:2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34 \
+    --hash=sha256:d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4
+    # via
+    #   dbimport
+    #   fastapi
 packaging==26.3 ; sys_platform == 'linux' \
     --hash=sha256:94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79 \
     --hash=sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c
@@ -490,9 +503,9 @@ sqlalchemy==2.0.27 ; sys_platform == 'linux' \
     # via
     #   alembic
     #   dbimport
-starlette==0.36.3 ; sys_platform == 'linux' \
-    --hash=sha256:13d429aa93a61dc40bf503e8c801db1f1bca3dc706b10ef2434a36123568f044 \
-    --hash=sha256:90a671733cfb35771d8cc605e0b679d23b992f8dcfad48cc60b38cb29aeb7080
+starlette==1.10.0 ; sys_platform == 'linux' \
+    --hash=sha256:478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4 \
+    --hash=sha256:b8399098d4c1e3522734f7235dc79b1fc967f96cf139c81e0fa30479e0685f9b
     # via
     #   dbimport
     #   fastapi
@@ -520,16 +533,19 @@ typing-extensions==4.16.0 ; sys_platform == 'linux' \
     #   anyio
     #   dbimport
     #   fastapi
+    #   opentelemetry-api
     #   pydantic
     #   pydantic-core
     #   pydantic-settings
     #   sqlalchemy
+    #   starlette
     #   typing-inspection
 typing-inspection==0.4.5 ; sys_platform == 'linux' \
     --hash=sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7 \
     --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39
     # via
     #   dbimport
+    #   fastapi
     #   pydantic
     #   pydantic-settings
 tzdata==2026.6 ; sys_platform == 'linux' \
