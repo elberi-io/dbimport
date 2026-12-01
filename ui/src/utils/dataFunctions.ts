@@ -311,7 +311,7 @@ function updateColumnData(
     includeInImport: boolean
     comment: string | null
     operatorNotes: string | null
-    anonymizationFunction: string
+    anonymizationFunction: Columns['anonymizationFunction']
   } = {
     columnNameOverride: currentColumn.columnNameOverride,
     columnTypeOverride: currentColumn.columnTypeOverride,
@@ -770,8 +770,8 @@ function updateTasksData(
   const currentTask = dagData.tasks[indexInTasks]
 
   const part1: {
-    type: string
-    placement: string
+    type: AirflowTask['type']
+    placement: AirflowTask['placement']
     connection: string | null
     airflowPriority: number | null
     includeInAirflow: boolean
@@ -855,8 +855,8 @@ export function updateImportDagData(
   if (addTask === 'create') {
     const part1 = {
       name: '',
-      type: '',
-      placement: '',
+      type: '' as AirflowTask['type'],
+      placement: '' as AirflowTask['placement'],
       connection: null,
       airflowPriority: null,
       includeInAirflow: true,
@@ -974,8 +974,8 @@ export function updateExportDagData(
   if (addTask === 'create') {
     const part1 = {
       name: '',
-      type: '',
-      placement: '',
+      type: '' as AirflowTask['type'],
+      placement: '' as AirflowTask['placement'],
       connection: null,
       airflowPriority: null,
       includeInAirflow: true,
@@ -1091,8 +1091,8 @@ export function updateCustomDagData(
   if (addTask === 'create') {
     const part1 = {
       name: '',
-      type: '',
-      placement: '',
+      type: '' as AirflowTask['type'],
+      placement: '' as AirflowTask['placement'],
       connection: null,
       airflowPriority: null,
       includeInAirflow: true,
