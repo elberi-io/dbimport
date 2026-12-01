@@ -9081,14 +9081,8 @@
             "title": "Target Column Type"
           },
           "last_update_from_hive": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "minLength": 1,
             "title": "Last Update From Hive"
           },
           "include_in_export": {
@@ -9125,6 +9119,7 @@
         "required": [
           "column_name",
           "column_type",
+          "last_update_from_hive",
           "include_in_export"
         ],
         "title": "ExportTableColumnsWrite"

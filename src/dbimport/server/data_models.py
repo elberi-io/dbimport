@@ -557,7 +557,7 @@ class ExportTableColumnsWrite(RestModel):
     column_order: Int | None = None
     target_column_name: Varchar256 | None = None
     target_column_type: Varchar256 | None = None
-    last_update_from_hive: str | None = None
+    last_update_from_hive: Annotated[str, Field(min_length=1)]
     include_in_export: bool
     comment: Text | None = None
     operator_notes: Text | None = None

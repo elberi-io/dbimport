@@ -3201,7 +3201,9 @@ def test_update_export_table_with_an_invalid_column_changes_nothing(
         "operator_notes": "new",
         "columns": [
             _write_export_column("id", 1),
-            _write_export_column("note", 2, last_update_from_hive=None),
+            # The latin1 column cannot store this character, so the database
+            # refuses the second column after the table row is written.
+            _write_export_column("note", 2, comment="\u4e2d"),
         ],
     }
 
@@ -3210,11 +3212,41 @@ def test_update_export_table_with_an_invalid_column_changes_nothing(
             "/export/table/tgt_conn/tgt/orders", json=body, headers=auth_headers
         )
 
-    assert response.status_code == 500
+    assert response.status_code == 422
     notes = db_connection.execute(sa.text("SELECT operator_notes FROM export_tables"))
     assert notes.scalar_one() == "old"
     count = db_connection.execute(sa.text("SELECT COUNT(*) FROM export_columns"))
     assert count.scalar_one() == 0
+
+
+@pytest.mark.parametrize(
+    "column",
+    [
+        _write_export_column("id", 1, last_update_from_hive=None),
+        _write_export_column("id", 1, last_update_from_hive=""),
+        {
+            key: value
+            for key, value in _write_export_column("id", 1).items()
+            if key != "last_update_from_hive"
+        },
+    ],
+    ids=["null", "empty", "missing"],
+)
+def test_update_export_table_with_a_column_without_last_update_from_hive_returns_422(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    column: dict[str, object],
+) -> None:
+    insert_row(db_connection, "jdbc_connections", dbalias="tgt_conn", jdbc_url="x")
+    body = EXPORT_WRITE_MINIMAL | {"columns": [column]}
+
+    response = client.post(
+        "/export/table/tgt_conn/tgt/orders", json=body, headers=auth_headers
+    )
+
+    assert response.status_code == 422
+    assert _export_tables(db_connection) == []
 
 
 AIRFLOW_URL = "http://airflow.example:8080"
