@@ -3287,6 +3287,7 @@
             "title": "Auto Regenerate Dag"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -3487,6 +3488,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -3684,6 +3686,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -3817,6 +3820,7 @@
             "title": "Concurrency"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -3953,6 +3957,7 @@
             "title": "Dags"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "dags"
@@ -3966,6 +3971,7 @@
             "title": "Name"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -4196,6 +4202,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -4426,6 +4433,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -4595,6 +4603,7 @@
             "title": "Concurrency"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -4893,6 +4902,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -5178,6 +5188,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -5330,6 +5341,7 @@
             "title": "Concurrency"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -5502,6 +5514,7 @@
             "title": "Sudo User"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -5666,6 +5679,7 @@
             "title": "Sudo User"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -5763,6 +5777,7 @@
             "title": "New Password"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "new_password"
@@ -5816,6 +5831,7 @@
             "title": "Email"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "ChangeUser"
       },
@@ -6625,6 +6641,7 @@
             "title": "Timestamp With Timezone"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "Configuration"
       },
@@ -7434,6 +7451,7 @@
             "title": "Timestamp With Timezone"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "airflow_aws_instanceids",
@@ -7541,6 +7559,7 @@
             "title": "Server Type"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -7791,6 +7810,7 @@
             "title": "Atlas Last Discovery"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -8040,6 +8060,7 @@
             "title": "Atlas Last Discovery"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -8148,6 +8169,7 @@
             "title": "Owner"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "ConnectionSearch"
       },
@@ -8158,6 +8180,7 @@
             "title": "Result"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "result"
@@ -8187,6 +8210,7 @@
             "title": "Target Table"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
@@ -8260,6 +8284,7 @@
             "title": "Add Custom Text"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
@@ -8296,6 +8321,7 @@
             "title": "Source Table"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
@@ -8369,6 +8395,7 @@
             "title": "Add Custom Text"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
@@ -8397,6 +8424,7 @@
             "title": "Password"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
@@ -8438,6 +8466,7 @@
             "title": "Last Rows"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -8504,6 +8533,7 @@
             "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
@@ -8581,6 +8611,7 @@
             "title": "Export Tables"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "export_tables"
@@ -8668,6 +8699,7 @@
             "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "column_name",
@@ -8763,6 +8795,7 @@
             "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "column_name",
@@ -9140,6 +9173,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
@@ -9424,6 +9458,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "export_type",
@@ -9448,6 +9483,7 @@
             "title": "Target Table"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
@@ -9558,6 +9594,7 @@
             "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "ExportTableSearch"
       },
@@ -9605,6 +9642,7 @@
             "title": "Database"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database_type",
@@ -9621,6 +9659,7 @@
             "title": "Connection String"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection_string"
@@ -9684,6 +9723,7 @@
             "title": "Last Rows"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -9759,6 +9799,7 @@
             "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
@@ -9885,6 +9926,7 @@
             "title": "Import Tables"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "import_tables"
@@ -10018,6 +10060,7 @@
             "title": "Anonymization Function"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "column_name",
@@ -10173,6 +10216,7 @@
             "title": "Anonymization Function"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "column_name",
@@ -10775,6 +10819,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
@@ -11397,6 +11442,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
@@ -11420,6 +11466,7 @@
             "title": "Table"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
@@ -11551,6 +11598,7 @@
             "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "ImportTableSearch"
       },
@@ -11587,6 +11635,7 @@
             "title": "Classpath"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database_type",
@@ -11607,6 +11656,7 @@
             "title": "Version"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -11625,6 +11675,7 @@
             "title": "Token Type"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "access_token",
@@ -11680,6 +11731,7 @@
             "title": "Email"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "username",
@@ -11736,6 +11788,7 @@
             "title": "Email"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "username",

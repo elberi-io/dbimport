@@ -12,6 +12,7 @@ import sqlalchemy as sa
 from fastapi.testclient import TestClient
 
 from dbimport.common import constants
+from dbimport.server.data_models import ImportTableDetailsWrite
 from tests.clock import STORED_NOW
 from tests.configdb import insert_row
 
@@ -1428,9 +1429,14 @@ def test_import_table_time_reads_and_writes_in_utc_with_offset(
     details = client.get(
         "/import/table/salesdb/orders?include_columns=false", headers=auth_headers
     ).json()
+    writable = {
+        key: value
+        for key, value in details.items()
+        if key in ImportTableDetailsWrite.model_fields
+    }
 
     response = client.post(
-        "/import/table/salesdb/orders", json=details, headers=auth_headers
+        "/import/table/salesdb/orders", json=writable, headers=auth_headers
     )
 
     assert details["last_update_from_source"] == "2026-06-01T10:00:00+00:00"
@@ -2596,6 +2602,41 @@ def test_request_with_an_unknown_nested_choice_returns_422(
     response = client.post(path, json=body, headers=auth_headers)
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        ("/import/table/salesdb/orders", WRITE_MINIMAL | {"importPhaseType": "full"}),
+        (
+            "/import/table/salesdb/orders",
+            WRITE_MINIMAL | {"columns": [_write_column("id", 1) | {"columnType": "x"}]},
+        ),
+        (
+            "/export/table/tgt_conn/tgt/orders",
+            EXPORT_WRITE_MINIMAL | {"exportType": "full"},
+        ),
+        ("/airflow/dags/custom/dag_a", {"name": "dag_a", "scheduleInterval": "@daily"}),
+    ],
+)
+def test_request_with_an_unknown_field_returns_422_and_saves_nothing(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    path: str,
+    body: dict[str, object],
+) -> None:
+    response = client.post(path, json=body, headers=auth_headers)
+
+    assert response.status_code == 422
+    assert _tables(db_connection) == []
+    assert _export_tables(db_connection) == []
+    assert (
+        db_connection.execute(
+            sa.text("SELECT COUNT(*) FROM airflow_custom_dags")
+        ).scalar_one()
+        == 0
+    )
 
 
 def test_update_export_table_creates_a_table_with_defaults(

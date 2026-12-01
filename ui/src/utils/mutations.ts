@@ -27,6 +27,7 @@ import {
   ErrorData
 } from './interfaces'
 import { AxiosError } from 'axios'
+import { exportTableWrite, importTableWrite } from './tableWrite'
 
 // CONNECTION
 
@@ -227,7 +228,7 @@ const postCopyTable = async (
 
     const response = await axiosInstance.post(
       `/import/table/${encodedDatabase}/${encodedTable}`,
-      tableObject
+      importTableWrite(tableObject)
     )
     return response.data
   } else if (type === 'export') {
@@ -239,7 +240,7 @@ const postCopyTable = async (
 
     const response = await axiosInstance.post(
       `/export/table/${encodedConnection}/${encodedTargetSchema}/${encodedTargetTable}`,
-      exportTableObject
+      exportTableWrite(exportTableObject)
     )
     return response.data
   }
@@ -276,7 +277,10 @@ const postUpdateTable = async (
       ? `/${type}/table/${encodedDatabase}/${encodedTable}`
       : `/${type}/table/${encodedConnection}/${encodedTargetSchema}/${encodedTargetTable}`
 
-  const tableObject = type === 'import' ? importTableObject : exportTableObject
+  const tableObject =
+    type === 'import'
+      ? importTableWrite(importTableObject)
+      : exportTableWrite(exportTableObject)
 
   const response = await axiosInstance.post(postUrl, tableObject)
 
@@ -341,7 +345,7 @@ const postCreateImportTable = async (table: TableCreateWithoutEnum) => {
 
   const response = await axiosInstance.post(
     `/import/table/${encodedDatabase}/${encodedTable}`,
-    tableObject
+    importTableWrite(tableObject)
   )
   return response.data
 }
@@ -377,7 +381,7 @@ const postCreateExportTable = async (table: ExportTableCreateWithoutEnum) => {
 
   const response = await axiosInstance.post(
     `/export/table/${encodedConnection}/${encodedTargetSchema}/${encodedTargetTable}`,
-    exportTableObject
+    exportTableWrite(exportTableObject)
   )
 
   return response.data

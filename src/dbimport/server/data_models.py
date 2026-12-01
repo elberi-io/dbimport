@@ -53,8 +53,12 @@ AirflowTaskPlacement = Literal["before main", "after main", "in main"]
 
 class RestModel(BaseModel):
     # The server always sends fields with a default, so the response
-    # schema marks them as required.
-    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+    # schema marks them as required. Unknown fields are rejected, so a
+    # client with a misspelt or old field name gets 422 instead of a save
+    # that resets the field to its default (ADR-0009).
+    model_config = ConfigDict(
+        json_schema_serialization_defaults_required=True, extra="forbid"
+    )
 
 
 class Token(RestModel):
