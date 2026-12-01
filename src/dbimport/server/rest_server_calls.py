@@ -55,7 +55,7 @@ from dbimport.config_db.repositories.import_tables import ImportTablesRepository
 from dbimport.server import data_models
 from dbimport.settings import get_settings
 
-_CONNECTION_FIELDS = {
+CONNECTION_FIELDS = {
     "dbalias": "name",
     "jdbc_url": "connection_string",
     "private_key_path": "private_key_path",
@@ -89,7 +89,7 @@ _CONNECTION_DEFAULTS = {
 }
 
 
-_IMPORT_TABLE_FIELDS = {
+IMPORT_TABLE_FIELDS = {
     "dbalias": "connection",
     "source_schema": "source_schema",
     "source_table": "source_table",
@@ -176,7 +176,7 @@ _IMPORT_TABLE_SEARCH = {
     "operator_notes": "operator_notes",
 }
 
-_IMPORT_TABLE_BULK = {
+IMPORT_TABLE_BULK = {
     "connection": "dbalias",
     "import_phase_type": "import_phase_type",
     "etl_phase_type": "etl_phase_type",
@@ -186,7 +186,7 @@ _IMPORT_TABLE_BULK = {
     "operator_notes": "operator_notes",
 }
 
-_IMPORT_COLUMN_FIELDS = {
+IMPORT_COLUMN_FIELDS = {
     "column_name": "column_name",
     "column_order": "column_order",
     "source_column_name": "source_column_name",
@@ -207,7 +207,7 @@ _IMPORT_COLUMN_FIELDS = {
 }
 
 
-_EXPORT_TABLE_FIELDS = {
+EXPORT_TABLE_FIELDS = {
     "export_type": "export_type",
     "export_tool": "export_tool",
     "hive_db": "database",
@@ -255,14 +255,14 @@ _EXPORT_TABLE_SEARCH = {
     "operator_notes": "operator_notes",
 }
 
-_EXPORT_TABLE_BULK = {
+EXPORT_TABLE_BULK = {
     "export_type": "export_type",
     "export_tool": "export_tool",
     "include_in_airflow": "include_in_airflow",
     "operator_notes": "operator_notes",
 }
 
-_EXPORT_COLUMN_FIELDS = {
+EXPORT_COLUMN_FIELDS = {
     "column_name": "column_name",
     "column_type": "column_type",
     "column_order": "column_order",
@@ -275,7 +275,7 @@ _EXPORT_COLUMN_FIELDS = {
 }
 
 
-_AIRFLOW_IMPORT_DAG_FIELDS = {
+AIRFLOW_IMPORT_DAG_FIELDS = {
     "schedule_interval": "schedule_interval",
     "filter_table": "filter_hive",
     "finish_all_stage1_first": "finish_all_stage1_first",
@@ -301,7 +301,7 @@ _AIRFLOW_IMPORT_DAG_FIELDS = {
     "concurrency": "concurrency",
 }
 
-_AIRFLOW_EXPORT_DAG_FIELDS = {
+AIRFLOW_EXPORT_DAG_FIELDS = {
     "schedule_interval": "schedule_interval",
     "filter_connection": "filter_dbalias",
     "filter_target_schema": "filter_target_schema",
@@ -322,7 +322,7 @@ _AIRFLOW_EXPORT_DAG_FIELDS = {
     "concurrency": "concurrency",
 }
 
-_AIRFLOW_CUSTOM_DAG_FIELDS = {
+AIRFLOW_CUSTOM_DAG_FIELDS = {
     "schedule_interval": "schedule_interval",
     "retries": "retries",
     "operator_notes": "operator_notes",
@@ -340,7 +340,7 @@ _AIRFLOW_CUSTOM_DAG_FIELDS = {
     "concurrency": "concurrency",
 }
 
-_AIRFLOW_DAG_BULK = {
+AIRFLOW_DAG_BULK = {
     "schedule_interval": "schedule_interval",
     "operator_notes": "operator_notes",
     "auto_regenerate_dag": "auto_regenerate_dag",
@@ -353,7 +353,7 @@ _AIRFLOW_DAG_BULK = {
     "concurrency": "concurrency",
 }
 
-_AIRFLOW_TASK_FIELDS = {
+AIRFLOW_TASK_FIELDS = {
     "type": "task_type",
     "placement": "placement",
     "connection": "jdbc_dbalias",
@@ -382,7 +382,7 @@ def _save_airflow_tasks(
             task.name,
             {
                 column: getattr(task, field)
-                for field, column in _AIRFLOW_TASK_FIELDS.items()
+                for field, column in AIRFLOW_TASK_FIELDS.items()
             },
         )
 
@@ -1110,7 +1110,7 @@ class DBCalls:
 
         values = {
             column: getattr(connection, field)
-            for column, field in _CONNECTION_FIELDS.items()
+            for column, field in CONNECTION_FIELDS.items()
         }
         for column, default in _CONNECTION_DEFAULTS.items():
             if values[column] is None:
@@ -1125,7 +1125,7 @@ class DBCalls:
             stored = JDBCConnection.model_validate(values)
         except ValidationError as err:
             fields = ", ".join(
-                _CONNECTION_FIELDS[str(error["loc"][0])] for error in err.errors()
+                CONNECTION_FIELDS[str(error["loc"][0])] for error in err.errors()
             )
             return (f"Invalid value for {fields}", 400)
 
@@ -1648,9 +1648,9 @@ class DBCalls:
             return None
 
         settings = {
-            _IMPORT_TABLE_BULK[field]: getattr(bulk_data, field)
+            IMPORT_TABLE_BULK[field]: getattr(bulk_data, field)
             for field in bulk_data.__pydantic_fields_set__
-            if field in _IMPORT_TABLE_BULK
+            if field in IMPORT_TABLE_BULK
         }
 
         try:
@@ -1672,7 +1672,7 @@ class DBCalls:
 
         settings = {
             column: getattr(data, field)
-            for column, field in _IMPORT_TABLE_FIELDS.items()
+            for column, field in IMPORT_TABLE_FIELDS.items()
         }
         for column, default in _IMPORT_TABLE_DEFAULTS.items():
             if settings[column] is None:
@@ -1686,7 +1686,7 @@ class DBCalls:
             for column in data.columns:
                 values = {
                     name: getattr(column, field)
-                    for name, field in _IMPORT_COLUMN_FIELDS.items()
+                    for name, field in IMPORT_COLUMN_FIELDS.items()
                 }
                 values["last_update_from_source"] = _stored_time(
                     values["last_update_from_source"], "last_update_from_source"
@@ -2336,9 +2336,9 @@ class DBCalls:
             return None
 
         settings = {
-            _EXPORT_TABLE_BULK[field]: getattr(bulk_data, field)
+            EXPORT_TABLE_BULK[field]: getattr(bulk_data, field)
             for field in bulk_data.__pydantic_fields_set__
-            if field in _EXPORT_TABLE_BULK
+            if field in EXPORT_TABLE_BULK
         }
 
         try:
@@ -2368,7 +2368,7 @@ class DBCalls:
 
         settings = {
             column: getattr(data, field)
-            for column, field in _EXPORT_TABLE_FIELDS.items()
+            for column, field in EXPORT_TABLE_FIELDS.items()
         }
         for setting, default in _EXPORT_TABLE_DEFAULTS.items():
             if settings[setting] is None:
@@ -2382,7 +2382,7 @@ class DBCalls:
             for column in data.columns:
                 values = {
                     name: getattr(column, field)
-                    for name, field in _EXPORT_COLUMN_FIELDS.items()
+                    for name, field in EXPORT_COLUMN_FIELDS.items()
                 }
                 values["last_update_from_hive"] = _stored_time(
                     values["last_update_from_hive"], "last_update_from_hive"
@@ -2870,9 +2870,9 @@ class DBCalls:
             return None
 
         settings = {
-            _AIRFLOW_DAG_BULK[field]: getattr(bulk_data, field)
+            AIRFLOW_DAG_BULK[field]: getattr(bulk_data, field)
             for field in bulk_data.__pydantic_fields_set__
-            if field in _AIRFLOW_DAG_BULK
+            if field in AIRFLOW_DAG_BULK
         }
 
         try:
@@ -2940,7 +2940,7 @@ class DBCalls:
                 dagname,
                 {
                     column: getattr(airflow_dag, field)
-                    for field, column in _AIRFLOW_IMPORT_DAG_FIELDS.items()
+                    for field, column in AIRFLOW_IMPORT_DAG_FIELDS.items()
                 },
             )
             _save_airflow_tasks(dags, dagname, airflow_dag.tasks)
@@ -3018,9 +3018,9 @@ class DBCalls:
             return None
 
         settings = {
-            _AIRFLOW_DAG_BULK[field]: getattr(bulk_data, field)
+            AIRFLOW_DAG_BULK[field]: getattr(bulk_data, field)
             for field in bulk_data.__pydantic_fields_set__
-            if field in _AIRFLOW_DAG_BULK
+            if field in AIRFLOW_DAG_BULK
         }
 
         try:
@@ -3082,7 +3082,7 @@ class DBCalls:
                 dagname,
                 {
                     column: getattr(airflow_dag, field)
-                    for field, column in _AIRFLOW_EXPORT_DAG_FIELDS.items()
+                    for field, column in AIRFLOW_EXPORT_DAG_FIELDS.items()
                 },
             )
             _save_airflow_tasks(dags, dagname, airflow_dag.tasks)
@@ -3160,9 +3160,9 @@ class DBCalls:
             return None
 
         settings = {
-            _AIRFLOW_DAG_BULK[field]: getattr(bulk_data, field)
+            AIRFLOW_DAG_BULK[field]: getattr(bulk_data, field)
             for field in bulk_data.__pydantic_fields_set__
-            if field in _AIRFLOW_DAG_BULK
+            if field in AIRFLOW_DAG_BULK
         }
 
         try:
@@ -3222,7 +3222,7 @@ class DBCalls:
                 dagname,
                 {
                     column: getattr(airflow_dag, field)
-                    for field, column in _AIRFLOW_CUSTOM_DAG_FIELDS.items()
+                    for field, column in AIRFLOW_CUSTOM_DAG_FIELDS.items()
                 },
             )
             _save_airflow_tasks(dags, dagname, airflow_dag.tasks)

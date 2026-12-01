@@ -1975,7 +1975,9 @@ def test_update_import_table_with_an_invalid_column_saves_nothing(
     body = WRITE_MINIMAL | {
         "columns": [
             _write_column("id", 1),
-            _write_column("note", 2, column_type="x" * 2049),
+            # The latin1 column cannot store this character, so the database
+            # refuses the second column after the table row is written.
+            _write_column("note", 2, comment="\u4e2d"),
         ]
     }
 
@@ -2637,6 +2639,68 @@ def test_request_with_an_unknown_field_returns_422_and_saves_nothing(
         ).scalar_one()
         == 0
     )
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        ("/import/table/salesdb/orders", WRITE_MINIMAL | {"source_table": "x" * 257}),
+        ("/import/table/salesdb/orders", WRITE_MINIMAL | {"sql_sessions": 128}),
+        (
+            "/import/table/salesdb/orders",
+            WRITE_MINIMAL | {"validate_diff_allowed": 2**63},
+        ),
+        (
+            "/export/table/tgt_conn/tgt/orders",
+            EXPORT_WRITE_MINIMAL | {"table": "x" * 257},
+        ),
+        ("/connection", {"name": "x" * 257, "connection_string": MYSQL_URL}),
+        (f"/import/table/{'x' * 257}/orders", WRITE_MINIMAL),
+        (f"/export/table/tgt_conn/{'x' * 257}/orders", EXPORT_WRITE_MINIMAL),
+        (f"/airflow/dags/custom/{'x' * 65}", {"name": "dag_a"}),
+        (
+            "/import/table/salesdb/orders",
+            WRITE_MINIMAL | {"operator_notes": "x" * 2**16},
+        ),
+        (
+            "/airflow/dags/export/dag_a",
+            {"name": "dag_a", "filter_connection": "x" * 257},
+        ),
+        (
+            "/airflow/dags/custom/dag_a",
+            {
+                "name": "dag_a",
+                "tasks": [
+                    {
+                        "name": "x" * 65,
+                        "type": "shell script",
+                        "placement": "after main",
+                        "include_in_airflow": True,
+                    }
+                ],
+            },
+        ),
+        (
+            "/airflow/dags/custom/dag_a",
+            {"name": "dag_a", "schedule_interval": "x" * 129},
+        ),
+    ],
+)
+def test_request_with_a_value_beyond_its_column_returns_422_and_saves_nothing(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    path: str,
+    body: dict[str, object],
+) -> None:
+    response = client.post(path, json=body, headers=auth_headers)
+
+    assert response.status_code == 422
+    assert _tables(db_connection) == []
+    assert _export_tables(db_connection) == []
+    for table in ("jdbc_connections", "airflow_custom_dags"):
+        count = db_connection.execute(sa.text(f"SELECT COUNT(*) FROM {table}"))
+        assert count.scalar_one() == 0
 
 
 def test_update_export_table_creates_a_table_with_defaults(
@@ -3581,7 +3645,7 @@ def test_update_airflow_dag_with_an_invalid_task_changes_nothing(
         "name": "prepare",
         "type": "shell script",
         "placement": "after main",
-        "airflow_pool": "x" * 65,
+        "connection": "unknown_conn",
         "include_in_airflow": True,
     }
 
