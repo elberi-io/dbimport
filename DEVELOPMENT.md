@@ -154,6 +154,13 @@ npm run lint
 npm run build
 ```
 
+The UI's REST types come from the server's OpenAPI schema in
+`ui/openapi.json`: `npm run dev` and `npm run build` first run
+`npm run generate-types`, which writes `src/api/schema.d.ts` (not
+tracked). After a change to the REST API, regenerate `ui/openapi.json`
+(see "Generated files"); the build then shows the UI code that no
+longer matches.
+
 All Python code is formatted with `ruff format` and checked with one
 rule set, `select` in `pyproject.toml` (pycodestyle E4, E7 and E9,
 pyflakes, bugbear, logging format, pyupgrade, import sorting with the
@@ -210,3 +217,4 @@ Do not edit these by hand; regenerate them and review the diff:
 | `tests/fixtures/dags/*.py.txt` | `DBIMPORT_UPDATE_EXPECTED_DAGS=1 uv run pytest tests/integration/test_airflow_dag_generation.py` |
 | `tests/fixtures/ruff_baseline.json` | `DBIMPORT_UPDATE_RUFF_BASELINE=1 uv run pytest tests/unit/test_ruff_ratchet.py` |
 | `tests/fixtures/mypy_baseline.json` | `DBIMPORT_UPDATE_MYPY_BASELINE=1 uv run pytest tests/unit/test_mypy_ratchet.py` |
+| `ui/openapi.json` | `DBIMPORT_UPDATE_OPENAPI=1 uv run pytest tests/integration/test_openapi_schema.py` (after a change to the REST API) |

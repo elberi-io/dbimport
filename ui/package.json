@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "generate-types": "openapi-typescript openapi.json --output src/api/schema.d.ts",
+    "predev": "npm run generate-types",
     "dev": "vite",
+    "prebuild": "npm run generate-types",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -37,6 +40,7 @@
     "eslint-plugin-react-hooks": "^5.1.0-rc.0",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^15.9.0",
+    "openapi-typescript": "7.13.0",
     "typescript": "^5.5.4",
     "typescript-eslint": "^8.72.1",
     "vite": "^5.4.1"

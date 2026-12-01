@@ -68,7 +68,7 @@ export function createTrimOnBlurHandler<T>(
 
 export const wildcardMatch = (
   inputVal: string | null,
-  rowVal: string
+  rowVal: string | null
 ): boolean => {
   if (!inputVal) {
     // No filter applied
@@ -82,7 +82,7 @@ export const wildcardMatch = (
     const regexPattern = inputVal.replace(/\*/g, '.*')
     // Creates a regex that allows partial matches anywhere
     const regex = new RegExp(`^${regexPattern}$`, 'i')
-    return regex.test(rowVal)
+    return regex.test(String(rowVal))
   } else {
     // No wildcard: exact match
     return rowVal === inputVal

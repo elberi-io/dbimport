@@ -1,20 +1,72 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
-from pydantic import BaseModel, create_model
+from pydantic import BaseModel, ConfigDict, create_model
 
 from dbimport.config_db import config_keys
 
+DatabaseType = Literal[
+    "DB2 AS400",
+    "DB2 UDB",
+    "MySQL",
+    "Oracle",
+    "PostgreSQL",
+    "Progress DB",
+    "SQL Server",
+    "MongoDB",
+    "CacheDB",
+    "Snowflake",
+    "Informix",
+    "SQL Anywhere",
+]
+ImportPhaseType = Literal["full", "incr", "oracle_flashback", "mssql_change_tracking"]
+EtlPhaseType = Literal[
+    "truncate_insert", "insert", "merge", "merge_history_audit", "none", "external"
+]
+ImportTool = Literal["spark", "sqoop"]
+EtlEngine = Literal["hive", "spark"]
+ImportValidationMethod = Literal["customQuery", "rowCount"]
+ValidateSource = Literal["query", "sqoop"]
+IncrMode = Literal["append", "lastmodified"]
+ImportIncrValidationMethod = Literal["full", "incr"]
+MergeCompactionMethod = Literal[
+    "default", "none", "minor", "minor_and_wait", "major", "major_and_wait"
+]
+AnonymizationFunction = Literal[
+    "None", "Hash", "Replace with star", "Show first 4 chars"
+]
+ExportType = Literal["full", "incr"]
+ExportTool = Literal["spark", "sqoop"]
+ExportValidationMethod = Literal["customQuery", "rowCount"]
+ExportIncrValidationMethod = Literal["full", "incr"]
+AirflowTaskType = Literal[
+    "shell script",
+    "Hive SQL",
+    "Hive SQL Script",
+    "JDBC SQL",
+    "Trigger DAG",
+    "DAG Sensor",
+    "SQL Sensor",
+    "DBImport command",
+]
+AirflowTaskPlacement = Literal["before main", "after main", "in main"]
 
-class Token(BaseModel):
+
+class RestModel(BaseModel):
+    # The server always sends fields with a default, so the response
+    # schema marks them as required.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
+
+class Token(RestModel):
     access_token: str
     token_type: str
 
 
-class TokenData(BaseModel):
+class TokenData(RestModel):
     username: str | None = None
 
 
-class User(BaseModel):
+class User(RestModel):
     username: str
     password: str
     disabled: bool
@@ -23,24 +75,24 @@ class User(BaseModel):
     email: str | None = None
 
 
-class ChangeUser(BaseModel):
+class ChangeUser(RestModel):
     disabled: bool | None = None
     fullname: str | None = None
     department: str | None = None
     email: str | None = None
 
 
-class ChangePassword(BaseModel):
+class ChangePassword(RestModel):
     old_password: str | None = None
     new_password: str
 
 
-class Status(BaseModel):
+class Status(RestModel):
     status: str
     version: str
 
 
-class ImportDBs(BaseModel):
+class ImportDBs(RestModel):
     name: str
     tables: int
     lastImport: str | None = None
@@ -52,7 +104,7 @@ class ImportDBs(BaseModel):
 # 	status: str
 
 
-class ConnectionSearch(BaseModel):
+class ConnectionSearch(RestModel):
     name: str | None = None
     connectionString: str | None = None
     timeWindowTimezone: str | None = None
@@ -62,13 +114,13 @@ class ConnectionSearch(BaseModel):
     owner: str | None = None
 
 
-class Connection(BaseModel):
+class Connection(RestModel):
     name: str
     connectionString: str | None = None
     serverType: str | None = None
 
 
-class ConnectionDetails(BaseModel):
+class ConnectionDetails(RestModel):
     name: str
     connectionString: str
     privateKeyPath: str | None = None
@@ -98,26 +150,26 @@ class ConnectionDetails(BaseModel):
 # 	result: str
 
 
-class EncryptCredential(BaseModel):
+class EncryptCredential(RestModel):
     connection: str
     username: str
     password: str
 
 
-class GenerateJDBCConnectionString(BaseModel):
-    databaseType: str
+class GenerateJDBCConnectionString(RestModel):
+    databaseType: DatabaseType
     version: str
     hostname: str
     port: int | None = None
     database: str
 
 
-class GeneratedJDBCConnectionString(BaseModel):
+class GeneratedJDBCConnectionString(RestModel):
     connectionString: str
 
 
-class JDBCDriver(BaseModel):
-    databaseType: str
+class JDBCDriver(RestModel):
+    databaseType: DatabaseType
     version: str
     driver: str
     classpath: str
@@ -125,10 +177,11 @@ class JDBCDriver(BaseModel):
 
 if TYPE_CHECKING:
     # The fields are created at run time; mypy only knows the base class.
-    Configuration = BaseModel
+    Configuration = RestModel
 else:
     Configuration = create_model(
         "Configuration",
+        __base__=RestModel,
         **{
             key.name: (key.python_type | None, None)
             for key in config_keys.KEYS
@@ -137,7 +190,7 @@ else:
     )
 
 
-class DiscoverImportTable(BaseModel):
+class DiscoverImportTable(RestModel):
     database: str
     table: str
     connection: str
@@ -145,7 +198,7 @@ class DiscoverImportTable(BaseModel):
     sourceTable: str
 
 
-class DiscoverImportTableOptions(BaseModel):
+class DiscoverImportTableOptions(RestModel):
     database: str
     connection: str
     schemaFilter: str | None
@@ -156,7 +209,7 @@ class DiscoverImportTableOptions(BaseModel):
     addCustomText: str | None
 
 
-class ImportTable(BaseModel):
+class ImportTable(RestModel):
     database: str
     table: str
     connection: str
@@ -171,7 +224,7 @@ class ImportTable(BaseModel):
     operatorNotes: str | None = None
 
 
-class ImportTableColumnsRead(BaseModel):
+class ImportTableColumnsRead(RestModel):
     # 	database: str
     # 	table: str
     columnName: str
@@ -193,7 +246,7 @@ class ImportTableColumnsRead(BaseModel):
     anonymizationFunction: str
 
 
-class ImportTableColumnsWrite(BaseModel):
+class ImportTableColumnsWrite(RestModel):
     # 	database: str
     # 	table: str
     columnName: str
@@ -212,10 +265,10 @@ class ImportTableColumnsWrite(BaseModel):
     lastUpdateFromSource: str
     comment: str | None = None
     operatorNotes: str | None = None
-    anonymizationFunction: str
+    anonymizationFunction: AnonymizationFunction
 
 
-class ImportTableDetailsRead(BaseModel):
+class ImportTableDetailsRead(RestModel):
     database: str
     table: str
     connection: str
@@ -244,7 +297,7 @@ class ImportTableDetailsRead(BaseModel):
     targetRowcount: int | None = None
     validationCustomQuerySourceValue: str | None = None
     validationCustomQueryHiveValue: str | None = None
-    incrMode: str | None = None
+    incrMode: str
     incrColumn: str | None = None
     incrValidationMethod: str
     incrMinvalue: str | None = None
@@ -288,33 +341,33 @@ class ImportTableDetailsRead(BaseModel):
     columns: list[ImportTableColumnsRead] = []
 
 
-class ImportTableDetailsWrite(BaseModel):
+class ImportTableDetailsWrite(RestModel):
     # 	database: str
     # 	table: str
     connection: str
     sourceSchema: str
     sourceTable: str
-    importPhaseType: str
-    etlPhaseType: str
-    importTool: str
-    etlEngine: str
+    importPhaseType: ImportPhaseType
+    etlPhaseType: EtlPhaseType
+    importTool: ImportTool
+    etlEngine: EtlEngine
     lastUpdateFromSource: str | None = None
     sqlWhereAddition: str | None = None
     nomergeIngestionSqlAddition: str | None = None
     includeInAirflow: bool | None = None
     airflowPriority: int | None = None
     validateImport: bool | None = None
-    validationMethod: str | None = None
-    validateSource: str | None = None
+    validationMethod: ImportValidationMethod | None = None
+    validateSource: ValidateSource | None = None
     validateDiffAllowed: int | None = None
     validationCustomQuerySourceSQL: str | None = None
     validationCustomQueryHiveSQL: str | None = None
     validationCustomQueryValidateImportTable: bool | None = None
     sqlSessions: int | None = None
     softDeleteDuringMerge: bool | None = None
-    incrMode: str | None = None
+    incrMode: IncrMode | None = None
     incrColumn: str | None = None
-    incrValidationMethod: str | None = None
+    incrValidationMethod: ImportIncrValidationMethod | None = None
     pkColumnOverride: str | None = None
     pkColumnOverrideMergeonly: str | None = None
     hiveContainerSize: int | None = None
@@ -334,7 +387,7 @@ class ImportTableDetailsWrite(BaseModel):
     createForeignKeys: int | None = None
     invalidateImpala: int | None = None
     customMaxQuery: str | None = None
-    mergeCompactionMethod: str | None = None
+    mergeCompactionMethod: MergeCompactionMethod | None = None
     sourceTableType: str | None = None
     importDatabase: str | None = None
     importTable: str | None = None
@@ -343,7 +396,7 @@ class ImportTableDetailsWrite(BaseModel):
     columns: list[ImportTableColumnsWrite] = []
 
 
-class ImportTableSearch(BaseModel):
+class ImportTableSearch(RestModel):
     database: str | None = None
     table: str | None = None
     connection: str | None = None
@@ -357,34 +410,34 @@ class ImportTableSearch(BaseModel):
     operatorNotes: str | None = None
 
 
-class ImportTablePK(BaseModel):
+class ImportTablePK(RestModel):
     database: str
     table: str
 
 
-class ImportTableBulkUpdate(BaseModel):
+class ImportTableBulkUpdate(RestModel):
     connection: str | None = None
-    importPhaseType: str | None = None
-    etlPhaseType: str | None = None
-    importTool: str | None = None
-    etlEngine: str | None = None
+    importPhaseType: ImportPhaseType | None = None
+    etlPhaseType: EtlPhaseType | None = None
+    importTool: ImportTool | None = None
+    etlEngine: EtlEngine | None = None
     includeInAirflow: bool | None = None
     operatorNotes: str | None = None
     importTables: list[ImportTablePK]
 
 
-class DefaultResultResponse(BaseModel):
+class DefaultResultResponse(RestModel):
     result: str
 
 
-class ExportConnections(BaseModel):
+class ExportConnections(RestModel):
     name: str
     tables: int
     lastExport: str | None = None
     lastRows: int | None = None
 
 
-class ExportTableSearch(BaseModel):
+class ExportTableSearch(RestModel):
     connection: str | None = None
     targetSchema: str | None = None
     targetTable: str | None = None
@@ -396,7 +449,7 @@ class ExportTableSearch(BaseModel):
     operatorNotes: str | None = None
 
 
-class DiscoverExportTable(BaseModel):
+class DiscoverExportTable(RestModel):
     database: str
     table: str
     connection: str
@@ -404,7 +457,7 @@ class DiscoverExportTable(BaseModel):
     targetTable: str
 
 
-class DiscoverExportTableOptions(BaseModel):
+class DiscoverExportTableOptions(RestModel):
     connection: str
     targetSchema: str
     databaseFilter: str | None
@@ -415,7 +468,7 @@ class DiscoverExportTableOptions(BaseModel):
     addCustomText: str | None
 
 
-class ExportTable(BaseModel):
+class ExportTable(RestModel):
     connection: str
     targetSchema: str
     targetTable: str
@@ -428,7 +481,7 @@ class ExportTable(BaseModel):
     operatorNotes: str | None = None
 
 
-class ExportTableColumnsRead(BaseModel):
+class ExportTableColumnsRead(RestModel):
     # 	connection: str
     # 	targetSchema: str
     # 	targetTable: str
@@ -443,7 +496,7 @@ class ExportTableColumnsRead(BaseModel):
     operatorNotes: str | None = None
 
 
-class ExportTableColumnsWrite(BaseModel):
+class ExportTableColumnsWrite(RestModel):
     # 	connection: str
     # 	targetSchema: str
     # 	targetTable: str
@@ -458,7 +511,7 @@ class ExportTableColumnsWrite(BaseModel):
     operatorNotes: str | None = None
 
 
-class ExportTableDetailsRead(BaseModel):
+class ExportTableDetailsRead(RestModel):
     connection: str
     targetSchema: str
     targetTable: str
@@ -499,12 +552,12 @@ class ExportTableDetailsRead(BaseModel):
     columns: list[ExportTableColumnsRead] = []
 
 
-class ExportTableDetailsWrite(BaseModel):
+class ExportTableDetailsWrite(RestModel):
     # 	connection: str
     # 	targetSchema: str
     # 	targetTable: str
-    exportType: str
-    exportTool: str
+    exportType: ExportType
+    exportTool: ExportTool
     database: str
     table: str
     lastUpdateFromHive: str | None = None
@@ -513,7 +566,7 @@ class ExportTableDetailsWrite(BaseModel):
     airflowPriority: int | None = None
     forceCreateTempTable: bool | None = None
     validateExport: bool | None = None
-    validationMethod: str | None = None
+    validationMethod: ExportValidationMethod | None = None
     validationCustomQueryHiveSQL: str | None = None
     validationCustomQueryTargetSQL: str | None = None
     uppercaseColumns: int | None = None
@@ -524,7 +577,7 @@ class ExportTableDetailsWrite(BaseModel):
     # 	validationCustomQueryHiveValue: str | None = None
     # 	validationCustomQueryTargetValue: str | None = None
     incrColumn: str | None = None
-    incrValidationMethod: str | None = None
+    incrValidationMethod: ExportIncrValidationMethod | None = None
     # 	incrMinvalue: str | None = None
     # 	incrMaxvalue: str | None = None
     # 	incrMinvaluePending: str | None = None
@@ -540,21 +593,21 @@ class ExportTableDetailsWrite(BaseModel):
     columns: list[ExportTableColumnsWrite] = []
 
 
-class ExportTablePK(BaseModel):
+class ExportTablePK(RestModel):
     connection: str
     targetSchema: str
     targetTable: str
 
 
-class ExportTableBulkUpdate(BaseModel):
-    exportType: str | None = None
-    exportTool: str | None = None
+class ExportTableBulkUpdate(RestModel):
+    exportType: ExportType | None = None
+    exportTool: ExportTool | None = None
     includeInAirflow: bool | None = None
     operatorNotes: str | None = None
     exportTables: list[ExportTablePK]
 
 
-class AirflowAllDAGs(BaseModel):
+class AirflowAllDAGs(RestModel):
     name: str
     type: str
     scheduleInterval: str | None = None
@@ -565,7 +618,7 @@ class AirflowAllDAGs(BaseModel):
 # 	applicationNotes: str | None = None
 
 
-class AirflowImportDAGs(BaseModel):
+class AirflowImportDAGs(RestModel):
     name: str
     filterTable: str | None = None
     scheduleInterval: str | None = None
@@ -582,7 +635,7 @@ class AirflowImportDAGs(BaseModel):
     concurrency: int | None = None
 
 
-class AirflowExportDAGs(BaseModel):
+class AirflowExportDAGs(RestModel):
     name: str
     filterConnection: str | None = None
     filterTargetSchema: str | None = None
@@ -601,7 +654,7 @@ class AirflowExportDAGs(BaseModel):
     concurrency: int | None = None
 
 
-class AirflowCustomDAGs(BaseModel):
+class AirflowCustomDAGs(RestModel):
     name: str
     scheduleInterval: str | None = None
     autoRegenerateDag: bool
@@ -617,10 +670,10 @@ class AirflowCustomDAGs(BaseModel):
     concurrency: int | None = None
 
 
-class AirflowTask(BaseModel):
+class AirflowTask(RestModel):
     name: str
-    type: str
-    placement: str
+    type: AirflowTaskType
+    placement: AirflowTaskPlacement
     connection: str | None = None
     airflowPool: str | None = None
     airflowPriority: int | None = None
@@ -635,7 +688,7 @@ class AirflowTask(BaseModel):
     sudoUser: str | None = None
 
 
-class AirflowCustomDAG(BaseModel):
+class AirflowCustomDAG(RestModel):
     name: str
     scheduleInterval: str | None = None
     retries: int | None = None
@@ -656,7 +709,7 @@ class AirflowCustomDAG(BaseModel):
     tasks: list[AirflowTask] = []
 
 
-class AirflowExportDAG(BaseModel):
+class AirflowExportDAG(RestModel):
     name: str
     scheduleInterval: str | None = None
     filterConnection: str | None = None
@@ -680,7 +733,7 @@ class AirflowExportDAG(BaseModel):
     tasks: list[AirflowTask] = []
 
 
-class AirflowImportDAG(BaseModel):
+class AirflowImportDAG(RestModel):
     name: str
     scheduleInterval: str | None = None
     filterTable: str | None = None
@@ -709,11 +762,11 @@ class AirflowImportDAG(BaseModel):
     tasks: list[AirflowTask] = []
 
 
-class AirflowDAGPK(BaseModel):
+class AirflowDAGPK(RestModel):
     name: str
 
 
-class AirflowDAGBulkUpdate(BaseModel):
+class AirflowDAGBulkUpdate(RestModel):
     scheduleInterval: str | None = None
     autoRegenerateDag: bool | None = None
     operatorNotes: str | None = None
