@@ -108,27 +108,27 @@ type ImportTableEnumKeys =
   | 'merge_compaction_method'
 
 export interface UITable extends Omit<Table, ImportTableEnumKeys> {
-  import_phase_type: ImportType
-  etl_phase_type: EtlType
+  import_phase_type: ImportType | null
+  etl_phase_type: EtlType | null
   import_tool: ImportTool
   etl_engine: EtlEngine
   validation_method: ValidationMethod
-  validate_source: ValidateSource
+  validate_source: ValidateSource | null
   incr_mode: IncrMode
-  incr_validation_method: IncrValidationMethod
+  incr_validation_method: IncrValidationMethod | null
   merge_compaction_method: MergeCompactionMethod
 }
 
 export interface UITableWithoutEnum extends Omit<Table, ImportTableEnumKeys> {
   [key: string]: string | boolean | number | null | Columns[]
-  import_phase_type: string
-  etl_phase_type: string
+  import_phase_type: string | null
+  etl_phase_type: string | null
   import_tool: string
   etl_engine: string
   validation_method: string
-  validate_source: string
+  validate_source: string | null
   incr_mode: string | null
-  incr_validation_method: string
+  incr_validation_method: string | null
   merge_compaction_method: string
 }
 

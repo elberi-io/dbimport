@@ -2079,6 +2079,29 @@ def test_details_read_a_zero_date_as_none(
     assert table.json()["copy_finished"] is None
 
 
+@pytest.mark.parametrize(
+    "column",
+    [
+        "import_phase_type",
+        "etl_phase_type",
+        "validate_source",
+        "incr_validation_method",
+    ],
+)
+def test_details_read_an_unset_choice_as_none(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    column: str,
+) -> None:
+    _add_table(db_connection, **{column: None})
+
+    response = client.get("/import/table/salesdb/orders", headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json()[column] is None
+
+
 def _add_export_table(
     conn: sa.Connection,
     dbalias: str = "tgt_conn",

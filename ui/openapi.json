@@ -10610,11 +10610,25 @@
             "title": "Source Table"
           },
           "import_phase_type": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Import Phase Type"
           },
           "etl_phase_type": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Etl Phase Type"
           },
           "import_tool": {
@@ -10682,7 +10696,14 @@
             "title": "Validation Method"
           },
           "validate_source": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Validate Source"
           },
           "validate_diff_allowed": {
@@ -10794,7 +10815,14 @@
             "title": "Incr Column"
           },
           "incr_validation_method": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Incr Validation Method"
           },
           "incr_minvalue": {

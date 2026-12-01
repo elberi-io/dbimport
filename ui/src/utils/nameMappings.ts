@@ -503,7 +503,18 @@ export const configNameReverseMappings: {
   }
 }
 
-export const mapDisplayValue = (key: string, value: string): string => {
+export function mapDisplayValue(key: string, value: string): string
+export function mapDisplayValue(
+  key: string,
+  value: string | null
+): string | null
+export function mapDisplayValue(
+  key: string,
+  value: string | null
+): string | null {
+  if (value === null) {
+    return null
+  }
   return nameDisplayMappings[key]?.[value] || value
 }
 
@@ -512,7 +523,18 @@ export const mapDisplayValue = (key: string, value: string): string => {
 export function mapEnumValue<T extends string>(
   value: string,
   validValues: T[]
-): T {
+): T
+export function mapEnumValue<T extends string>(
+  value: string | null,
+  validValues: T[]
+): T | null
+export function mapEnumValue<T extends string>(
+  value: string | null,
+  validValues: T[]
+): T | null {
+  if (value === null) {
+    return null
+  }
   if (validValues.includes(value as T)) {
     return value as T
   } else {
@@ -520,12 +542,27 @@ export function mapEnumValue<T extends string>(
   }
 }
 
-export const reverseMapEnumValue = (
+export function reverseMapEnumValue(
   type: 'import' | 'export' | 'config',
   category: string,
   displayValue: string,
   keyMapping?: boolean
-): string => {
+): string
+export function reverseMapEnumValue(
+  type: 'import' | 'export' | 'config',
+  category: string,
+  displayValue: string | null,
+  keyMapping?: boolean
+): string | null
+export function reverseMapEnumValue(
+  type: 'import' | 'export' | 'config',
+  category: string,
+  displayValue: string | null,
+  keyMapping?: boolean
+): string | null {
+  if (displayValue === null) {
+    return null
+  }
   let categoryMappings: {
     [key: string]: string
   }
