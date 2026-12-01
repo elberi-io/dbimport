@@ -28,7 +28,7 @@ import sqlalchemy as sa
 from fastapi import HTTPException, status
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
-from sqlalchemy.orm import scoped_session, sessionmaker
+from sqlalchemy.orm import Session, scoped_session, sessionmaker
 
 from dbimport.common import constants as constant
 from dbimport.common.exceptions import InvalidConfigurationError
@@ -1281,15 +1281,11 @@ class DBCalls:
     def add_discovered_import_tables(
         self, data: list[data_models.DiscoverImportTable], current_user
     ):
-        """Add discovered import tables"""
+        """Add discovered import tables, all or none"""
         log = logging.getLogger(self.logger)
 
-        create_counter = 0
+        rows = []
         for record in data:
-            create_counter = create_counter + 1
-            database = record.database
-            table = record.table
-
             create_data = data_models.ImportTableDetailsWrite(
                 connection=record.connection,
                 source_schema=record.source_schema,
@@ -1299,13 +1295,27 @@ class DBCalls:
                 import_tool="spark",
                 etl_engine="spark",
             )
+            settings, columns = self._import_table_rows(
+                record.database, record.table, create_data
+            )
+            rows.append((record.database, record.table, settings, columns))
 
-            self.update_import_table(database, table, create_data, current_user)
+        session = self.get_dbimport_session()
+        try:
+            for database, table, settings, columns in rows:
+                self._save_import_table(session(), database, table, settings, columns)
+            session.commit()
+        finally:
+            session.remove()
 
-        return_code = 200
-        result_msg = {"result": f"{create_counter} tables created"}
-
-        return (result_msg, return_code)
+        for database, table, _, _ in rows:
+            log.info(
+                "User '%s' updated/created import table '%s.%s'",
+                current_user,
+                database,
+                table,
+            )
+        return ({"result": f"{len(rows)} tables created"}, 200)
 
     def search_import_tables(
         self, search_values: data_models.ImportTableSearch, current_user
@@ -1559,33 +1569,8 @@ class DBCalls:
         """Update or create an import table"""
         log = logging.getLogger(self.logger)
 
-        settings = {
-            column: getattr(data, field)
-            for column, field in IMPORT_TABLE_FIELDS.items()
-        }
-        for column, default in _IMPORT_TABLE_DEFAULTS.items():
-            if settings[column] is None:
-                settings[column] = default
-
-        columns = []
         try:
-            settings["last_update_from_source"] = _stored_time(
-                settings["last_update_from_source"], "last_update_from_source"
-            )
-            for column in data.columns:
-                values = {
-                    name: getattr(column, field)
-                    for name, field in IMPORT_COLUMN_FIELDS.items()
-                }
-                values["last_update_from_source"] = _stored_time(
-                    values["last_update_from_source"], "last_update_from_source"
-                )
-                # Force set to Null if string is empty. This will otherwise cause problems during executions as it's not handled there
-                for name in ("column_name_override", "column_type_override"):
-                    override = values[name]
-                    if isinstance(override, str) and override.strip() == "":
-                        values[name] = None
-                columns.append(values | {"hive_db": database, "hive_table": table})
+            settings, columns = self._import_table_rows(database, table, data)
         except _InvalidTimeError as err:
             return (str(err), 400)
 
@@ -1599,17 +1584,62 @@ class DBCalls:
         )
 
         try:
-            tables = ImportTablesRepository(session())
-            tables.save_settings(database, table, settings)
-            table_id = tables.table_id_of(database, table)
-            stored_columns = ImportColumnsRepository(session())
-            for values in columns:
-                stored_columns.save_column(table_id, values)
+            self._save_import_table(session(), database, table, settings, columns)
             session.commit()
         finally:
             session.remove()
 
         return ("ok", 200)
+
+    @staticmethod
+    def _import_table_rows(
+        database: str, table: str, data: data_models.ImportTableDetailsWrite
+    ) -> tuple[dict[str, object], list[dict[str, object]]]:
+        """The import_tables settings and import_columns rows of a save.
+        Raises _InvalidTimeError for a time that is not ISO 8601."""
+        settings = {
+            column: getattr(data, field)
+            for column, field in IMPORT_TABLE_FIELDS.items()
+        }
+        for column, default in _IMPORT_TABLE_DEFAULTS.items():
+            if settings[column] is None:
+                settings[column] = default
+        settings["last_update_from_source"] = _stored_time(
+            settings["last_update_from_source"], "last_update_from_source"
+        )
+
+        columns = []
+        for column in data.columns:
+            values = {
+                name: getattr(column, field)
+                for name, field in IMPORT_COLUMN_FIELDS.items()
+            }
+            values["last_update_from_source"] = _stored_time(
+                values["last_update_from_source"], "last_update_from_source"
+            )
+            # Force set to Null if string is empty. This will otherwise cause problems during executions as it's not handled there
+            for name in ("column_name_override", "column_type_override"):
+                override = values[name]
+                if isinstance(override, str) and override.strip() == "":
+                    values[name] = None
+            columns.append(values | {"hive_db": database, "hive_table": table})
+        return settings, columns
+
+    @staticmethod
+    def _save_import_table(
+        session: Session,
+        database: str,
+        table: str,
+        settings: dict[str, object],
+        columns: list[dict[str, object]],
+    ) -> None:
+        """Writes the rows of _import_table_rows; the caller commits."""
+        tables = ImportTablesRepository(session)
+        tables.save_settings(database, table, settings)
+        table_id = tables.table_id_of(database, table)
+        stored_columns = ImportColumnsRepository(session)
+        for values in columns:
+            stored_columns.save_column(table_id, values)
 
     def get_import_table_columns(self, database, table):
         """Returns all columns in an import table"""
@@ -1941,31 +1971,47 @@ class DBCalls:
     def add_discovered_export_tables(
         self, data: list[data_models.DiscoverExportTable], current_user
     ):
-        """Add discovered export tables"""
+        """Add discovered export tables, all or none"""
         log = logging.getLogger(self.logger)
 
-        create_counter = 0
+        rows = []
         for record in data:
-            create_counter = create_counter + 1
-            connection = record.connection
-            target_schema = record.target_schema
-            target_table = record.target_table
-
             create_data = data_models.ExportTableDetailsWrite(
                 database=record.database,
                 table=record.table,
                 export_type="full",
                 export_tool="spark",
             )
-
-            self.update_export_table(
-                connection, target_schema, target_table, create_data, current_user
+            settings, columns = self._export_table_rows(create_data)
+            rows.append(
+                (
+                    record.connection,
+                    record.target_schema,
+                    record.target_table,
+                    settings,
+                    columns,
+                )
             )
 
-        return_code = 200
-        result_msg = {"result": f"{create_counter} tables created"}
+        session = self.get_dbimport_session()
+        try:
+            for connection, schema, table, settings, columns in rows:
+                self._save_export_table(
+                    session(), connection, schema, table, settings, columns
+                )
+            session.commit()
+        finally:
+            session.remove()
 
-        return (result_msg, return_code)
+        for connection, schema, table, _, _ in rows:
+            log.info(
+                "User '%s' updated/created export table '%s.%s' on connection '%s'",
+                current_user,
+                schema,
+                table,
+                connection,
+            )
+        return ({"result": f"{len(rows)} tables created"}, 200)
 
     def search_export_tables(
         self, search_values: data_models.ExportTableSearch, current_user
@@ -2219,37 +2265,8 @@ class DBCalls:
         """Update or create an export table"""
         log = logging.getLogger(self.logger)
 
-        settings = {
-            column: getattr(data, field)
-            for column, field in EXPORT_TABLE_FIELDS.items()
-        }
-        for setting, default in _EXPORT_TABLE_DEFAULTS.items():
-            if settings[setting] is None:
-                settings[setting] = default
-
-        columns = []
         try:
-            settings["last_update_from_hive"] = _stored_time(
-                settings["last_update_from_hive"], "last_update_from_hive"
-            )
-            for column in data.columns:
-                values = {
-                    name: getattr(column, field)
-                    for name, field in EXPORT_COLUMN_FIELDS.items()
-                }
-                values["last_update_from_hive"] = _stored_time(
-                    values["last_update_from_hive"], "last_update_from_hive"
-                )
-                if column.column_order is not None:
-                    values["column_order"] = int(column.column_order) - 1
-                # Force set to Null if string is empty. This will otherwise cause problems during executions as it's not handled there
-                for name in ("target_column_name", "target_column_type"):
-                    target = values[name]
-                    if isinstance(target, str) and target.strip() == "":
-                        values[name] = None
-                columns.append(
-                    values | {"hive_db": data.database, "hive_table": data.table}
-                )
+            settings, columns = self._export_table_rows(data)
         except _InvalidTimeError as err:
             return (str(err), 400)
 
@@ -2264,17 +2281,69 @@ class DBCalls:
         )
 
         try:
-            tables = ExportTablesRepository(session())
-            tables.save_settings(connection, schema, table, settings)
-            table_id = tables.table_id_of(connection, schema, table)
-            stored_columns = ExportColumnsRepository(session())
-            for values in columns:
-                stored_columns.save_column(table_id, values)
+            self._save_export_table(
+                session(), connection, schema, table, settings, columns
+            )
             session.commit()
         finally:
             session.remove()
 
         return ("ok", 200)
+
+    @staticmethod
+    def _export_table_rows(
+        data: data_models.ExportTableDetailsWrite,
+    ) -> tuple[dict[str, object], list[dict[str, object]]]:
+        """The export_tables settings and export_columns rows of a save.
+        Raises _InvalidTimeError for a time that is not ISO 8601."""
+        settings = {
+            column: getattr(data, field)
+            for column, field in EXPORT_TABLE_FIELDS.items()
+        }
+        for setting, default in _EXPORT_TABLE_DEFAULTS.items():
+            if settings[setting] is None:
+                settings[setting] = default
+        settings["last_update_from_hive"] = _stored_time(
+            settings["last_update_from_hive"], "last_update_from_hive"
+        )
+
+        columns = []
+        for column in data.columns:
+            values = {
+                name: getattr(column, field)
+                for name, field in EXPORT_COLUMN_FIELDS.items()
+            }
+            values["last_update_from_hive"] = _stored_time(
+                values["last_update_from_hive"], "last_update_from_hive"
+            )
+            if column.column_order is not None:
+                values["column_order"] = int(column.column_order) - 1
+            # Force set to Null if string is empty. This will otherwise cause problems during executions as it's not handled there
+            for name in ("target_column_name", "target_column_type"):
+                target = values[name]
+                if isinstance(target, str) and target.strip() == "":
+                    values[name] = None
+            columns.append(
+                values | {"hive_db": data.database, "hive_table": data.table}
+            )
+        return settings, columns
+
+    @staticmethod
+    def _save_export_table(
+        session: Session,
+        connection: str,
+        schema: str,
+        table: str,
+        settings: dict[str, object],
+        columns: list[dict[str, object]],
+    ) -> None:
+        """Writes the rows of _export_table_rows; the caller commits."""
+        tables = ExportTablesRepository(session)
+        tables.save_settings(connection, schema, table, settings)
+        table_id = tables.table_id_of(connection, schema, table)
+        stored_columns = ExportColumnsRepository(session)
+        for values in columns:
+            stored_columns.save_column(table_id, values)
 
     def get_all_airflow_dags(self):
         """Returns all Airflow DAGs"""

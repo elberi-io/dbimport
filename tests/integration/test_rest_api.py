@@ -2912,6 +2912,81 @@ def test_login_with_a_name_latin1_cannot_store_returns_422(
     assert response.status_code == 422
 
 
+DISCOVERED_IMPORT = {
+    "connection": "src_conn",
+    "database": "salesdb",
+    "source_schema": "src",
+    "source_table": "orders",
+    "table": "orders",
+}
+DISCOVERED_EXPORT = {
+    "connection": "tgt_conn",
+    "target_schema": "tgt",
+    "target_table": "orders",
+    "database": "salesdb",
+    "table": "orders",
+}
+
+
+@pytest.mark.parametrize(
+    ("path", "body", "stored"),
+    [
+        (
+            "/import/discover/add",
+            [DISCOVERED_IMPORT, DISCOVERED_IMPORT | {"table": "lines"}],
+            "SELECT hive_db, hive_table FROM import_tables ORDER BY hive_table",
+        ),
+        (
+            "/export/discover/add",
+            [DISCOVERED_EXPORT, DISCOVERED_EXPORT | {"target_table": "lines"}],
+            "SELECT dbalias, target_table FROM export_tables ORDER BY target_table",
+        ),
+    ],
+    ids=["import", "export"],
+)
+def test_add_discovered_tables_stores_each_table(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    path: str,
+    body: list[dict[str, str]],
+    stored: str,
+) -> None:
+    response = client.post(path, json=body, headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json() == {"result": "2 tables created"}
+    assert len(db_connection.execute(sa.text(stored)).all()) == 2
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        (
+            "/import/discover/add",
+            [DISCOVERED_IMPORT, DISCOVERED_IMPORT | {"table": NOT_LATIN1}],
+        ),
+        (
+            "/export/discover/add",
+            [DISCOVERED_EXPORT, DISCOVERED_EXPORT | {"target_table": NOT_LATIN1}],
+        ),
+    ],
+    ids=["import", "export"],
+)
+def test_add_discovered_tables_with_a_table_the_database_refuses_adds_none(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    path: str,
+    body: list[dict[str, str]],
+) -> None:
+    response = client.post(path, json=body, headers=auth_headers)
+
+    assert response.status_code == 422
+    assert _tables(db_connection) == []
+    assert _export_tables(db_connection) == []
+
+
 @pytest.fixture(params=["connected", "connecting"])
 def unreachable_database(
     request: pytest.FixtureRequest,
