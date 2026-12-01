@@ -2592,27 +2592,30 @@ class DBCalls:
             "tasks": self.get_airflow_tasks(dagname),
         }
 
-    def delete_task_from_airflow_dag(self, dagname, taskname, current_user):
-        """Delete tasks from an Airflow DAG"""
+    def delete_task_from_airflow_dag(self, dag_type, dagname, taskname, current_user):
+        """Delete a task from the Airflow DAG of that type"""
         log = logging.getLogger(self.logger)
 
         session = self.get_dbimport_session()
 
-        log.info(
-            "User '%s' deleted Airflow task '%s' from DAG '%s'",
-            current_user,
-            taskname,
-            dagname,
-        )
-
         try:
-            deleted = AirflowDAGsRepository(session()).delete_task(dagname, taskname)
+            dags = AirflowDAGsRepository(session())
+            dag_types = dags.dag_types_named(dagname)
+            if dag_types and dag_type not in dag_types:
+                return ({"result": "Airflow DAG does not exist"}, 404)
+            deleted = dags.delete_task(dagname, taskname)
             session.commit()
         finally:
             session.remove()
 
         if not deleted:
             return ({"result": "Airflow Task on DAG does not exist"}, 404)
+        log.info(
+            "User '%s' deleted Airflow task '%s' from DAG '%s'",
+            current_user,
+            taskname,
+            dagname,
+        )
         return ({"result": "ok"}, 200)
 
     def delete_import_airflow_dag(self, dagname, current_user):

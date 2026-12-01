@@ -4048,6 +4048,7 @@ def test_delete_task_from_airflow_dag_removes_it_or_returns_404(
     result: str,
     remaining: list[tuple[str, str]],
 ) -> None:
+    _add_airflow_dag(db_connection, kind, "dag_a")
     _add_airflow_task(db_connection, "dag_a", "prepare")
     _add_airflow_task(db_connection, "dag_a", "load")
     _add_airflow_task(db_connection, "dag_b", "prepare")
@@ -4057,6 +4058,46 @@ def test_delete_task_from_airflow_dag_removes_it_or_returns_404(
     assert response.status_code == status_code
     assert response.json() == {"result": result}
     assert _task_names(db_connection) == remaining
+
+
+@pytest.mark.parametrize(
+    ("kind", "other"),
+    [("import", "custom"), ("export", "import"), ("custom", "export")],
+)
+def test_delete_task_of_a_dag_of_another_type_returns_404_and_keeps_it(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    kind: str,
+    other: str,
+) -> None:
+    _add_airflow_dag(db_connection, other, "dag_a")
+    _add_airflow_task(db_connection, "dag_a", "prepare")
+
+    response = client.delete(
+        f"/airflow/dags/{kind}/dag_a/prepare", headers=auth_headers
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"result": "Airflow DAG does not exist"}
+    assert _task_names(db_connection) == [("dag_a", "prepare")]
+
+
+@DAG_KINDS
+def test_delete_task_of_a_dag_without_a_dag_row_removes_it(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    kind: str,
+) -> None:
+    _add_airflow_task(db_connection, "dag_a", "prepare")
+
+    response = client.delete(
+        f"/airflow/dags/{kind}/dag_a/prepare", headers=auth_headers
+    )
+
+    assert response.status_code == 200
+    assert _task_names(db_connection) == []
 
 
 def test_get_all_airflow_dags_with_a_name_in_two_dag_tables_returns_500(

@@ -1065,7 +1065,7 @@ async def delete_task_from_import_airflow_dag(
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_task_from_airflow_dag(
-        dagname, taskname, current_user["username"]
+        "import", dagname, taskname, current_user["username"]
     )
     return return_msg
 
@@ -1157,7 +1157,7 @@ async def delete_task_from_export_airflow_dag(
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_task_from_airflow_dag(
-        dagname, taskname, current_user["username"]
+        "export", dagname, taskname, current_user["username"]
     )
     return return_msg
 
@@ -1249,6 +1249,6 @@ async def delete_task_from_custom_airflow_dag(
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_task_from_airflow_dag(
-        dagname, taskname, current_user["username"]
+        "custom", dagname, taskname, current_user["username"]
     )
     return return_msg
