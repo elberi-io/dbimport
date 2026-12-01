@@ -161,7 +161,7 @@ def test_login_with_unknown_user_returns_401(rest_server: ModuleType) -> None:
 def test_get_config_does_not_return_the_secret_key(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
-    response = client.get("/config/getConfig", headers=auth_headers)
+    response = client.get("/config/get_config", headers=auth_headers)
 
     assert response.status_code == 200
     assert "restserver_secret_key" not in response.json()
@@ -170,7 +170,7 @@ def test_get_config_does_not_return_the_secret_key(
 def test_get_config_hides_the_admin_keys_from_other_users(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
-    response = client.get("/config/getConfig", headers=auth_headers)
+    response = client.get("/config/get_config", headers=auth_headers)
 
     assert [response.json()[key] for key in ADMIN_KEYS] == [None, None, None]
     assert response.json()["timezone"] == "UTC"
@@ -183,7 +183,7 @@ def test_get_config_ignores_rows_of_unknown_keys(
         db_connection, "configuration", configKey="sqoop_max_mappers", valueInt=4
     )
 
-    response = client.get("/config/getConfig", headers=auth_headers)
+    response = client.get("/config/get_config", headers=auth_headers)
 
     assert response.status_code == 200
     assert "sqoop_max_mappers" not in response.json()
@@ -206,7 +206,7 @@ def test_update_config_invalid_or_admin_only_change_is_rejected(
     change: dict[str, object],
     status_code: int,
 ) -> None:
-    response = client.post("/config/updateConfig", json=change, headers=auth_headers)
+    response = client.post("/config/update_config", json=change, headers=auth_headers)
 
     assert response.status_code == status_code
 
@@ -215,7 +215,7 @@ def test_update_config_stores_the_new_values(
     client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
 ) -> None:
     response = client.post(
-        "/config/updateConfig",
+        "/config/update_config",
         json={"rest_timeout": 9, "airflow_disable": True, "timezone": "UTC+1"},
         headers=auth_headers,
     )
@@ -244,7 +244,7 @@ def test_update_config_leaves_the_other_keys_unchanged(
     before = db_connection.execute(query).all()
 
     response = client.post(
-        "/config/updateConfig",
+        "/config/update_config",
         json={"rest_timeout": 9, "timezone": "UTC+1"},
         headers=auth_headers,
     )
@@ -341,7 +341,7 @@ def test_create_user_stores_the_given_or_empty_details(
     stored: tuple[str, str, str],
 ) -> None:
     response = client.post(
-        "/users/createUser",
+        "/users/create_user",
         json={"username": "newuser", "password": "pw", "disabled": False} | details,
         headers=admin_headers,
     )
@@ -388,7 +388,7 @@ def test_create_user_that_exists_returns_409(
     client: TestClient, admin_headers: dict[str, str], user: None
 ) -> None:
     response = client.post(
-        "/users/createUser",
+        "/users/create_user",
         json={"username": USERNAME, "password": "pw", "disabled": False},
         headers=admin_headers,
     )
@@ -400,7 +400,7 @@ def test_create_user_as_other_user_returns_403(
     client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
 ) -> None:
     response = client.post(
-        "/users/createUser",
+        "/users/create_user",
         json={"username": "newuser", "password": "pw", "disabled": False},
         headers=auth_headers,
     )
@@ -509,7 +509,7 @@ def test_update_user_as_admin_can_disable_another_user(
     ("method", "path", "body"),
     [
         ("POST", "/users/other/update", {"fullname": "x"}),
-        ("POST", "/users/other/changePassword", {"new_password": "x"}),
+        ("POST", "/users/other/change_password", {"new_password": "x"}),
         ("DELETE", "/users/other/delete", {}),
     ],
 )
@@ -534,7 +534,7 @@ def test_change_of_another_user_as_other_user_returns_403(
     ("method", "path", "body"),
     [
         ("POST", "/users/nobody/update", {"fullname": "x"}),
-        ("POST", "/users/nobody/changePassword", {"new_password": "x"}),
+        ("POST", "/users/nobody/change_password", {"new_password": "x"}),
         ("DELETE", "/users/nobody/delete", {}),
     ],
 )
@@ -561,7 +561,7 @@ def test_change_own_password_with_the_current_password_replaces_it(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
     response = client.post(
-        f"/users/{USERNAME}/changePassword",
+        f"/users/{USERNAME}/change_password",
         json={"old_password": PASSWORD, "new_password": "new secret"},
         headers=auth_headers,
     )
@@ -575,7 +575,7 @@ def test_change_own_password_with_a_wrong_current_password_returns_403(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
     response = client.post(
-        f"/users/{USERNAME}/changePassword",
+        f"/users/{USERNAME}/change_password",
         json={"old_password": "wrong", "new_password": "new secret"},
         headers=auth_headers,
     )
@@ -588,7 +588,7 @@ def test_change_password_as_admin_needs_no_current_password(
     client: TestClient, admin_headers: dict[str, str], user: None
 ) -> None:
     response = client.post(
-        f"/users/{USERNAME}/changePassword",
+        f"/users/{USERNAME}/change_password",
         json={"new_password": "set by admin"},
         headers=admin_headers,
     )
@@ -630,7 +630,7 @@ def test_delete_of_the_admin_user_returns_403(
 def test_get_jdbc_drivers_lists_the_drivers_in_database_type_order(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
-    response = client.get("/config/getJDBCdrivers", headers=auth_headers)
+    response = client.get("/config/get_jdbc_drivers", headers=auth_headers)
 
     assert response.status_code == 200
     drivers = response.json()
@@ -674,7 +674,7 @@ def test_update_jdbc_driver_stores_driver_and_classpath(
     }
 
     response = client.post(
-        "/config/updateJDBCdriver", json=driver, headers=auth_headers
+        "/config/update_jdbc_driver", json=driver, headers=auth_headers
     )
 
     assert response.status_code == 200
@@ -695,7 +695,7 @@ def test_update_jdbc_driver_of_unknown_version_returns_400(
     }
 
     response = client.post(
-        "/config/updateJDBCdriver", json=driver, headers=auth_headers
+        "/config/update_jdbc_driver", json=driver, headers=auth_headers
     )
 
     assert response.status_code == 400
@@ -718,7 +718,7 @@ def test_update_jdbc_driver_with_its_current_values_returns_200(
     }
 
     response = client.post(
-        "/config/updateJDBCdriver", json=driver, headers=auth_headers
+        "/config/update_jdbc_driver", json=driver, headers=auth_headers
     )
 
     assert response.status_code == 200
@@ -760,7 +760,7 @@ def test_get_all_connections_with_list_only_name_leaves_out_the_details(
 ) -> None:
     _add_connections(db_connection)
 
-    response = client.get("/connection?listOnlyName=true", headers=auth_headers)
+    response = client.get("/connection?list_only_name=true", headers=auth_headers)
 
     assert response.json() == [
         {"name": "hr_other"},
@@ -1369,7 +1369,7 @@ def test_get_import_table_details_returns_every_field(
     _add_table(db_connection, **DETAILS_ROW)
 
     response = client.get(
-        "/import/table/salesdb/orders?includeColumns=false", headers=auth_headers
+        "/import/table/salesdb/orders?include_columns=false", headers=auth_headers
     )
 
     assert response.status_code == 200
@@ -1384,7 +1384,7 @@ def test_get_import_table_details_replaces_values_the_ui_cannot_show(
     )
 
     response = client.get(
-        "/import/table/salesdb/orders?includeColumns=false", headers=auth_headers
+        "/import/table/salesdb/orders?include_columns=false", headers=auth_headers
     )
 
     details = response.json()
@@ -1426,7 +1426,7 @@ def test_import_table_time_reads_and_writes_in_utc_with_offset(
 ) -> None:
     _add_table(db_connection, last_update_from_source=STORED_NOW)
     details = client.get(
-        "/import/table/salesdb/orders?includeColumns=false", headers=auth_headers
+        "/import/table/salesdb/orders?include_columns=false", headers=auth_headers
     ).json()
 
     response = client.post(
@@ -2004,7 +2004,7 @@ def test_details_read_a_zero_date_as_none(
 
     connection = client.get("/connection/src_conn", headers=auth_headers)
     table = client.get(
-        "/import/table/salesdb/orders?includeColumns=false", headers=auth_headers
+        "/import/table/salesdb/orders?include_columns=false", headers=auth_headers
     )
 
     assert connection.json()["atlas_last_discovery"] is None
@@ -2282,7 +2282,7 @@ def test_get_export_table_details_returns_every_field(
     _add_export_table(db_connection, **EXPORT_DETAILS_ROW)
 
     response = client.get(
-        "/export/table/tgt_conn/tgt/orders?includeColumns=false", headers=auth_headers
+        "/export/table/tgt_conn/tgt/orders?include_columns=false", headers=auth_headers
     )
 
     assert response.status_code == 200
@@ -2580,7 +2580,7 @@ def test_update_table_with_an_unknown_choice_returns_422_and_saves_nothing(
             },
         ),
         (
-            "/connection/generateJDBCconnectionString",
+            "/connection/generate_jdbc_connection_string",
             {
                 "database_type": "unknown",
                 "version": "default",

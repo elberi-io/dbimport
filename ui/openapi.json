@@ -67,13 +67,13 @@
         }
       }
     },
-    "/users/createUser": {
+    "/users/create_user": {
       "post": {
         "tags": [
           "Credentials"
         ],
         "summary": "Create A User",
-        "operationId": "create_a_user_users_createUser_post",
+        "operationId": "create_a_user_users_create_user_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -158,13 +158,13 @@
         }
       }
     },
-    "/users/{user}/changePassword": {
+    "/users/{user}/change_password": {
       "post": {
         "tags": [
           "Credentials"
         ],
         "summary": "Change The User Password",
-        "operationId": "change_the_user_password_users__user__changePassword_post",
+        "operationId": "change_the_user_password_users__user__change_password_post",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -325,13 +325,13 @@
         }
       }
     },
-    "/config/getJDBCdrivers": {
+    "/config/get_jdbc_drivers": {
       "get": {
         "tags": [
           "Configuration"
         ],
         "summary": "Get All Configured Jdbc Drivers",
-        "operationId": "get_all_configured_jdbc_drivers_config_getJDBCdrivers_get",
+        "operationId": "get_all_configured_jdbc_drivers_config_get_jdbc_drivers_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -349,13 +349,13 @@
         ]
       }
     },
-    "/config/updateJDBCdriver": {
+    "/config/update_jdbc_driver": {
       "post": {
         "tags": [
           "Configuration"
         ],
         "summary": "Change Configuration For Jdbc Drivers",
-        "operationId": "change_configuration_for_jdbc_drivers_config_updateJDBCdriver_post",
+        "operationId": "change_configuration_for_jdbc_drivers_config_update_jdbc_driver_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -393,13 +393,13 @@
         ]
       }
     },
-    "/config/getConfig": {
+    "/config/get_config": {
       "get": {
         "tags": [
           "Configuration"
         ],
         "summary": "Get Global Configuration",
-        "operationId": "get_global_configuration_config_getConfig_get",
+        "operationId": "get_global_configuration_config_get_config_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -419,13 +419,13 @@
         ]
       }
     },
-    "/config/updateConfig": {
+    "/config/update_config": {
       "post": {
         "tags": [
           "Configuration"
         ],
         "summary": "Update Global Configuration",
-        "operationId": "update_global_configuration_config_updateConfig_post",
+        "operationId": "update_global_configuration_config_update_config_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -477,13 +477,13 @@
         ],
         "parameters": [
           {
-            "name": "listOnlyName",
+            "name": "list_only_name",
             "in": "query",
             "required": false,
             "schema": {
               "type": "boolean",
               "default": false,
-              "title": "Listonlyname"
+              "title": "List Only Name"
             }
           }
         ],
@@ -647,13 +647,13 @@
         }
       }
     },
-    "/connection/encryptCredentials": {
+    "/connection/encrypt_credentials": {
       "post": {
         "tags": [
           "Connections"
         ],
         "summary": "Encrypt Credentials And Store In Connection",
-        "operationId": "encrypt_credentials_and_store_in_connection_connection_encryptCredentials_post",
+        "operationId": "encrypt_credentials_and_store_in_connection_connection_encrypt_credentials_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -693,13 +693,13 @@
         ]
       }
     },
-    "/connection/generateJDBCconnectionString": {
+    "/connection/generate_jdbc_connection_string": {
       "post": {
         "tags": [
           "Connections"
         ],
         "summary": "Generate A Jdbc Connection String",
-        "operationId": "generate_a_jdbc_connection_string_connection_generateJDBCconnectionString_post",
+        "operationId": "generate_a_jdbc_connection_string_connection_generate_jdbc_connection_string_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -789,13 +789,13 @@
         ]
       }
     },
-    "/connection/testConnection/{connection}": {
+    "/connection/test_connection/{connection}": {
       "get": {
         "tags": [
           "Connections"
         ],
         "summary": "Test A Connection",
-        "operationId": "test_a_connection_connection_testConnection__connection__get",
+        "operationId": "test_a_connection_connection_test_connection__connection__get",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -1075,7 +1075,7 @@
                   "$ref": "#/components/schemas/ImportTablePK"
                 },
                 "type": "array",
-                "title": "Bulkdata"
+                "title": "Bulk Data"
               }
             }
           },
@@ -1244,13 +1244,13 @@
             }
           },
           {
-            "name": "includeColumns",
+            "name": "include_columns",
             "in": "query",
             "required": false,
             "schema": {
               "type": "boolean",
               "default": true,
-              "title": "Includecolumns"
+              "title": "Include Columns"
             }
           }
         ],
@@ -1743,7 +1743,7 @@
                   "$ref": "#/components/schemas/ExportTablePK"
                 },
                 "type": "array",
-                "title": "Bulkdata"
+                "title": "Bulk Data"
               }
             }
           },
@@ -1930,13 +1930,13 @@
             }
           },
           {
-            "name": "includeColumns",
+            "name": "include_columns",
             "in": "query",
             "required": false,
             "schema": {
               "type": "boolean",
               "default": true,
-              "title": "Includecolumns"
+              "title": "Include Columns"
             }
           }
         ],
@@ -2388,7 +2388,7 @@
                   "$ref": "#/components/schemas/AirflowDAGPK"
                 },
                 "type": "array",
-                "title": "Bulkdata"
+                "title": "Bulk Data"
               }
             }
           },
@@ -2707,7 +2707,7 @@
                   "$ref": "#/components/schemas/AirflowDAGPK"
                 },
                 "type": "array",
-                "title": "Bulkdata"
+                "title": "Bulk Data"
               }
             }
           },
@@ -3026,7 +3026,7 @@
                   "$ref": "#/components/schemas/AirflowDAGPK"
                 },
                 "type": "array",
-                "title": "Bulkdata"
+                "title": "Bulk Data"
               }
             }
           },

@@ -175,8 +175,7 @@
   "src/dbimport/server/rest_server.py": {
     "B904": 1,
     "E711": 8,
-    "E712": 2,
-    "N803": 21
+    "E712": 2
   },
   "src/dbimport/server/rest_server_calls.py": {
     "B904": 3,

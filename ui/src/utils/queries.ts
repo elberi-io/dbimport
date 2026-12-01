@@ -116,7 +116,7 @@ export const useSearchConnections = (
 
 const getConnections = async (onlyNames?: boolean) => {
   const path =
-    onlyNames === true ? '/connection?listOnlyName=true' : '/connection'
+    onlyNames === true ? '/connection?list_only_name=true' : '/connection'
   const response = await axiosInstance.get(path)
   return response.data
 }
@@ -711,7 +711,7 @@ export const useGetStatusAndVersion = (): UseQueryResult<
 // CONFIGURATION
 
 const getGlobalConfig = async () => {
-  const response = await axiosInstance.get('/config/getConfig')
+  const response = await axiosInstance.get('/config/get_config')
   return response.data
 }
 
@@ -724,7 +724,7 @@ export const useGlobalConfig = (): UseQueryResult<ConfigGlobal, Error> => {
 }
 
 const getJDBCdrivers = async () => {
-  const response = await axiosInstance.get('/config/getJDBCdrivers')
+  const response = await axiosInstance.get('/config/get_jdbc_drivers')
   return response.data
 }
 

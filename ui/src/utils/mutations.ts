@@ -34,7 +34,7 @@ import { AxiosError } from 'axios'
 
 const postEncryptCredentials = async (data: EncryptCredentials) => {
   const response = await axiosInstance.post(
-    '/connection/encryptCredentials',
+    '/connection/encrypt_credentials',
     data
   )
 
@@ -55,7 +55,7 @@ const postGenerateConnectionString = async (
   connectionStringData: GenerateJDBCconnectionString
 ) => {
   const response = await axiosInstance.post(
-    '/connection/generateJDBCconnectionString',
+    '/connection/generate_jdbc_connection_string',
     connectionStringData
   )
   return response.data
@@ -74,7 +74,7 @@ export const useGenerateConnectionString = () => {
 const getTestConnection = async (connection: string) => {
   const encodedConnection = encodeURIComponent(connection)
   const response = await axiosInstance.get(
-    `/connection/testConnection/${encodedConnection}`
+    `/connection/test_connection/${encodedConnection}`
   )
   return response.data
 }
@@ -635,7 +635,7 @@ export const useBulkDeleteAirflowDags = () => {
 // CONFIGURATION
 
 const postGlobalConfig = async (config: ConfigGlobalWithIndex) => {
-  const response = await axiosInstance.post('/config/updateConfig', config)
+  const response = await axiosInstance.post('/config/update_config', config)
 
   return response.data
 }
@@ -649,7 +649,7 @@ export const useUpdateGlobalConfig = () => {
 }
 
 const postJDBCdriver = async (driver: JDBCdriversWithIndex) => {
-  const response = await axiosInstance.post('/config/updateJDBCdriver', driver)
+  const response = await axiosInstance.post('/config/update_jdbc_driver', driver)
 
   return response.data
 }
