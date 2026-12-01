@@ -76,12 +76,12 @@ function ExportActions({ tables, filters }: ExportActionsProps) {
 
     const filterKeys: (keyof UiExportSearchFilter)[] = [
       'connection',
-      'targetTable',
-      'targetSchema',
-      'includeInAirflow',
-      'lastUpdateFromHive',
-      'exportType',
-      'exportTool'
+      'target_table',
+      'target_schema',
+      'include_in_airflow',
+      'last_update_from_hive',
+      'export_type',
+      'export_tool'
     ]
 
     filterKeys.forEach((key) => {

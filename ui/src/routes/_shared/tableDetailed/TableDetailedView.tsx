@@ -58,7 +58,7 @@ function TableDetailedView({ type }: TableDetailedViewProps) {
     }
     if (type === 'export') {
       return connection && targetSchema && targetTable
-        ? { connection, targetSchema, targetTable }
+        ? { connection, target_schema: targetSchema, target_table: targetTable }
         : null
     }
     return null
@@ -211,7 +211,7 @@ function TableDetailedView({ type }: TableDetailedViewProps) {
                       : primaryKeys?.connection,
                     type === 'import'
                       ? primaryKeys?.table
-                      : primaryKeys?.targetTable
+                      : primaryKeys?.target_table
                   ],
                   exact: true
                 })
@@ -222,8 +222,8 @@ function TableDetailedView({ type }: TableDetailedViewProps) {
                   newCopyTableData.table ? newCopyTableData.table : ''
                 )
                 const encodedNewTargetTableName = encodeURIComponent(
-                  newCopyTableData.targetTable
-                    ? (newCopyTableData.targetTable as string)
+                  newCopyTableData.target_table
+                    ? (newCopyTableData.target_table as string)
                     : ''
                 )
 
@@ -336,8 +336,8 @@ function TableDetailedView({ type }: TableDetailedViewProps) {
     ]
 
     if (
-      (type === 'import' && tableData.importPhaseType === 'incr') ||
-      (type === 'export' && tableData.exportType === 'incr')
+      (type === 'import' && tableData.import_phase_type === 'incr') ||
+      (type === 'export' && tableData.export_type === 'incr')
     ) {
       items.unshift(
         {
@@ -357,7 +357,7 @@ function TableDetailedView({ type }: TableDetailedViewProps) {
   }, [tableData, type])
 
   const tableName =
-    type === 'import' ? primaryKeys?.table : primaryKeys?.targetTable
+    type === 'import' ? primaryKeys?.table : primaryKeys?.target_table
 
   return (
     <>

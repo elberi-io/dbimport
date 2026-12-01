@@ -57,28 +57,28 @@ from dbimport.settings import get_settings
 
 _CONNECTION_FIELDS = {
     "dbalias": "name",
-    "jdbc_url": "connectionString",
-    "private_key_path": "privateKeyPath",
-    "public_key_path": "publicKeyPath",
+    "jdbc_url": "connection_string",
+    "private_key_path": "private_key_path",
+    "public_key_path": "public_key_path",
     "credentials": "credentials",
     "datalake_source": "source",
-    "max_import_sessions": "maxSessions",
-    "force_string": "forceString",
-    "create_datalake_import": "createDatalakeImport",
-    "timewindow_start": "timeWindowStart",
-    "timewindow_stop": "timeWindowStop",
-    "timewindow_timezone": "timeWindowTimezone",
-    "operator_notes": "operatorNotes",
-    "create_foreign_keys": "createForeignKey",
-    "contact_info": "contactInformation",
+    "max_import_sessions": "max_sessions",
+    "force_string": "force_string",
+    "create_datalake_import": "create_datalake_import",
+    "timewindow_start": "time_window_start",
+    "timewindow_stop": "time_window_stop",
+    "timewindow_timezone": "time_window_timezone",
+    "operator_notes": "operator_notes",
+    "create_foreign_keys": "create_foreign_key",
+    "contact_info": "contact_information",
     "description": "description",
     "owner": "owner",
-    "atlas_discovery": "atlasDiscovery",
-    "atlas_include_filter": "atlasIncludeFilter",
-    "atlas_exclude_filter": "atlasExcludeFilter",
-    "atlas_last_discovery": "atlasLastDiscovery",
+    "atlas_discovery": "atlas_discovery",
+    "atlas_include_filter": "atlas_include_filter",
+    "atlas_exclude_filter": "atlas_exclude_filter",
+    "atlas_last_discovery": "atlas_last_discovery",
     "environment": "environment",
-    "seed_file": "seedFile",
+    "seed_file": "seed_file",
 }
 
 _CONNECTION_DEFAULTS = {
@@ -91,56 +91,56 @@ _CONNECTION_DEFAULTS = {
 
 _IMPORT_TABLE_FIELDS = {
     "dbalias": "connection",
-    "source_schema": "sourceSchema",
-    "source_table": "sourceTable",
-    "import_phase_type": "importPhaseType",
-    "etl_phase_type": "etlPhaseType",
-    "import_tool": "importTool",
-    "etl_engine": "etlEngine",
-    "last_update_from_source": "lastUpdateFromSource",
-    "sqoop_sql_where_addition": "sqlWhereAddition",
-    "nomerge_ingestion_sql_addition": "nomergeIngestionSqlAddition",
-    "include_in_airflow": "includeInAirflow",
-    "airflow_priority": "airflowPriority",
-    "validate_import": "validateImport",
-    "validation_method": "validationMethod",
-    "validate_source": "validateSource",
-    "validate_diff_allowed": "validateDiffAllowed",
-    "validation_custom_query_source_sql": "validationCustomQuerySourceSQL",
-    "validation_custom_query_hive_sql": "validationCustomQueryHiveSQL",
+    "source_schema": "source_schema",
+    "source_table": "source_table",
+    "import_phase_type": "import_phase_type",
+    "etl_phase_type": "etl_phase_type",
+    "import_tool": "import_tool",
+    "etl_engine": "etl_engine",
+    "last_update_from_source": "last_update_from_source",
+    "sqoop_sql_where_addition": "sql_where_addition",
+    "nomerge_ingestion_sql_addition": "nomerge_ingestion_sql_addition",
+    "include_in_airflow": "include_in_airflow",
+    "airflow_priority": "airflow_priority",
+    "validate_import": "validate_import",
+    "validation_method": "validation_method",
+    "validate_source": "validate_source",
+    "validate_diff_allowed": "validate_diff_allowed",
+    "validation_custom_query_source_sql": "validation_custom_query_source_sql",
+    "validation_custom_query_hive_sql": "validation_custom_query_hive_sql",
     "validation_custom_query_validate_import_table": (
-        "validationCustomQueryValidateImportTable"
+        "validation_custom_query_validate_import_table"
     ),
-    "mappers": "sqlSessions",
-    "soft_delete_during_merge": "softDeleteDuringMerge",
-    "incr_mode": "incrMode",
-    "incr_column": "incrColumn",
-    "incr_validation_method": "incrValidationMethod",
-    "pk_column_override": "pkColumnOverride",
-    "pk_column_override_mergeonly": "pkColumnOverrideMergeonly",
-    "hive_merge_heap": "hiveContainerSize",
-    "hive_split_count": "splitCount",
-    "spark_executor_memory": "sparkExecutorMemory",
-    "spark_executors": "sparkExecutors",
-    "split_by_column": "splitByColumn",
-    "sqoop_query": "sqoopCustomQuery",
-    "sqoop_options": "sqoopOptions",
-    "sqoop_use_generated_sql": "sqoopUseGeneratedSql",
-    "sqoop_allow_text_splitter": "allowTextSplitter",
-    "force_string": "forceString",
+    "mappers": "sql_sessions",
+    "soft_delete_during_merge": "soft_delete_during_merge",
+    "incr_mode": "incr_mode",
+    "incr_column": "incr_column",
+    "incr_validation_method": "incr_validation_method",
+    "pk_column_override": "pk_column_override",
+    "pk_column_override_mergeonly": "pk_column_override_mergeonly",
+    "hive_merge_heap": "hive_container_size",
+    "hive_split_count": "split_count",
+    "spark_executor_memory": "spark_executor_memory",
+    "spark_executors": "spark_executors",
+    "split_by_column": "split_by_column",
+    "sqoop_query": "sqoop_custom_query",
+    "sqoop_options": "sqoop_options",
+    "sqoop_use_generated_sql": "sqoop_use_generated_sql",
+    "sqoop_allow_text_splitter": "allow_text_splitter",
+    "force_string": "force_string",
     "comment": "comment",
-    "datalake_source": "datalakeSource",
-    "operator_notes": "operatorNotes",
-    "copy_slave": "copySlave",
-    "create_foreign_keys": "createForeignKeys",
-    "invalidate_impala": "invalidateImpala",
-    "custom_max_query": "customMaxQuery",
-    "merge_compaction_method": "mergeCompactionMethod",
-    "source_table_type": "sourceTableType",
-    "import_database": "importDatabase",
-    "import_table": "importTable",
-    "history_database": "historyDatabase",
-    "history_table": "historyTable",
+    "datalake_source": "datalake_source",
+    "operator_notes": "operator_notes",
+    "copy_slave": "copy_slave",
+    "create_foreign_keys": "create_foreign_keys",
+    "invalidate_impala": "invalidate_impala",
+    "custom_max_query": "custom_max_query",
+    "merge_compaction_method": "merge_compaction_method",
+    "source_table_type": "source_table_type",
+    "import_database": "import_database",
+    "import_table": "import_table",
+    "history_database": "history_database",
+    "history_table": "history_table",
 }
 
 _IMPORT_TABLE_DEFAULTS = {
@@ -166,70 +166,70 @@ _IMPORT_TABLE_SEARCH = {
     "database": "hive_db",
     "table": "hive_table",
     "connection": "dbalias",
-    "sourceSchema": "source_schema",
-    "sourceTable": "source_table",
-    "importPhaseType": "import_phase_type",
-    "etlPhaseType": "etl_phase_type",
-    "importTool": "import_tool",
-    "etlEngine": "etl_engine",
-    "includeInAirflow": "include_in_airflow",
-    "operatorNotes": "operator_notes",
+    "source_schema": "source_schema",
+    "source_table": "source_table",
+    "import_phase_type": "import_phase_type",
+    "etl_phase_type": "etl_phase_type",
+    "import_tool": "import_tool",
+    "etl_engine": "etl_engine",
+    "include_in_airflow": "include_in_airflow",
+    "operator_notes": "operator_notes",
 }
 
 _IMPORT_TABLE_BULK = {
     "connection": "dbalias",
-    "importPhaseType": "import_phase_type",
-    "etlPhaseType": "etl_phase_type",
-    "importTool": "import_tool",
-    "etlEngine": "etl_engine",
-    "includeInAirflow": "include_in_airflow",
-    "operatorNotes": "operator_notes",
+    "import_phase_type": "import_phase_type",
+    "etl_phase_type": "etl_phase_type",
+    "import_tool": "import_tool",
+    "etl_engine": "etl_engine",
+    "include_in_airflow": "include_in_airflow",
+    "operator_notes": "operator_notes",
 }
 
 _IMPORT_COLUMN_FIELDS = {
-    "column_name": "columnName",
-    "column_order": "columnOrder",
-    "source_column_name": "sourceColumnName",
-    "column_type": "columnType",
-    "source_column_type": "sourceColumnType",
-    "source_database_type": "sourceDatabaseType",
-    "column_name_override": "columnNameOverride",
-    "column_type_override": "columnTypeOverride",
-    "sqoop_column_type": "sqoopColumnType",
-    "sqoop_column_type_override": "sqoopColumnTypeOverride",
-    "force_string": "forceString",
-    "include_in_import": "includeInImport",
-    "source_primary_key": "sourcePrimaryKey",
-    "last_update_from_source": "lastUpdateFromSource",
+    "column_name": "column_name",
+    "column_order": "column_order",
+    "source_column_name": "source_column_name",
+    "column_type": "column_type",
+    "source_column_type": "source_column_type",
+    "source_database_type": "source_database_type",
+    "column_name_override": "column_name_override",
+    "column_type_override": "column_type_override",
+    "sqoop_column_type": "sqoop_column_type",
+    "sqoop_column_type_override": "sqoop_column_type_override",
+    "force_string": "force_string",
+    "include_in_import": "include_in_import",
+    "source_primary_key": "source_primary_key",
+    "last_update_from_source": "last_update_from_source",
     "comment": "comment",
-    "operator_notes": "operatorNotes",
-    "anonymization_function": "anonymizationFunction",
+    "operator_notes": "operator_notes",
+    "anonymization_function": "anonymization_function",
 }
 
 
 _EXPORT_TABLE_FIELDS = {
-    "export_type": "exportType",
-    "export_tool": "exportTool",
+    "export_type": "export_type",
+    "export_tool": "export_tool",
     "hive_db": "database",
     "hive_table": "table",
-    "last_update_from_hive": "lastUpdateFromHive",
-    "sql_where_addition": "sqlWhereAddition",
-    "include_in_airflow": "includeInAirflow",
-    "airflow_priority": "airflowPriority",
-    "force_create_temp_table": "forceCreateTempTable",
-    "validate_export": "validateExport",
-    "validation_method": "validationMethod",
-    "validation_custom_query_hive_sql": "validationCustomQueryHiveSQL",
-    "validation_custom_query_target_sql": "validationCustomQueryTargetSQL",
-    "uppercase_columns": "uppercaseColumns",
-    "truncate_target": "truncateTarget",
-    "mappers": "sqlSessions",
-    "incr_column": "incrColumn",
-    "incr_validation_method": "incrValidationMethod",
-    "sqoop_options": "sqoopOptions",
-    "hive_javaheap": "hiveContainerSize",
-    "create_target_table_sql": "createTargetTableSql",
-    "operator_notes": "operatorNotes",
+    "last_update_from_hive": "last_update_from_hive",
+    "sql_where_addition": "sql_where_addition",
+    "include_in_airflow": "include_in_airflow",
+    "airflow_priority": "airflow_priority",
+    "force_create_temp_table": "force_create_temp_table",
+    "validate_export": "validate_export",
+    "validation_method": "validation_method",
+    "validation_custom_query_hive_sql": "validation_custom_query_hive_sql",
+    "validation_custom_query_target_sql": "validation_custom_query_target_sql",
+    "uppercase_columns": "uppercase_columns",
+    "truncate_target": "truncate_target",
+    "mappers": "sql_sessions",
+    "incr_column": "incr_column",
+    "incr_validation_method": "incr_validation_method",
+    "sqoop_options": "sqoop_options",
+    "hive_javaheap": "hive_container_size",
+    "create_target_table_sql": "create_target_table_sql",
+    "operator_notes": "operator_notes",
 }
 
 _EXPORT_TABLE_DEFAULTS = {
@@ -245,111 +245,111 @@ _EXPORT_TABLE_DEFAULTS = {
 
 _EXPORT_TABLE_SEARCH = {
     "connection": "dbalias",
-    "targetSchema": "target_schema",
-    "targetTable": "target_table",
+    "target_schema": "target_schema",
+    "target_table": "target_table",
     "database": "hive_db",
     "table": "hive_table",
-    "exportType": "export_type",
-    "exportTool": "export_tool",
-    "includeInAirflow": "include_in_airflow",
-    "operatorNotes": "operator_notes",
+    "export_type": "export_type",
+    "export_tool": "export_tool",
+    "include_in_airflow": "include_in_airflow",
+    "operator_notes": "operator_notes",
 }
 
 _EXPORT_TABLE_BULK = {
-    "exportType": "export_type",
-    "exportTool": "export_tool",
-    "includeInAirflow": "include_in_airflow",
-    "operatorNotes": "operator_notes",
+    "export_type": "export_type",
+    "export_tool": "export_tool",
+    "include_in_airflow": "include_in_airflow",
+    "operator_notes": "operator_notes",
 }
 
 _EXPORT_COLUMN_FIELDS = {
-    "column_name": "columnName",
-    "column_type": "columnType",
-    "column_order": "columnOrder",
-    "target_column_name": "targetColumnName",
-    "target_column_type": "targetColumnType",
-    "last_update_from_hive": "lastUpdateFromHive",
-    "include_in_export": "includeInExport",
+    "column_name": "column_name",
+    "column_type": "column_type",
+    "column_order": "column_order",
+    "target_column_name": "target_column_name",
+    "target_column_type": "target_column_type",
+    "last_update_from_hive": "last_update_from_hive",
+    "include_in_export": "include_in_export",
     "comment": "comment",
-    "operator_notes": "operatorNotes",
+    "operator_notes": "operator_notes",
 }
 
 
 _AIRFLOW_IMPORT_DAG_FIELDS = {
-    "scheduleInterval": "schedule_interval",
-    "filterTable": "filter_hive",
-    "finishAllStage1First": "finish_all_stage1_first",
-    "runImportAndEtlSeparate": "run_import_and_etl_separate",
+    "schedule_interval": "schedule_interval",
+    "filter_table": "filter_hive",
+    "finish_all_stage1_first": "finish_all_stage1_first",
+    "run_import_and_etl_separate": "run_import_and_etl_separate",
     "retries": "retries",
-    "retriesStage1": "retries_stage1",
-    "retriesStage2": "retries_stage2",
-    "poolStage1": "pool_stage1",
-    "poolStage2": "pool_stage2",
-    "operatorNotes": "operator_notes",
-    "applicationNotes": "application_notes",
-    "autoRegenerateDag": "auto_regenerate_dag",
-    "airflowNotes": "airflow_notes",
-    "sudoUser": "sudo_user",
-    "metadataImport": "metadata_import",
+    "retries_stage1": "retries_stage1",
+    "retries_stage2": "retries_stage2",
+    "pool_stage1": "pool_stage1",
+    "pool_stage2": "pool_stage2",
+    "operator_notes": "operator_notes",
+    "application_notes": "application_notes",
+    "auto_regenerate_dag": "auto_regenerate_dag",
+    "airflow_notes": "airflow_notes",
+    "sudo_user": "sudo_user",
+    "metadata_import": "metadata_import",
     "timezone": "timezone",
     "email": "email",
-    "emailOnFailure": "email_on_failure",
-    "emailOnRetries": "email_on_retries",
+    "email_on_failure": "email_on_failure",
+    "email_on_retries": "email_on_retries",
     "tags": "tags",
-    "slaWarningTime": "sla_warning_time",
-    "retryExponentialBackoff": "retry_exponential_backoff",
+    "sla_warning_time": "sla_warning_time",
+    "retry_exponential_backoff": "retry_exponential_backoff",
     "concurrency": "concurrency",
 }
 
 _AIRFLOW_EXPORT_DAG_FIELDS = {
-    "scheduleInterval": "schedule_interval",
-    "filterConnection": "filter_dbalias",
-    "filterTargetSchema": "filter_target_schema",
-    "filterTargetTable": "filter_target_table",
+    "schedule_interval": "schedule_interval",
+    "filter_connection": "filter_dbalias",
+    "filter_target_schema": "filter_target_schema",
+    "filter_target_table": "filter_target_table",
     "retries": "retries",
-    "operatorNotes": "operator_notes",
-    "applicationNotes": "application_notes",
-    "autoRegenerateDag": "auto_regenerate_dag",
-    "airflowNotes": "airflow_notes",
-    "sudoUser": "sudo_user",
+    "operator_notes": "operator_notes",
+    "application_notes": "application_notes",
+    "auto_regenerate_dag": "auto_regenerate_dag",
+    "airflow_notes": "airflow_notes",
+    "sudo_user": "sudo_user",
     "timezone": "timezone",
     "email": "email",
-    "emailOnFailure": "email_on_failure",
-    "emailOnRetries": "email_on_retries",
+    "email_on_failure": "email_on_failure",
+    "email_on_retries": "email_on_retries",
     "tags": "tags",
-    "slaWarningTime": "sla_warning_time",
-    "retryExponentialBackoff": "retry_exponential_backoff",
+    "sla_warning_time": "sla_warning_time",
+    "retry_exponential_backoff": "retry_exponential_backoff",
     "concurrency": "concurrency",
 }
 
 _AIRFLOW_CUSTOM_DAG_FIELDS = {
-    "scheduleInterval": "schedule_interval",
+    "schedule_interval": "schedule_interval",
     "retries": "retries",
-    "operatorNotes": "operator_notes",
-    "applicationNotes": "application_notes",
-    "airflowNotes": "airflow_notes",
-    "autoRegenerateDag": "auto_regenerate_dag",
-    "sudoUser": "sudo_user",
+    "operator_notes": "operator_notes",
+    "application_notes": "application_notes",
+    "airflow_notes": "airflow_notes",
+    "auto_regenerate_dag": "auto_regenerate_dag",
+    "sudo_user": "sudo_user",
     "timezone": "timezone",
     "email": "email",
-    "emailOnFailure": "email_on_failure",
-    "emailOnRetries": "email_on_retries",
+    "email_on_failure": "email_on_failure",
+    "email_on_retries": "email_on_retries",
     "tags": "tags",
-    "slaWarningTime": "sla_warning_time",
-    "retryExponentialBackoff": "retry_exponential_backoff",
+    "sla_warning_time": "sla_warning_time",
+    "retry_exponential_backoff": "retry_exponential_backoff",
     "concurrency": "concurrency",
 }
 
 _AIRFLOW_DAG_BULK = {
-    "scheduleInterval": "schedule_interval",
-    "operatorNotes": "operator_notes",
-    "autoRegenerateDag": "auto_regenerate_dag",
-    "sudoUser": "sudo_user",
+    "schedule_interval": "schedule_interval",
+    "operator_notes": "operator_notes",
+    "auto_regenerate_dag": "auto_regenerate_dag",
+    "sudo_user": "sudo_user",
     "timezone": "timezone",
     "email": "email",
-    "emailOnFailure": "email_on_failure",
-    "emailOnRetries": "email_on_retries",
-    "slaWarningTime": "sla_warning_time",
+    "email_on_failure": "email_on_failure",
+    "email_on_retries": "email_on_retries",
+    "sla_warning_time": "sla_warning_time",
     "concurrency": "concurrency",
 }
 
@@ -357,17 +357,17 @@ _AIRFLOW_TASK_FIELDS = {
     "type": "task_type",
     "placement": "placement",
     "connection": "jdbc_dbalias",
-    "airflowPool": "airflow_pool",
-    "airflowPriority": "airflow_priority",
-    "includeInAirflow": "include_in_airflow",
-    "taskDependencyDownstream": "task_dependency_downstream",
-    "taskDependencyUpstream": "task_dependency_upstream",
-    "taskConfig": "task_config",
-    "sensorPokeInterval": "sensor_poke_interval",
-    "sensorTimeoutMinutes": "sensor_timeout_minutes",
-    "sensorConnection": "sensor_connection",
-    "sensorSoftFail": "sensor_soft_fail",
-    "sudoUser": "sudo_user",
+    "airflow_pool": "airflow_pool",
+    "airflow_priority": "airflow_priority",
+    "include_in_airflow": "include_in_airflow",
+    "task_dependency_downstream": "task_dependency_downstream",
+    "task_dependency_upstream": "task_dependency_upstream",
+    "task_config": "task_config",
+    "sensor_poke_interval": "sensor_poke_interval",
+    "sensor_timeout_minutes": "sensor_timeout_minutes",
+    "sensor_connection": "sensor_connection",
+    "sensor_soft_fail": "sensor_soft_fail",
+    "sudo_user": "sudo_user",
 }
 
 
@@ -622,28 +622,28 @@ class DBCalls:
         """Generates a JDBC connection string"""
         log = logging.getLogger(self.logger)
 
-        database_type = connection_values.databaseType
+        database_type = connection_values.database_type
         database_version = connection_values.version
         hostname = connection_values.hostname
         port = connection_values.port
         database = connection_values.database
         jdbc_connection_string = ""
 
-        # Validate to make sure we have a valid combination of databaseType and version
+        # Validate to make sure we have a valid combination of database_type and version
         correct_driver_version = False
         for driver in self.get_jdbc_drivers():
             if (
-                database_type == driver["databaseType"]
+                database_type == driver["database_type"]
                 and database_version == driver["version"]
             ):
                 correct_driver_version = True
 
         if not correct_driver_version:
-            result = "Not a valid combination of databaseType and version"
+            result = "Not a valid combination of database_type and version"
             return_code = 404
             return (result, return_code)
 
-        # Generate the connection string for each combo of databaseType and databaseVersion
+        # Generate the connection string for each combo of database_type and version
         if database_type == "DB2 AS400" and database_version == "default":
             if connection_values.port is None:
                 jdbc_connection_string = "jdbc:as400://%s/%s" % (hostname, database)
@@ -786,7 +786,7 @@ class DBCalls:
                     database,
                 )
 
-        result_msg = {"connectionString": jdbc_connection_string}
+        result_msg = {"connection_string": jdbc_connection_string}
 
         return_code = 200
         return (result_msg, return_code)
@@ -805,7 +805,7 @@ class DBCalls:
 
         list_of_jdbc_drivers = [
             {
-                "databaseType": driver.database_type,
+                "database_type": driver.database_type,
                 "version": driver.version,
                 "driver": driver.driver,
                 "classpath": driver.classpath,
@@ -831,10 +831,10 @@ class DBCalls:
         log.info(
             "User '%s' updated JDBC driver configuration for '%s'",
             current_user,
-            jdbc_driver.databaseType,
+            jdbc_driver.database_type,
         )
 
-        log.debug("databaseType: %s" % jdbc_driver.databaseType)
+        log.debug("database_type: %s" % jdbc_driver.database_type)
         log.debug("version: %s" % jdbc_driver.version)
         log.debug("driver: %s" % jdbc_driver.driver)
         log.debug("classpath: %s" % jdbc_driver.classpath)
@@ -842,7 +842,7 @@ class DBCalls:
         try:
             updated = ConnectionsRepository(session()).update_driver(
                 JDBCDriver(
-                    database_type=jdbc_driver.databaseType,
+                    database_type=jdbc_driver.database_type,
                     version=jdbc_driver.version,
                     driver=jdbc_driver.driver,
                     classpath=jdbc_driver.classpath,
@@ -855,7 +855,7 @@ class DBCalls:
 
         if not updated:
             return (
-                "JDBC Driver databaseType with version is not a supported combination",
+                "JDBC Driver database_type with version is not a supported combination",
                 400,
             )
         return ("ok", 200)
@@ -1030,8 +1030,8 @@ class DBCalls:
         for dbalias, jdbc_url in connections:
             result_dict = {"name": dbalias}
             if not list_only_name:
-                result_dict["connectionString"] = jdbc_url
-                result_dict["serverType"] = self.get_jdbc_server_type(
+                result_dict["connection_string"] = jdbc_url
+                result_dict["server_type"] = self.get_jdbc_server_type(
                     name=dbalias, connection_string=jdbc_url
                 )
             list_of_connections.append(result_dict)
@@ -1058,10 +1058,10 @@ class DBCalls:
 
         attribute_to_field = {
             "name": "dbalias",
-            "connectionString": "jdbc_url",
-            "timeWindowTimezone": "timewindow_timezone",
-            "operatorNotes": "operator_notes",
-            "contactInformation": "contact_info",
+            "connection_string": "jdbc_url",
+            "time_window_timezone": "timewindow_timezone",
+            "operator_notes": "operator_notes",
+            "contact_information": "contact_info",
             "description": "description",
             "owner": "owner",
         }
@@ -1085,8 +1085,8 @@ class DBCalls:
         list_of_connections = [
             {
                 "name": dbalias,
-                "connectionString": jdbc_url,
-                "serverType": self.get_jdbc_server_type(
+                "connection_string": jdbc_url,
+                "server_type": self.get_jdbc_server_type(
                     name=dbalias, connection_string=jdbc_url
                 ),
             }
@@ -1117,7 +1117,7 @@ class DBCalls:
                 values[column] = default
         try:
             values["atlas_last_discovery"] = _stored_time(
-                values["atlas_last_discovery"], "atlasLastDiscovery"
+                values["atlas_last_discovery"], "atlas_last_discovery"
             )
         except _InvalidTimeError as err:
             return (str(err), 400)
@@ -1168,30 +1168,30 @@ class DBCalls:
 
         return {
             "name": stored.dbalias,
-            "connectionString": stored.jdbc_url,
-            "privateKeyPath": stored.private_key_path,
-            "publicKeyPath": stored.public_key_path,
+            "connection_string": stored.jdbc_url,
+            "private_key_path": stored.private_key_path,
+            "public_key_path": stored.public_key_path,
             "credentials": stored.credentials,
             "source": stored.datalake_source,
-            "forceString": (
+            "force_string": (
                 stored.force_string if stored.force_string in (-1, 0, 1) else -1
             ),
-            "maxSessions": stored.max_import_sessions,
-            "createDatalakeImport": stored.create_datalake_import,
-            "timeWindowStart": _time_text(stored.timewindow_start),
-            "timeWindowStop": _time_text(stored.timewindow_stop),
-            "timeWindowTimezone": stored.timewindow_timezone,
-            "operatorNotes": stored.operator_notes,
-            "contactInformation": stored.contact_info,
+            "max_sessions": stored.max_import_sessions,
+            "create_datalake_import": stored.create_datalake_import,
+            "time_window_start": _time_text(stored.timewindow_start),
+            "time_window_stop": _time_text(stored.timewindow_stop),
+            "time_window_timezone": stored.timewindow_timezone,
+            "operator_notes": stored.operator_notes,
+            "contact_information": stored.contact_info,
             "description": stored.description,
             "owner": stored.owner,
             "environment": stored.environment,
-            "seedFile": stored.seed_file,
-            "createForeignKey": stored.create_foreign_keys,
-            "atlasDiscovery": stored.atlas_discovery,
-            "atlasIncludeFilter": stored.atlas_include_filter,
-            "atlasExcludeFilter": stored.atlas_exclude_filter,
-            "atlasLastDiscovery": _datetime_text(stored.atlas_last_discovery),
+            "seed_file": stored.seed_file,
+            "create_foreign_key": stored.create_foreign_keys,
+            "atlas_discovery": stored.atlas_discovery,
+            "atlas_include_filter": stored.atlas_include_filter,
+            "atlas_exclude_filter": stored.atlas_exclude_filter,
+            "atlas_last_discovery": _datetime_text(stored.atlas_last_discovery),
         }
 
     def delete_connection(self, connection, current_user):
@@ -1296,9 +1296,9 @@ class DBCalls:
             {
                 "name": summary.hive_db,
                 "tables": summary.tables,
-                "lastImport": _datetime_text(summary.last_import) or "",
-                "lastSize": summary.last_size or 0,
-                "lastRows": summary.last_rows or 0,
+                "last_import": _datetime_text(summary.last_import) or "",
+                "last_size": summary.last_size or 0,
+                "last_rows": summary.last_rows or 0,
             }
             for summary in summaries
         ]
@@ -1325,27 +1325,27 @@ class DBCalls:
         command_arg.append("-h")
         command_arg.append(data.database)
 
-        if data.schemaFilter != None and data.schemaFilter.strip() != "":
+        if data.schema_filter != None and data.schema_filter.strip() != "":
             command_arg.append("-S")
-            command_arg.append(data.schemaFilter)
+            command_arg.append(data.schema_filter)
 
-        if data.tableFilter != None and data.tableFilter.strip() != "":
+        if data.table_filter != None and data.table_filter.strip() != "":
             command_arg.append("-T")
-            command_arg.append(data.tableFilter)
+            command_arg.append(data.table_filter)
 
-        if data.addSchemaToTable != None and data.addSchemaToTable == True:
+        if data.add_schema_to_table != None and data.add_schema_to_table == True:
             command_arg.append("--addSchemaToTable")
 
-        if data.addCounterToTable != None and data.addCounterToTable == True:
+        if data.add_counter_to_table != None and data.add_counter_to_table == True:
             command_arg.append("--addCounterToTable")
 
-            if data.counterStart != None:
+            if data.counter_start != None:
                 command_arg.append("--counterStart")
-                command_arg.append(str(data.counterStart))
+                command_arg.append(str(data.counter_start))
 
-        if data.addCustomText != None and data.addCustomText.strip() != "":
+        if data.add_custom_text != None and data.add_custom_text.strip() != "":
             command_arg.append("--addCustomText")
-            command_arg.append(data.addCustomText)
+            command_arg.append(data.add_custom_text)
 
         command_arg.append("--quiet")
         command_arg.append("--jsonOutput")
@@ -1383,12 +1383,12 @@ class DBCalls:
 
             create_data = data_models.ImportTableDetailsWrite(
                 connection=record.connection,
-                sourceSchema=record.sourceSchema,
-                sourceTable=record.sourceTable,
-                importPhaseType="full",
-                etlPhaseType="truncate_insert",
-                importTool="spark",
-                etlEngine="spark",
+                source_schema=record.source_schema,
+                source_table=record.source_table,
+                import_phase_type="full",
+                etl_phase_type="truncate_insert",
+                import_tool="spark",
+                etl_engine="spark",
             )
 
             self.update_import_table(database, table, create_data, current_user)
@@ -1432,15 +1432,17 @@ class DBCalls:
                 "database": stored.hive_db,
                 "table": stored.hive_table,
                 "connection": stored.dbalias,
-                "sourceSchema": stored.source_schema,
-                "sourceTable": stored.source_table,
-                "importPhaseType": stored.import_phase_type,
-                "etlPhaseType": stored.etl_phase_type,
-                "importTool": stored.import_tool,
-                "etlEngine": stored.etl_engine,
-                "lastUpdateFromSource": _datetime_text(stored.last_update_from_source),
-                "includeInAirflow": stored.include_in_airflow == 1,
-                "operatorNotes": stored.operator_notes,
+                "source_schema": stored.source_schema,
+                "source_table": stored.source_table,
+                "import_phase_type": stored.import_phase_type,
+                "etl_phase_type": stored.etl_phase_type,
+                "import_tool": stored.import_tool,
+                "etl_engine": stored.etl_engine,
+                "last_update_from_source": _datetime_text(
+                    stored.last_update_from_source
+                ),
+                "include_in_airflow": stored.include_in_airflow == 1,
+                "operator_notes": stored.operator_notes,
             }
             for stored in tables
         ]
@@ -1493,83 +1495,83 @@ class DBCalls:
             "database": stored.hive_db,
             "table": stored.hive_table,
             "connection": stored.dbalias,
-            "sourceSchema": stored.source_schema,
-            "sourceTable": stored.source_table,
-            "importPhaseType": stored.import_phase_type,
-            "etlPhaseType": stored.etl_phase_type,
-            "importTool": stored.import_tool,
-            "etlEngine": stored.etl_engine,
-            "lastUpdateFromSource": _datetime_text(stored.last_update_from_source),
-            "sqlWhereAddition": stored.sqoop_sql_where_addition,
-            "nomergeIngestionSqlAddition": stored.nomerge_ingestion_sql_addition,
-            "includeInAirflow": stored.include_in_airflow == 1,
-            "airflowPriority": stored.airflow_priority,
-            "validateImport": stored.validate_import,
-            "validationMethod": stored.validation_method,
-            "validateSource": stored.validate_source,
-            "validateDiffAllowed": stored.validate_diff_allowed,
-            "validationCustomQuerySourceSQL": stored.validation_custom_query_source_sql,
-            "validationCustomQueryHiveSQL": stored.validation_custom_query_hive_sql,
-            "validationCustomQueryValidateImportTable": (
+            "source_schema": stored.source_schema,
+            "source_table": stored.source_table,
+            "import_phase_type": stored.import_phase_type,
+            "etl_phase_type": stored.etl_phase_type,
+            "import_tool": stored.import_tool,
+            "etl_engine": stored.etl_engine,
+            "last_update_from_source": _datetime_text(stored.last_update_from_source),
+            "sql_where_addition": stored.sqoop_sql_where_addition,
+            "nomerge_ingestion_sql_addition": stored.nomerge_ingestion_sql_addition,
+            "include_in_airflow": stored.include_in_airflow == 1,
+            "airflow_priority": stored.airflow_priority,
+            "validate_import": stored.validate_import,
+            "validation_method": stored.validation_method,
+            "validate_source": stored.validate_source,
+            "validate_diff_allowed": stored.validate_diff_allowed,
+            "validation_custom_query_source_sql": stored.validation_custom_query_source_sql,
+            "validation_custom_query_hive_sql": stored.validation_custom_query_hive_sql,
+            "validation_custom_query_validate_import_table": (
                 stored.validation_custom_query_validate_import_table
             ),
-            "sqlSessions": stored.mappers,
-            "softDeleteDuringMerge": stored.soft_delete_during_merge,
-            "sourceRowcount": stored.source_rowcount,
-            "sourceRowcountIncr": stored.source_rowcount_incr,
-            "targetRowcount": stored.hive_rowcount,
-            "validationCustomQuerySourceValue": (
+            "sql_sessions": stored.mappers,
+            "soft_delete_during_merge": stored.soft_delete_during_merge,
+            "source_rowcount": stored.source_rowcount,
+            "source_rowcount_incr": stored.source_rowcount_incr,
+            "target_rowcount": stored.hive_rowcount,
+            "validation_custom_query_source_value": (
                 stored.validation_custom_query_source_value
             ),
-            "validationCustomQueryHiveValue": stored.validation_custom_query_hive_value,
-            "incrMode": stored.incr_mode or "lastmodified",
-            "incrColumn": stored.incr_column,
-            "incrValidationMethod": stored.incr_validation_method,
-            "incrMinvalue": stored.incr_minvalue,
-            "incrMaxvalue": stored.incr_maxvalue,
-            "incrMinvaluePending": stored.incr_minvalue_pending,
-            "incrMaxvaluePending": stored.incr_maxvalue_pending,
-            "pkColumnOverride": stored.pk_column_override,
-            "pkColumnOverrideMergeonly": stored.pk_column_override_mergeonly,
-            "hiveContainerSize": stored.hive_merge_heap,
-            "splitCount": stored.hive_split_count,
-            "sparkExecutorMemory": stored.spark_executor_memory,
-            "sparkExecutors": stored.spark_executors,
-            "splitByColumn": stored.split_by_column,
-            "sqoopCustomQuery": stored.sqoop_query,
-            "sqoopOptions": stored.sqoop_options,
-            "lastSize": stored.sqoop_last_size,
-            "lastRows": stored.sqoop_last_rows,
-            "lastSqlSessions": stored.sqoop_last_mappers,
-            "lastExecution": stored.sqoop_last_execution,
+            "validation_custom_query_hive_value": stored.validation_custom_query_hive_value,
+            "incr_mode": stored.incr_mode or "lastmodified",
+            "incr_column": stored.incr_column,
+            "incr_validation_method": stored.incr_validation_method,
+            "incr_minvalue": stored.incr_minvalue,
+            "incr_maxvalue": stored.incr_maxvalue,
+            "incr_minvalue_pending": stored.incr_minvalue_pending,
+            "incr_maxvalue_pending": stored.incr_maxvalue_pending,
+            "pk_column_override": stored.pk_column_override,
+            "pk_column_override_mergeonly": stored.pk_column_override_mergeonly,
+            "hive_container_size": stored.hive_merge_heap,
+            "split_count": stored.hive_split_count,
+            "spark_executor_memory": stored.spark_executor_memory,
+            "spark_executors": stored.spark_executors,
+            "split_by_column": stored.split_by_column,
+            "sqoop_custom_query": stored.sqoop_query,
+            "sqoop_options": stored.sqoop_options,
+            "last_size": stored.sqoop_last_size,
+            "last_rows": stored.sqoop_last_rows,
+            "last_sql_sessions": stored.sqoop_last_mappers,
+            "last_execution": stored.sqoop_last_execution,
             # -1 is not allowed, but default in the database.
-            "sqoopUseGeneratedSql": (
+            "sqoop_use_generated_sql": (
                 1
                 if stored.sqoop_use_generated_sql == -1
                 else stored.sqoop_use_generated_sql
             ),
-            "allowTextSplitter": stored.sqoop_allow_text_splitter,
-            "forceString": (
+            "allow_text_splitter": stored.sqoop_allow_text_splitter,
+            "force_string": (
                 stored.force_string if stored.force_string in (-1, 0, 1) else -1
             ),
             "comment": stored.comment,
-            "generatedHiveColumnDefinition": stored.generated_hive_column_definition,
-            "generatedSqoopQuery": stored.generated_sqoop_query,
-            "generatedSqoopOptions": stored.generated_sqoop_options,
-            "generatedPkColumns": stored.generated_pk_columns,
-            "datalakeSource": stored.datalake_source,
-            "operatorNotes": stored.operator_notes,
-            "copyFinished": _datetime_text(stored.copy_finished),
-            "copySlave": stored.copy_slave,
-            "createForeignKeys": stored.create_foreign_keys,
-            "invalidateImpala": stored.invalidate_impala,
-            "customMaxQuery": stored.custom_max_query,
-            "mergeCompactionMethod": stored.merge_compaction_method,
-            "sourceTableType": stored.source_table_type,
-            "importDatabase": stored.import_database,
-            "importTable": stored.import_table,
-            "historyDatabase": stored.history_database,
-            "historyTable": stored.history_table,
+            "generated_hive_column_definition": stored.generated_hive_column_definition,
+            "generated_sqoop_query": stored.generated_sqoop_query,
+            "generated_sqoop_options": stored.generated_sqoop_options,
+            "generated_pk_columns": stored.generated_pk_columns,
+            "datalake_source": stored.datalake_source,
+            "operator_notes": stored.operator_notes,
+            "copy_finished": _datetime_text(stored.copy_finished),
+            "copy_slave": stored.copy_slave,
+            "create_foreign_keys": stored.create_foreign_keys,
+            "invalidate_impala": stored.invalidate_impala,
+            "custom_max_query": stored.custom_max_query,
+            "merge_compaction_method": stored.merge_compaction_method,
+            "source_table_type": stored.source_table_type,
+            "import_database": stored.import_database,
+            "import_table": stored.import_table,
+            "history_database": stored.history_database,
+            "history_table": stored.history_table,
         }
 
         if include_columns == True:
@@ -1632,9 +1634,9 @@ class DBCalls:
         self, bulk_data: data_models.ImportTableBulkUpdate, current_user
     ):
         """Bulk update of import tables"""
-        if len(bulk_data.importTables) == 0:
+        if len(bulk_data.import_tables) == 0:
             result_msg = {
-                "result": "importTables must contain a list of database/tables to update"
+                "result": "import_tables must contain a list of database/tables to update"
             }
             return_code = 422
             return (result_msg, return_code)
@@ -1653,7 +1655,7 @@ class DBCalls:
 
         try:
             ImportTablesRepository(session()).update_many(
-                [(tables.database, tables.table) for tables in bulk_data.importTables],
+                [(tables.database, tables.table) for tables in bulk_data.import_tables],
                 settings,
             )
             session.commit()
@@ -1679,7 +1681,7 @@ class DBCalls:
         columns = []
         try:
             settings["last_update_from_source"] = _stored_time(
-                settings["last_update_from_source"], "lastUpdateFromSource"
+                settings["last_update_from_source"], "last_update_from_source"
             )
             for column in data.columns:
                 values = {
@@ -1687,7 +1689,7 @@ class DBCalls:
                     for name, field in _IMPORT_COLUMN_FIELDS.items()
                 }
                 values["last_update_from_source"] = _stored_time(
-                    values["last_update_from_source"], "lastUpdateFromSource"
+                    values["last_update_from_source"], "last_update_from_source"
                 )
                 # Force set to Null if string is empty. This will otherwise cause problems during executions as it's not handled there
                 for name in ("column_name_override", "column_type_override"):
@@ -1741,25 +1743,27 @@ class DBCalls:
 
         return [
             {
-                "columnName": column.column_name,
-                "columnOrder": column.column_order,
-                "sourceColumnName": column.source_column_name,
-                "columnType": column.column_type,
-                "sourceColumnType": column.source_column_type,
-                "sourceDatabaseType": column.source_database_type,
-                "columnNameOverride": column.column_name_override,
-                "columnTypeOverride": column.column_type_override,
-                "sqoopColumnType": column.sqoop_column_type,
-                "sqoopColumnTypeOverride": column.sqoop_column_type_override,
-                "forceString": (
+                "column_name": column.column_name,
+                "column_order": column.column_order,
+                "source_column_name": column.source_column_name,
+                "column_type": column.column_type,
+                "source_column_type": column.source_column_type,
+                "source_database_type": column.source_database_type,
+                "column_name_override": column.column_name_override,
+                "column_type_override": column.column_type_override,
+                "sqoop_column_type": column.sqoop_column_type,
+                "sqoop_column_type_override": column.sqoop_column_type_override,
+                "force_string": (
                     column.force_string if column.force_string in (-1, 0, 1) else -1
                 ),
-                "includeInImport": column.include_in_import,
-                "sourcePrimaryKey": column.source_primary_key,
-                "lastUpdateFromSource": _datetime_text(column.last_update_from_source),
+                "include_in_import": column.include_in_import,
+                "source_primary_key": column.source_primary_key,
+                "last_update_from_source": _datetime_text(
+                    column.last_update_from_source
+                ),
                 "comment": column.comment,
-                "operatorNotes": column.operator_notes,
-                "anonymizationFunction": column.anonymization_function,
+                "operator_notes": column.operator_notes,
+                "anonymization_function": column.anonymization_function,
             }
             for column in columns
         ]
@@ -1955,8 +1959,8 @@ class DBCalls:
             {
                 "name": summary.dbalias,
                 "tables": summary.tables,
-                "lastExport": _datetime_text(summary.last_export) or "",
-                "lastRows": summary.last_rows or 0,
+                "last_export": _datetime_text(summary.last_export) or "",
+                "last_rows": summary.last_rows or 0,
             }
             for summary in summaries
         ]
@@ -1983,18 +1987,18 @@ class DBCalls:
         return_dict1["database"] = "hardcoded"
         return_dict1["table"] = "table1"
         return_dict1["connection"] = "dbimport"
-        return_dict1["targetSchema"] = "dbo"
-        return_dict1["targetTable"] = "table1"
+        return_dict1["target_schema"] = "dbo"
+        return_dict1["target_table"] = "table1"
         return_dict2["database"] = "hardcoded"
         return_dict2["table"] = "table2"
         return_dict2["connection"] = "dbimport"
-        return_dict2["targetSchema"] = "dbo"
-        return_dict2["targetTable"] = "table2"
+        return_dict2["target_schema"] = "dbo"
+        return_dict2["target_table"] = "table2"
         return_dict3["database"] = "hardcoded"
         return_dict3["table"] = "table3"
         return_dict3["connection"] = "dbimport"
-        return_dict3["targetSchema"] = "dbo"
-        return_dict3["targetTable"] = "table3"
+        return_dict3["target_schema"] = "dbo"
+        return_dict3["target_table"] = "table3"
         return_list.append(return_dict1)
         return_list.append(return_dict2)
         return_list.append(return_dict3)
@@ -2011,29 +2015,29 @@ class DBCalls:
         command_arg.append("-a")
         command_arg.append(data.connection)
         command_arg.append("-S")
-        command_arg.append(data.targetSchema)
+        command_arg.append(data.target_schema)
 
-        if data.databaseFilter != None and data.databaseFilter.strip() != "":
+        if data.database_filter != None and data.database_filter.strip() != "":
             command_arg.append("-h")
-            command_arg.append(data.databaseFilter)
+            command_arg.append(data.database_filter)
 
-        if data.tableFilter != None and data.tableFilter.strip() != "":
+        if data.table_filter != None and data.table_filter.strip() != "":
             command_arg.append("-t")
-            command_arg.append(data.tableFilter)
+            command_arg.append(data.table_filter)
 
-        if data.addDBToTable != None and data.addDBToTable == True:
+        if data.add_db_to_table != None and data.add_db_to_table == True:
             command_arg.append("--addDBToTable")
 
-        if data.addCounterToTable != None and data.addCounterToTable == True:
+        if data.add_counter_to_table != None and data.add_counter_to_table == True:
             command_arg.append("--addCounterToTable")
 
-            if data.counterStart != None:
+            if data.counter_start != None:
                 command_arg.append("--counterStart")
-                command_arg.append(str(data.counterStart))
+                command_arg.append(str(data.counter_start))
 
-        if data.addCustomText != None and data.addCustomText.strip() != "":
+        if data.add_custom_text != None and data.add_custom_text.strip() != "":
             command_arg.append("--addCustomText")
-            command_arg.append(data.addCustomText)
+            command_arg.append(data.add_custom_text)
 
         command_arg.append("--quiet")
         command_arg.append("--jsonOutput")
@@ -2067,14 +2071,14 @@ class DBCalls:
         for record in data:
             create_counter = create_counter + 1
             connection = record.connection
-            target_schema = record.targetSchema
-            target_table = record.targetTable
+            target_schema = record.target_schema
+            target_table = record.target_table
 
             create_data = data_models.ExportTableDetailsWrite(
                 database=record.database,
                 table=record.table,
-                exportType="full",
-                exportTool="spark",
+                export_type="full",
+                export_tool="spark",
             )
 
             self.update_export_table(
@@ -2118,15 +2122,15 @@ class DBCalls:
         list_of_tables = [
             {
                 "connection": stored.dbalias,
-                "targetSchema": stored.target_schema,
-                "targetTable": stored.target_table,
+                "target_schema": stored.target_schema,
+                "target_table": stored.target_table,
                 "database": stored.hive_db,
                 "table": stored.hive_table,
-                "exportType": stored.export_type,
-                "exportTool": stored.export_tool,
-                "lastUpdateFromHive": _datetime_text(stored.last_update_from_hive),
-                "includeInAirflow": stored.include_in_airflow == 1,
-                "operatorNotes": stored.operator_notes,
+                "export_type": stored.export_type,
+                "export_tool": stored.export_tool,
+                "last_update_from_hive": _datetime_text(stored.last_update_from_hive),
+                "include_in_airflow": stored.include_in_airflow == 1,
+                "operator_notes": stored.operator_notes,
             }
             for stored in tables
         ]
@@ -2143,7 +2147,7 @@ class DBCalls:
         if schema == None:
             schema = "*"
         search_values = data_models.ExportTableSearch(
-            connection=connection, targetSchema=schema, targetTable="*"
+            connection=connection, target_schema=schema, target_table="*"
         )
 
         return self.search_export_tables(search_values, current_user)
@@ -2169,46 +2173,46 @@ class DBCalls:
 
         result_dict = {
             "connection": stored.dbalias,
-            "targetSchema": stored.target_schema,
-            "targetTable": stored.target_table,
-            "exportType": stored.export_type,
-            "exportTool": stored.export_tool,
+            "target_schema": stored.target_schema,
+            "target_table": stored.target_table,
+            "export_type": stored.export_type,
+            "export_tool": stored.export_tool,
             "database": stored.hive_db,
             "table": stored.hive_table,
-            "lastUpdateFromHive": _datetime_text(stored.last_update_from_hive),
-            "sqlWhereAddition": stored.sql_where_addition,
-            "includeInAirflow": stored.include_in_airflow == 1,
-            "airflowPriority": stored.airflow_priority,
-            "forceCreateTempTable": stored.force_create_temp_table,
-            "validateExport": stored.validate_export,
-            "validationMethod": stored.validation_method,
-            "validationCustomQueryHiveSQL": stored.validation_custom_query_hive_sql,
-            "validationCustomQueryTargetSQL": (
+            "last_update_from_hive": _datetime_text(stored.last_update_from_hive),
+            "sql_where_addition": stored.sql_where_addition,
+            "include_in_airflow": stored.include_in_airflow == 1,
+            "airflow_priority": stored.airflow_priority,
+            "force_create_temp_table": stored.force_create_temp_table,
+            "validate_export": stored.validate_export,
+            "validation_method": stored.validation_method,
+            "validation_custom_query_hive_sql": stored.validation_custom_query_hive_sql,
+            "validation_custom_query_target_sql": (
                 stored.validation_custom_query_target_sql
             ),
-            "uppercaseColumns": stored.uppercase_columns,
-            "truncateTarget": stored.truncate_target,
-            "sqlSessions": stored.mappers,
-            "tableRowcount": stored.hive_rowcount,
-            "targetRowcount": stored.target_rowcount,
-            "validationCustomQueryHiveValue": stored.validation_custom_query_hive_value,
-            "validationCustomQueryTargetValue": (
+            "uppercase_columns": stored.uppercase_columns,
+            "truncate_target": stored.truncate_target,
+            "sql_sessions": stored.mappers,
+            "table_rowcount": stored.hive_rowcount,
+            "target_rowcount": stored.target_rowcount,
+            "validation_custom_query_hive_value": stored.validation_custom_query_hive_value,
+            "validation_custom_query_target_value": (
                 stored.validation_custom_query_target_value
             ),
-            "incrColumn": stored.incr_column,
-            "incrValidationMethod": stored.incr_validation_method,
-            "incrMinvalue": stored.incr_minvalue,
-            "incrMaxvalue": stored.incr_maxvalue,
-            "incrMinvaluePending": stored.incr_minvalue_pending,
-            "incrMaxvaluePending": stored.incr_maxvalue_pending,
-            "sqoopOptions": stored.sqoop_options,
-            "lastSize": stored.sqoop_last_size,
-            "lastRows": stored.sqoop_last_rows,
-            "lastSqlSessions": stored.sqoop_last_mappers,
-            "lastExecution": stored.sqoop_last_execution,
-            "hiveContainerSize": stored.hive_javaheap,
-            "createTargetTableSql": stored.create_target_table_sql,
-            "operatorNotes": stored.operator_notes,
+            "incr_column": stored.incr_column,
+            "incr_validation_method": stored.incr_validation_method,
+            "incr_minvalue": stored.incr_minvalue,
+            "incr_maxvalue": stored.incr_maxvalue,
+            "incr_minvalue_pending": stored.incr_minvalue_pending,
+            "incr_maxvalue_pending": stored.incr_maxvalue_pending,
+            "sqoop_options": stored.sqoop_options,
+            "last_size": stored.sqoop_last_size,
+            "last_rows": stored.sqoop_last_rows,
+            "last_sql_sessions": stored.sqoop_last_mappers,
+            "last_execution": stored.sqoop_last_execution,
+            "hive_container_size": stored.hive_javaheap,
+            "create_target_table_sql": stored.create_target_table_sql,
+            "operator_notes": stored.operator_notes,
         }
 
         if include_columns == True:
@@ -2237,19 +2241,19 @@ class DBCalls:
         # 0 in the database.
         return [
             {
-                "columnName": column.column_name,
-                "columnType": (
+                "column_name": column.column_name,
+                "column_type": (
                     "unknown" if column.column_type is None else column.column_type
                 ),
-                "columnOrder": (
+                "column_order": (
                     None if column.column_order is None else column.column_order + 1
                 ),
-                "targetColumnName": column.target_column_name,
-                "targetColumnType": column.target_column_type,
-                "lastUpdateFromHive": _datetime_text(column.last_update_from_hive),
-                "includeInExport": column.include_in_export == 1,
+                "target_column_name": column.target_column_name,
+                "target_column_type": column.target_column_type,
+                "last_update_from_hive": _datetime_text(column.last_update_from_hive),
+                "include_in_export": column.include_in_export == 1,
                 "comment": column.comment,
-                "operatorNotes": column.operator_notes,
+                "operator_notes": column.operator_notes,
             }
             for column in columns
         ]
@@ -2304,7 +2308,7 @@ class DBCalls:
         try:
             ExportTablesRepository(session()).delete_many(
                 [
-                    (tables.connection, tables.targetSchema, tables.targetTable)
+                    (tables.connection, tables.target_schema, tables.target_table)
                     for tables in bulk_data
                 ]
             )
@@ -2318,9 +2322,9 @@ class DBCalls:
         self, bulk_data: data_models.ExportTableBulkUpdate, current_user
     ):
         """Bulk update of export tables"""
-        if len(bulk_data.exportTables) == 0:
+        if len(bulk_data.export_tables) == 0:
             result_msg = {
-                "result": "exportTables must contain a list of connections/targetSchema/targetDatabase to update"
+                "result": "export_tables must contain a list of connection/target_schema/target_table to update"
             }
             return_code = 422
             return (result_msg, return_code)
@@ -2340,8 +2344,8 @@ class DBCalls:
         try:
             ExportTablesRepository(session()).update_many(
                 [
-                    (tables.connection, tables.targetSchema, tables.targetTable)
-                    for tables in bulk_data.exportTables
+                    (tables.connection, tables.target_schema, tables.target_table)
+                    for tables in bulk_data.export_tables
                 ],
                 settings,
             )
@@ -2373,7 +2377,7 @@ class DBCalls:
         columns = []
         try:
             settings["last_update_from_hive"] = _stored_time(
-                settings["last_update_from_hive"], "lastUpdateFromHive"
+                settings["last_update_from_hive"], "last_update_from_hive"
             )
             for column in data.columns:
                 values = {
@@ -2381,10 +2385,10 @@ class DBCalls:
                     for name, field in _EXPORT_COLUMN_FIELDS.items()
                 }
                 values["last_update_from_hive"] = _stored_time(
-                    values["last_update_from_hive"], "lastUpdateFromHive"
+                    values["last_update_from_hive"], "last_update_from_hive"
                 )
-                if column.columnOrder is not None:
-                    values["column_order"] = int(column.columnOrder) - 1
+                if column.column_order is not None:
+                    values["column_order"] = int(column.column_order) - 1
                 # Force set to Null if string is empty. This will otherwise cause problems during executions as it's not handled there
                 for name in ("target_column_name", "target_column_type"):
                     target = values[name]
@@ -2453,8 +2457,10 @@ class DBCalls:
             {
                 "name": dag.dag_name,
                 "type": dag.dag_type,
-                "scheduleInterval": dag.schedule_interval,
-                "autoRegenerateDag": self.convert_int_to_bool(dag.auto_regenerate_dag),
+                "schedule_interval": dag.schedule_interval,
+                "auto_regenerate_dag": self.convert_int_to_bool(
+                    dag.auto_regenerate_dag
+                ),
             }
             for dag in dags
         ]
@@ -2485,17 +2491,19 @@ class DBCalls:
         list_of_dags = [
             {
                 "name": dag.dag_name,
-                "scheduleInterval": dag.schedule_interval,
-                "autoRegenerateDag": self.convert_int_to_bool(dag.auto_regenerate_dag),
-                "filterTable": dag.filter_hive,
-                "airflowLink": f"{airflow_url}/dags/{dag.dag_name}",
-                "operatorNotes": dag.operator_notes,
-                "sudoUser": dag.sudo_user,
+                "schedule_interval": dag.schedule_interval,
+                "auto_regenerate_dag": self.convert_int_to_bool(
+                    dag.auto_regenerate_dag
+                ),
+                "filter_table": dag.filter_hive,
+                "airflow_link": f"{airflow_url}/dags/{dag.dag_name}",
+                "operator_notes": dag.operator_notes,
+                "sudo_user": dag.sudo_user,
                 "timezone": dag.timezone,
                 "email": dag.email,
-                "emailOnFailure": self.convert_int_to_bool(dag.email_on_failure),
-                "emailOnRetries": self.convert_int_to_bool(dag.email_on_retries),
-                "slaWarningTime": _time_text(dag.sla_warning_time),
+                "email_on_failure": self.convert_int_to_bool(dag.email_on_failure),
+                "email_on_retries": self.convert_int_to_bool(dag.email_on_retries),
+                "sla_warning_time": _time_text(dag.sla_warning_time),
                 "concurrency": dag.concurrency,
             }
             for dag in dags
@@ -2527,19 +2535,21 @@ class DBCalls:
         list_of_dags = [
             {
                 "name": dag.dag_name,
-                "scheduleInterval": dag.schedule_interval,
-                "autoRegenerateDag": self.convert_int_to_bool(dag.auto_regenerate_dag),
-                "filterConnection": dag.filter_dbalias,
-                "filterTargetSchema": dag.filter_target_schema,
-                "filterTargetTable": dag.filter_target_table,
-                "airflowLink": f"{airflow_url}/dags/{dag.dag_name}",
-                "operatorNotes": dag.operator_notes,
-                "sudoUser": dag.sudo_user,
+                "schedule_interval": dag.schedule_interval,
+                "auto_regenerate_dag": self.convert_int_to_bool(
+                    dag.auto_regenerate_dag
+                ),
+                "filter_connection": dag.filter_dbalias,
+                "filter_target_schema": dag.filter_target_schema,
+                "filter_target_table": dag.filter_target_table,
+                "airflow_link": f"{airflow_url}/dags/{dag.dag_name}",
+                "operator_notes": dag.operator_notes,
+                "sudo_user": dag.sudo_user,
                 "timezone": dag.timezone,
                 "email": dag.email,
-                "emailOnFailure": self.convert_int_to_bool(dag.email_on_failure),
-                "emailOnRetries": self.convert_int_to_bool(dag.email_on_retries),
-                "slaWarningTime": _time_text(dag.sla_warning_time),
+                "email_on_failure": self.convert_int_to_bool(dag.email_on_failure),
+                "email_on_retries": self.convert_int_to_bool(dag.email_on_retries),
+                "sla_warning_time": _time_text(dag.sla_warning_time),
                 "concurrency": dag.concurrency,
             }
             for dag in dags
@@ -2571,16 +2581,18 @@ class DBCalls:
         list_of_dags = [
             {
                 "name": dag.dag_name,
-                "scheduleInterval": dag.schedule_interval,
-                "autoRegenerateDag": self.convert_int_to_bool(dag.auto_regenerate_dag),
-                "airflowLink": f"{airflow_url}/dags/{dag.dag_name}",
-                "operatorNotes": dag.operator_notes,
-                "sudoUser": dag.sudo_user,
+                "schedule_interval": dag.schedule_interval,
+                "auto_regenerate_dag": self.convert_int_to_bool(
+                    dag.auto_regenerate_dag
+                ),
+                "airflow_link": f"{airflow_url}/dags/{dag.dag_name}",
+                "operator_notes": dag.operator_notes,
+                "sudo_user": dag.sudo_user,
                 "timezone": dag.timezone,
                 "email": dag.email,
-                "emailOnFailure": self.convert_int_to_bool(dag.email_on_failure),
-                "emailOnRetries": self.convert_int_to_bool(dag.email_on_retries),
-                "slaWarningTime": _time_text(dag.sla_warning_time),
+                "email_on_failure": self.convert_int_to_bool(dag.email_on_failure),
+                "email_on_retries": self.convert_int_to_bool(dag.email_on_retries),
+                "sla_warning_time": _time_text(dag.sla_warning_time),
                 "concurrency": dag.concurrency,
             }
             for dag in dags
@@ -2611,17 +2623,17 @@ class DBCalls:
                 "type": task.task_type,
                 "placement": task.placement,
                 "connection": task.jdbc_dbalias,
-                "airflowPool": task.airflow_pool,
-                "airflowPriority": task.airflow_priority,
-                "includeInAirflow": task.include_in_airflow == 1,
-                "taskDependencyDownstream": task.task_dependency_downstream,
-                "taskDependencyUpstream": task.task_dependency_upstream,
-                "taskConfig": task.task_config,
-                "sensorPokeInterval": task.sensor_poke_interval,
-                "sensorTimeoutMinutes": task.sensor_timeout_minutes,
-                "sensorConnection": task.sensor_connection,
-                "sensorSoftFail": task.sensor_soft_fail,
-                "sudoUser": task.sudo_user,
+                "airflow_pool": task.airflow_pool,
+                "airflow_priority": task.airflow_priority,
+                "include_in_airflow": task.include_in_airflow == 1,
+                "task_dependency_downstream": task.task_dependency_downstream,
+                "task_dependency_upstream": task.task_dependency_upstream,
+                "task_config": task.task_config,
+                "sensor_poke_interval": task.sensor_poke_interval,
+                "sensor_timeout_minutes": task.sensor_timeout_minutes,
+                "sensor_connection": task.sensor_connection,
+                "sensor_soft_fail": task.sensor_soft_fail,
+                "sudo_user": task.sudo_user,
             }
             for task in tasks
         ]
@@ -2649,22 +2661,22 @@ class DBCalls:
 
         return {
             "name": dag.dag_name,
-            "scheduleInterval": dag.schedule_interval,
+            "schedule_interval": dag.schedule_interval,
             "retries": dag.retries,
-            "operatorNotes": dag.operator_notes,
-            "applicationNotes": dag.application_notes,
-            "airflowNotes": dag.airflow_notes,
-            "autoRegenerateDag": self.convert_int_to_bool(dag.auto_regenerate_dag),
-            "sudoUser": dag.sudo_user,
+            "operator_notes": dag.operator_notes,
+            "application_notes": dag.application_notes,
+            "airflow_notes": dag.airflow_notes,
+            "auto_regenerate_dag": self.convert_int_to_bool(dag.auto_regenerate_dag),
+            "sudo_user": dag.sudo_user,
             "timezone": dag.timezone,
             "email": dag.email,
-            "emailOnFailure": self.convert_int_to_bool(dag.email_on_failure),
-            "emailOnRetries": self.convert_int_to_bool(dag.email_on_retries),
+            "email_on_failure": self.convert_int_to_bool(dag.email_on_failure),
+            "email_on_retries": self.convert_int_to_bool(dag.email_on_retries),
             "tags": dag.tags,
-            "slaWarningTime": _time_text(dag.sla_warning_time),
-            "retryExponentialBackoff": dag.retry_exponential_backoff,
+            "sla_warning_time": _time_text(dag.sla_warning_time),
+            "retry_exponential_backoff": dag.retry_exponential_backoff,
             "concurrency": dag.concurrency,
-            "airflowLink": f"{airflow_url}/dags/{dag.dag_name}",
+            "airflow_link": f"{airflow_url}/dags/{dag.dag_name}",
             "tasks": self.get_airflow_tasks(dagname),
         }
 
@@ -2691,25 +2703,25 @@ class DBCalls:
 
         return {
             "name": dag.dag_name,
-            "scheduleInterval": dag.schedule_interval,
-            "filterConnection": dag.filter_dbalias,
-            "filterTargetSchema": dag.filter_target_schema,
-            "filterTargetTable": dag.filter_target_table,
+            "schedule_interval": dag.schedule_interval,
+            "filter_connection": dag.filter_dbalias,
+            "filter_target_schema": dag.filter_target_schema,
+            "filter_target_table": dag.filter_target_table,
             "retries": 5 if dag.retries is None else dag.retries,
-            "operatorNotes": dag.operator_notes,
-            "applicationNotes": dag.application_notes,
-            "autoRegenerateDag": self.convert_int_to_bool(dag.auto_regenerate_dag),
-            "airflowNotes": dag.airflow_notes,
-            "sudoUser": dag.sudo_user,
+            "operator_notes": dag.operator_notes,
+            "application_notes": dag.application_notes,
+            "auto_regenerate_dag": self.convert_int_to_bool(dag.auto_regenerate_dag),
+            "airflow_notes": dag.airflow_notes,
+            "sudo_user": dag.sudo_user,
             "timezone": dag.timezone,
             "email": dag.email,
-            "emailOnFailure": self.convert_int_to_bool(dag.email_on_failure),
-            "emailOnRetries": self.convert_int_to_bool(dag.email_on_retries),
+            "email_on_failure": self.convert_int_to_bool(dag.email_on_failure),
+            "email_on_retries": self.convert_int_to_bool(dag.email_on_retries),
             "tags": dag.tags,
-            "slaWarningTime": _time_text(dag.sla_warning_time),
-            "retryExponentialBackoff": dag.retry_exponential_backoff,
+            "sla_warning_time": _time_text(dag.sla_warning_time),
+            "retry_exponential_backoff": dag.retry_exponential_backoff,
             "concurrency": dag.concurrency,
-            "airflowLink": f"{airflow_url}/dags/{dag.dag_name}",
+            "airflow_link": f"{airflow_url}/dags/{dag.dag_name}",
             "tasks": self.get_airflow_tasks(dagname),
         }
 
@@ -2736,30 +2748,30 @@ class DBCalls:
 
         return {
             "name": dag.dag_name,
-            "scheduleInterval": dag.schedule_interval,
-            "filterTable": dag.filter_hive,
-            "finishAllStage1First": dag.finish_all_stage1_first,
-            "runImportAndEtlSeparate": dag.run_import_and_etl_separate,
+            "schedule_interval": dag.schedule_interval,
+            "filter_table": dag.filter_hive,
+            "finish_all_stage1_first": dag.finish_all_stage1_first,
+            "run_import_and_etl_separate": dag.run_import_and_etl_separate,
             "retries": dag.retries,
-            "retriesStage1": dag.retries_stage1,
-            "retriesStage2": dag.retries_stage2,
-            "poolStage1": dag.pool_stage1,
-            "poolStage2": dag.pool_stage2,
-            "operatorNotes": dag.operator_notes,
-            "applicationNotes": dag.application_notes,
-            "autoRegenerateDag": self.convert_int_to_bool(dag.auto_regenerate_dag),
-            "airflowNotes": dag.airflow_notes,
-            "sudoUser": dag.sudo_user,
-            "metadataImport": dag.metadata_import,
+            "retries_stage1": dag.retries_stage1,
+            "retries_stage2": dag.retries_stage2,
+            "pool_stage1": dag.pool_stage1,
+            "pool_stage2": dag.pool_stage2,
+            "operator_notes": dag.operator_notes,
+            "application_notes": dag.application_notes,
+            "auto_regenerate_dag": self.convert_int_to_bool(dag.auto_regenerate_dag),
+            "airflow_notes": dag.airflow_notes,
+            "sudo_user": dag.sudo_user,
+            "metadata_import": dag.metadata_import,
             "timezone": dag.timezone,
             "email": dag.email,
-            "emailOnFailure": self.convert_int_to_bool(dag.email_on_failure),
-            "emailOnRetries": self.convert_int_to_bool(dag.email_on_retries),
+            "email_on_failure": self.convert_int_to_bool(dag.email_on_failure),
+            "email_on_retries": self.convert_int_to_bool(dag.email_on_retries),
             "tags": dag.tags,
-            "slaWarningTime": _time_text(dag.sla_warning_time),
-            "retryExponentialBackoff": dag.retry_exponential_backoff,
+            "sla_warning_time": _time_text(dag.sla_warning_time),
+            "retry_exponential_backoff": dag.retry_exponential_backoff,
             "concurrency": dag.concurrency,
-            "airflowLink": f"{airflow_url}/dags/{dag.dag_name}",
+            "airflow_link": f"{airflow_url}/dags/{dag.dag_name}",
             "tasks": self.get_airflow_tasks(dagname),
         }
 
@@ -2903,26 +2915,26 @@ class DBCalls:
             )
 
             # Set default values
-            if airflow_dag.scheduleInterval is None:
-                airflow_dag.scheduleInterval = "None"
-            if airflow_dag.filterTable is None:
-                airflow_dag.filterTable = ""
-            if airflow_dag.finishAllStage1First is None:
-                airflow_dag.finishAllStage1First = False
+            if airflow_dag.schedule_interval is None:
+                airflow_dag.schedule_interval = "None"
+            if airflow_dag.filter_table is None:
+                airflow_dag.filter_table = ""
+            if airflow_dag.finish_all_stage1_first is None:
+                airflow_dag.finish_all_stage1_first = False
             if airflow_dag.retries is None:
                 airflow_dag.retries = 5
-            if airflow_dag.autoRegenerateDag is None:
-                airflow_dag.autoRegenerateDag = True
-            if airflow_dag.runImportAndEtlSeparate is None:
-                airflow_dag.runImportAndEtlSeparate = False
-            if airflow_dag.metadataImport is None:
-                airflow_dag.metadataImport = False
-            if airflow_dag.emailOnFailure is None:
-                airflow_dag.emailOnFailure = False
-            if airflow_dag.emailOnRetries is None:
-                airflow_dag.emailOnRetries = False
-            if airflow_dag.retryExponentialBackoff is None:
-                airflow_dag.retryExponentialBackoff = False
+            if airflow_dag.auto_regenerate_dag is None:
+                airflow_dag.auto_regenerate_dag = True
+            if airflow_dag.run_import_and_etl_separate is None:
+                airflow_dag.run_import_and_etl_separate = False
+            if airflow_dag.metadata_import is None:
+                airflow_dag.metadata_import = False
+            if airflow_dag.email_on_failure is None:
+                airflow_dag.email_on_failure = False
+            if airflow_dag.email_on_retries is None:
+                airflow_dag.email_on_retries = False
+            if airflow_dag.retry_exponential_backoff is None:
+                airflow_dag.retry_exponential_backoff = False
 
             dags.save_import_dag(
                 dagname,
@@ -3051,20 +3063,20 @@ class DBCalls:
             )
 
             # Set default values
-            if airflow_dag.scheduleInterval is None:
-                airflow_dag.scheduleInterval = "None"
-            if airflow_dag.filterConnection is None:
-                airflow_dag.filterConnection = ""
+            if airflow_dag.schedule_interval is None:
+                airflow_dag.schedule_interval = "None"
+            if airflow_dag.filter_connection is None:
+                airflow_dag.filter_connection = ""
             if airflow_dag.retries is None:
                 airflow_dag.retries = 5
-            if airflow_dag.autoRegenerateDag is None:
-                airflow_dag.autoRegenerateDag = True
-            if airflow_dag.emailOnFailure is None:
-                airflow_dag.emailOnFailure = False
-            if airflow_dag.emailOnRetries is None:
-                airflow_dag.emailOnRetries = False
-            if airflow_dag.retryExponentialBackoff is None:
-                airflow_dag.retryExponentialBackoff = 0
+            if airflow_dag.auto_regenerate_dag is None:
+                airflow_dag.auto_regenerate_dag = True
+            if airflow_dag.email_on_failure is None:
+                airflow_dag.email_on_failure = False
+            if airflow_dag.email_on_retries is None:
+                airflow_dag.email_on_retries = False
+            if airflow_dag.retry_exponential_backoff is None:
+                airflow_dag.retry_exponential_backoff = 0
 
             dags.save_export_dag(
                 dagname,
@@ -3193,18 +3205,18 @@ class DBCalls:
             )
 
             # Set default values
-            if airflow_dag.scheduleInterval is None:
-                airflow_dag.scheduleInterval = "None"
+            if airflow_dag.schedule_interval is None:
+                airflow_dag.schedule_interval = "None"
             if airflow_dag.retries is None:
                 airflow_dag.retries = 0
-            if airflow_dag.autoRegenerateDag is None:
-                airflow_dag.autoRegenerateDag = True
-            if airflow_dag.emailOnFailure is None:
-                airflow_dag.emailOnFailure = False
-            if airflow_dag.emailOnRetries is None:
-                airflow_dag.emailOnRetries = False
-            if airflow_dag.retryExponentialBackoff is None:
-                airflow_dag.retryExponentialBackoff = 0
+            if airflow_dag.auto_regenerate_dag is None:
+                airflow_dag.auto_regenerate_dag = True
+            if airflow_dag.email_on_failure is None:
+                airflow_dag.email_on_failure = False
+            if airflow_dag.email_on_retries is None:
+                airflow_dag.email_on_retries = False
+            if airflow_dag.retry_exponential_backoff is None:
+                airflow_dag.retry_exponential_backoff = 0
 
             dags.save_custom_dag(
                 dagname,

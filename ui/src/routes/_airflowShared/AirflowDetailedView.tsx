@@ -72,8 +72,8 @@ function AirflowDetailedView({
     if (!dagData) {
       return
     }
-    if (dagData.airflowLink) {
-      window.open(dagData.airflowLink, '_blank')
+    if (dagData.airflow_link) {
+      window.open(dagData.airflow_link, '_blank')
     } else {
       console.error('No Airlow link on DAG.')
     }

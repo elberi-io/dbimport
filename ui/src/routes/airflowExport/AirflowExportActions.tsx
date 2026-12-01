@@ -58,8 +58,8 @@ function AirflowExportActions({ dags }: AirflowExportActionsProps) {
 
     const filterKeys: (keyof UiAirflowsSearchFilter)[] = [
       'name',
-      'scheduleInterval',
-      'autoRegenerateDag'
+      'schedule_interval',
+      'auto_regenerate_dag'
     ]
 
     filterKeys.forEach((key) => {

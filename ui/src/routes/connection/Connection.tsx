@@ -38,7 +38,7 @@ import { clearRowSelectionAtom } from '../../atoms/atoms'
 // const checkboxFilters = [
 //   {
 //     title: 'Server Type',
-//     accessor: 'serverType',
+//     accessor: 'server_type',
 //     values: [
 //       'MySQL',
 //       'Oracle',
@@ -62,7 +62,7 @@ function Connection() {
   const navigate = useNavigate()
   const query = new URLSearchParams(location.search)
 
-  const validParams = ['name', 'connectionString', 'serverType']
+  const validParams = ['name', 'connection_string', 'server_type']
   const allSearchParams = Array.from(query.keys())
 
   useEffect(() => {
@@ -76,13 +76,13 @@ function Connection() {
   }, [allSearchParams, navigate])
 
   const name = query.get('name') || null
-  const connectionString = query.get('connectionString') || null
-  const serverType = query.get('serverType') || null
+  const connectionString = query.get('connection_string') || null
+  const serverType = query.get('server_type') || null
 
   const filters: ConnectionSearchFilter = useMemo(
     () => ({
       name,
-      connectionString
+      connection_string: connectionString
     }),
     [name, connectionString]
   )
@@ -254,8 +254,8 @@ function Connection() {
   const columns: Column<Connections>[] = useMemo(
     () => [
       { header: 'Name', accessor: 'name' },
-      { header: 'Server Type', accessor: 'serverType' },
-      { header: 'Connection string', accessor: 'connectionString' },
+      { header: 'Server Type', accessor: 'server_type' },
+      { header: 'Connection string', accessor: 'connection_string' },
       { header: 'Links', isLink: 'connectionLink' },
       { header: 'Actions', isAction: 'testAndCopyAndEncryptAndDelete' }
     ],
@@ -267,7 +267,7 @@ function Connection() {
     return data.connections.filter((row) => {
       if (serverType === null) return true
 
-      return row.serverType === serverType
+      return row.server_type === serverType
     })
   }, [data, serverType])
 

@@ -30,7 +30,7 @@ function ResetTableModal({
 
   const tableName = isImportPKs(primaryKeys, type)
     ? primaryKeys.table // Narrowed to ImportPKs
-    : primaryKeys.targetTable
+    : primaryKeys.target_table
 
   const databaseName = isImportPKs(primaryKeys, type)
     ? primaryKeys.database // Narrowed to ImportPKs
@@ -42,7 +42,7 @@ function ResetTableModal({
 
   const schemaName = isImportPKs(primaryKeys, type)
     ? undefined
-    : primaryKeys.targetSchema
+    : primaryKeys.target_schema
 
   const label: string = type === 'import' ? 'Table' : 'Target Table'
 

@@ -43,7 +43,7 @@ function GenerateConnectionStringModal({
   const databaseTypeNames = useMemo(() => {
     return Array.isArray(originalDriverData)
       ? Array.from(
-          new Set(originalDriverData.map((driver) => driver.databaseType))
+          new Set(originalDriverData.map((driver) => driver.database_type))
         )
       : []
   }, [originalDriverData])
@@ -74,7 +74,7 @@ function GenerateConnectionStringModal({
 
     return Array.isArray(originalDriverData)
       ? originalDriverData
-          .filter((data) => data.databaseType === selectedDatabaseType)
+          .filter((data) => data.database_type === selectedDatabaseType)
           .map((data) => data.version)
       : []
   }, [editedSettings, originalDriverData])
@@ -196,7 +196,7 @@ function GenerateConnectionStringModal({
     generateConnectionString(generateConnectionStringData, {
       onSuccess: (response) => {
         console.log('Generate connection string successful')
-        setGeneratedConnectionString(response.connectionString)
+        setGeneratedConnectionString(response.connection_string)
         onClose()
       },
       onError: (error) => {

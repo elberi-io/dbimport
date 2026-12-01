@@ -35,12 +35,12 @@ function ExportSearchFilterTables({
   const query = new URLSearchParams(location.search)
 
   const connection = query.get('connection') || null
-  const targetTable = query.get('targetTable') || null
-  const targetSchema = query.get('targetSchema') || null
-  const includeInAirflow = query.get('includeInAirflow') || null
-  const lastUpdateFromHive = query.get('lastUpdateFromHive') || null
-  const exportType = query.get('exportType') || null
-  const exportTool = query.get('exportTool') || null
+  const targetTable = query.get('target_table') || null
+  const targetSchema = query.get('target_schema') || null
+  const includeInAirflow = query.get('include_in_airflow') || null
+  const lastUpdateFromHive = query.get('last_update_from_hive') || null
+  const exportType = query.get('export_type') || null
+  const exportTool = query.get('export_tool') || null
 
   const [enumDropdownFilters, setEnumDropdownFilters] = useState<EditSetting[]>(
     initExportEnumDropdownFilters(exportType, exportTool)
@@ -48,14 +48,14 @@ function ExportSearchFilterTables({
 
   const [includeInAirflowFilter, setIncludeInAirflowFilter] = useState({
     label: 'Include in Airflow',
-    keyLabel: 'includeInAirflow',
+    keyLabel: 'include_in_airflow',
     value: includeInAirflow,
     items: ['True', 'False']
   })
 
   const [lastUpdateFromHiveFilter, setLastUpdateFromHiveFilter] = useState({
     label: 'Last update from Hive',
-    keyLabel: 'lastUpdateFromHive',
+    keyLabel: 'last_update_from_hive',
     value: lastUpdateFromHive,
     items: ['Last Day', 'Last Week', 'Last Month', 'Last Year']
   })
@@ -77,12 +77,12 @@ function ExportSearchFilterTables({
 
   const [formValues, setFormValues] = useState<UiExportSearchFilter>({
     connection: connection ? connection : null,
-    targetTable: targetTable ? targetTable : null,
-    targetSchema: targetSchema ? targetSchema : null,
-    includeInAirflow: includeInAirflow ? includeInAirflow : null,
-    lastUpdateFromHive: lastUpdateFromHive ? lastUpdateFromHive : null,
-    exportType: exportType ? exportType : null,
-    exportTool: exportTool ? exportTool : null
+    target_table: targetTable ? targetTable : null,
+    target_schema: targetSchema ? targetSchema : null,
+    include_in_airflow: includeInAirflow ? includeInAirflow : null,
+    last_update_from_hive: lastUpdateFromHive ? lastUpdateFromHive : null,
+    export_type: exportType ? exportType : null,
+    export_tool: exportTool ? exportTool : null
   })
 
   useFocusTrap(
@@ -94,19 +94,19 @@ function ExportSearchFilterTables({
   useEffect(() => {
     setEnumDropdownFilters(
       initExportEnumDropdownFilters(
-        formValues.exportType,
-        formValues.exportTool
+        formValues.export_type,
+        formValues.export_tool
       )
     )
 
     setIncludeInAirflowFilter((prevFilter) => ({
       ...prevFilter,
-      value: formValues.includeInAirflow
+      value: formValues.include_in_airflow
     }))
 
     setLastUpdateFromHiveFilter((prevFilter) => ({
       ...prevFilter,
-      value: formValues.lastUpdateFromHive
+      value: formValues.last_update_from_hive
     }))
   }, [formValues])
 
@@ -223,7 +223,7 @@ function ExportSearchFilterTables({
   ) => {
     if (!keyLabel) return
 
-    if (keyLabel === 'includeInAirflow') {
+    if (keyLabel === 'include_in_airflow') {
       const value = typeof item === 'string' ? item : null
 
       setIncludeInAirflowFilter((prev) => ({
@@ -233,9 +233,9 @@ function ExportSearchFilterTables({
 
       setFormValues((prev) => ({
         ...prev,
-        includeInAirflow: item as string | null
+        include_in_airflow: item as string | null
       }))
-    } else if (keyLabel === 'lastUpdateFromHive') {
+    } else if (keyLabel === 'last_update_from_hive') {
       const value = typeof item === 'string' ? item : null
 
       setLastUpdateFromHiveFilter((prev) => ({
@@ -245,7 +245,7 @@ function ExportSearchFilterTables({
 
       setFormValues((prev) => ({
         ...prev,
-        lastUpdateFromHive: item as string | null
+        last_update_from_hive: item as string | null
       }))
     } else if (settingType === 'enum') {
       const updatedFilters = enumDropdownFilters.map((filter) =>
@@ -366,14 +366,14 @@ function ExportSearchFilterTables({
                   <input
                     id="searchFilterTargetTable"
                     type="text"
-                    value={formValues.targetTable || ''}
+                    value={formValues.target_table || ''}
                     onChange={(event) =>
                       setFormValues((prev) => ({
                         ...prev,
-                        targetTable: event.target.value
+                        target_table: event.target.value
                       }))
                     }
-                    onBlur={handleTrimOnBlur('targetTable')}
+                    onBlur={handleTrimOnBlur('target_table')}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') {
                         event.preventDefault() // Prevents Enter from triggering form submission
@@ -390,14 +390,14 @@ function ExportSearchFilterTables({
                   <input
                     id="searchFilterTargetSchema"
                     type="text"
-                    value={formValues.targetSchema || ''}
+                    value={formValues.target_schema || ''}
                     onChange={(event) =>
                       setFormValues((prev) => ({
                         ...prev,
-                        targetSchema: event.target.value
+                        target_schema: event.target.value
                       }))
                     }
-                    onBlur={handleTrimOnBlur('targetSchema')}
+                    onBlur={handleTrimOnBlur('target_schema')}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') {
                         event.preventDefault() // Prevents Enter from triggering form submission

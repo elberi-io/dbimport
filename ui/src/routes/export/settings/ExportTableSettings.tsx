@@ -77,8 +77,8 @@ function ExportTableSettings() {
                 title="Incremental Exports"
                 settings={exportCards.incrementalExports}
                 tableData={tableData}
-                isNotEditable={tableData.exportType !== 'incr'}
-                isDisabled={tableData.exportType !== 'incr'}
+                isNotEditable={tableData.export_type !== 'incr'}
+                isDisabled={tableData.export_type !== 'incr'}
               />
             </div>
           </div>
@@ -102,8 +102,8 @@ function ExportTableSettings() {
                 title="Incremental Exports"
                 settings={exportCards.incrementalExports}
                 tableData={tableData}
-                isNotEditable={tableData.exportType !== 'incr'}
-                isDisabled={tableData.exportType !== 'incr'}
+                isNotEditable={tableData.export_type !== 'incr'}
+                isDisabled={tableData.export_type !== 'incr'}
               />
               <Card
                 type="export"

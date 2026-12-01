@@ -32,20 +32,20 @@ type Matches<Enum extends string, Field> = Equals<`${Enum}`, NonNullable<Field>>
 
 // tsc -b fails here when an enum in enums.ts and the server schema differ.
 export type EnumsMatchSchema = [
-  Assert<Matches<ImportType, ImportTable['importPhaseType']>>,
-  Assert<Matches<EtlType, ImportTable['etlPhaseType']>>,
-  Assert<Matches<ImportTool, ImportTable['importTool']>>,
-  Assert<Matches<EtlEngine, ImportTable['etlEngine']>>,
-  Assert<Matches<ValidationMethod, ImportTable['validationMethod']>>,
-  Assert<Matches<ValidateSource, ImportTable['validateSource']>>,
-  Assert<Matches<IncrMode, ImportTable['incrMode']>>,
-  Assert<Matches<IncrValidationMethod, ImportTable['incrValidationMethod']>>,
-  Assert<Matches<MergeCompactionMethod, ImportTable['mergeCompactionMethod']>>,
-  Assert<Matches<AnonymizationFunction, ImportColumn['anonymizationFunction']>>,
+  Assert<Matches<ImportType, ImportTable['import_phase_type']>>,
+  Assert<Matches<EtlType, ImportTable['etl_phase_type']>>,
+  Assert<Matches<ImportTool, ImportTable['import_tool']>>,
+  Assert<Matches<EtlEngine, ImportTable['etl_engine']>>,
+  Assert<Matches<ValidationMethod, ImportTable['validation_method']>>,
+  Assert<Matches<ValidateSource, ImportTable['validate_source']>>,
+  Assert<Matches<IncrMode, ImportTable['incr_mode']>>,
+  Assert<Matches<IncrValidationMethod, ImportTable['incr_validation_method']>>,
+  Assert<Matches<MergeCompactionMethod, ImportTable['merge_compaction_method']>>,
+  Assert<Matches<AnonymizationFunction, ImportColumn['anonymization_function']>>,
   Assert<Matches<AirflowDAGTaskType, AirflowTask['type']>>,
   Assert<Matches<AirflowDAGTaskPlacement, AirflowTask['placement']>>,
-  Assert<Matches<ExportType, ExportTable['exportType']>>,
-  Assert<Matches<ExportTool, ExportTable['exportTool']>>,
-  Assert<Matches<ExportValidationMethod, ExportTable['validationMethod']>>,
-  Assert<Matches<ExportIncrValidationMethod, ExportTable['incrValidationMethod']>>
+  Assert<Matches<ExportType, ExportTable['export_type']>>,
+  Assert<Matches<ExportTool, ExportTable['export_tool']>>,
+  Assert<Matches<ExportValidationMethod, ExportTable['validation_method']>>,
+  Assert<Matches<ExportIncrValidationMethod, ExportTable['incr_validation_method']>>
 ]

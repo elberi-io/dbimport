@@ -79,11 +79,11 @@ function CreateImportTableModal({
     connection: null,
     database: null,
     table: null,
-    includeInAirflow: null,
-    importPhaseType: null,
-    etlPhaseType: null,
-    importTool: null,
-    etlEngine: null
+    include_in_airflow: null,
+    import_phase_type: null,
+    etl_phase_type: null,
+    import_tool: null,
+    etl_engine: null
   })
 
   const updateFilter = useMemo(

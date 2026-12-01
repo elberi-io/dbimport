@@ -82,8 +82,8 @@ function ImportTableSettings() {
                 title="Incremental Imports"
                 settings={importCards.incrementalImports}
                 tableData={table}
-                isNotEditable={table.importPhaseType !== 'incr'}
-                isDisabled={table.importPhaseType !== 'incr'}
+                isNotEditable={table.import_phase_type !== 'incr'}
+                isDisabled={table.import_phase_type !== 'incr'}
               />
             </div>
           </div>
@@ -112,8 +112,8 @@ function ImportTableSettings() {
                 title="Incremental Imports"
                 settings={importCards.incrementalImports}
                 tableData={table}
-                isNotEditable={table.importPhaseType !== 'incr'}
-                isDisabled={table.importPhaseType !== 'incr'}
+                isNotEditable={table.import_phase_type !== 'incr'}
+                isDisabled={table.import_phase_type !== 'incr'}
               />
               <Card
                 type="import"

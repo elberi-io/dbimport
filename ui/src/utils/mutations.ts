@@ -147,7 +147,7 @@ const postRepairTable = async (
       return response.data
     }
     case 'export': {
-      const { connection, targetSchema, targetTable } = primaryKeys as ExportPKs
+      const { connection, target_schema: targetSchema, target_table: targetTable } = primaryKeys as ExportPKs
       const encodedConnection = encodeURIComponent(connection)
       const encodedTargetSchema = encodeURIComponent(targetSchema)
       const encodedTargetTable = encodeURIComponent(targetTable)
@@ -186,7 +186,7 @@ const postResetTable = async (
       return response.data
     }
     case 'export': {
-      const { connection, targetSchema, targetTable } = primaryKeys as ExportPKs
+      const { connection, target_schema: targetSchema, target_table: targetTable } = primaryKeys as ExportPKs
       const encodedConnection = encodeURIComponent(connection)
       const encodedTargetSchema = encodeURIComponent(targetSchema)
       const encodedTargetTable = encodeURIComponent(targetTable)
@@ -231,7 +231,7 @@ const postCopyTable = async (
     )
     return response.data
   } else if (type === 'export') {
-    const { connection, targetSchema, targetTable, ...exportTableObject } =
+    const { connection, target_schema: targetSchema, target_table: targetTable, ...exportTableObject } =
       table as UIExportTableWithoutEnum
     const encodedConnection = encodeURIComponent(connection)
     const encodedTargetSchema = encodeURIComponent(targetSchema)
@@ -266,7 +266,7 @@ const postUpdateTable = async (
   const encodedDatabase = encodeURIComponent(database)
   const encodedTable = encodeURIComponent(tableName)
 
-  const { connection, targetSchema, targetTable, ...exportTableObject } = table
+  const { connection, target_schema: targetSchema, target_table: targetTable, ...exportTableObject } = table
   const encodedConnection = encodeURIComponent(connection)
   const encodedTargetSchema = encodeURIComponent(targetSchema as string)
   const encodedTargetTable = encodeURIComponent(targetTable as string)
@@ -313,7 +313,7 @@ const deleteTable = async (
       return response.data
     }
     case 'export': {
-      const { connection, targetSchema, targetTable } = primaryKeys as ExportPKs
+      const { connection, target_schema: targetSchema, target_table: targetTable } = primaryKeys as ExportPKs
       const encodedConnection = encodeURIComponent(connection)
       const encodedTargetSchema = encodeURIComponent(targetSchema)
       const encodedTargetTable = encodeURIComponent(targetTable)
@@ -370,7 +370,7 @@ export const useAddImportTables = () => {
 // Export create table
 
 const postCreateExportTable = async (table: ExportTableCreateWithoutEnum) => {
-  const { connection, targetSchema, targetTable, ...exportTableObject } = table
+  const { connection, target_schema: targetSchema, target_table: targetTable, ...exportTableObject } = table
   const encodedConnection = encodeURIComponent(connection)
   const encodedTargetSchema = encodeURIComponent(targetSchema)
   const encodedTargetTable = encodeURIComponent(targetTable)

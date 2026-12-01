@@ -30,8 +30,8 @@ import infoTexts from '../../infoTexts.json'
 import InfoText from '../InfoText'
 
 const columns: Column<ExportDiscoverTable>[] = [
-  { header: 'Target Table', accessor: 'targetTable' },
-  { header: 'Target Schema', accessor: 'targetSchema' },
+  { header: 'Target Table', accessor: 'target_table' },
+  { header: 'Target Schema', accessor: 'target_schema' },
   { header: 'Connection', accessor: 'connection' },
   { header: 'Database', accessor: 'database' },
   { header: 'Table', accessor: 'table' }
@@ -69,13 +69,13 @@ function DiscoverExportModal({
 
   const [formValues, setFormValues] = useState<UiExportDiscoverSearch>({
     connection: null,
-    targetSchema: null,
-    databaseFilter: null,
-    tableFilter: null,
-    addDBToTable: false,
-    addCounterToTable: false,
-    counterStart: null,
-    addCustomText: null
+    target_schema: null,
+    database_filter: null,
+    table_filter: null,
+    add_db_to_table: false,
+    add_counter_to_table: false,
+    counter_start: null,
+    add_custom_text: null
   })
 
   const [filters, setFilters] = useState<ExportDiscoverSearch | null>(null)
@@ -84,7 +84,7 @@ function DiscoverExportModal({
     formValues.connection === '' || formValues.connection === null
 
   const isTargetSchemaEmpty =
-    formValues.targetSchema === '' || formValues.targetSchema === null
+    formValues.target_schema === '' || formValues.target_schema === null
 
   const isRequiredFieldEmpty = isConnectionEmpty || isTargetSchemaEmpty
 
@@ -315,15 +315,15 @@ function DiscoverExportModal({
                   <input
                     id="discoverDatabaseFilter"
                     type="text"
-                    value={formValues.databaseFilter || ''}
+                    value={formValues.database_filter || ''}
                     onChange={(event) => {
                       setFormValues((prev) => ({
                         ...prev,
-                        databaseFilter: event.target.value
+                        database_filter: event.target.value
                       }))
                       setHasChanges(true)
                     }}
-                    onBlur={handleTrimOnBlur('databaseFilter')}
+                    onBlur={handleTrimOnBlur('database_filter')}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') {
                         event.preventDefault() // Prevents Enter from triggering form submission
@@ -334,7 +334,7 @@ function DiscoverExportModal({
                   <span style={{ marginLeft: 5 }}>
                     <InfoText
                       label={'Database filter'}
-                      infoText={infoTexts.discover.export.databaseFilter}
+                      infoText={infoTexts.discover.export.database_filter}
                       isInfoTextPositionRight={true}
                     />
                   </span>
@@ -346,15 +346,15 @@ function DiscoverExportModal({
                   <input
                     id="discoverTableFilter"
                     type="text"
-                    value={formValues.tableFilter || ''}
+                    value={formValues.table_filter || ''}
                     onChange={(event) => {
                       setFormValues((prev) => ({
                         ...prev,
-                        tableFilter: event.target.value
+                        table_filter: event.target.value
                       }))
                       setHasChanges(true)
                     }}
-                    onBlur={handleTrimOnBlur('tableFilter')}
+                    onBlur={handleTrimOnBlur('table_filter')}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') {
                         event.preventDefault() // Prevents Enter from triggering form submission
@@ -365,7 +365,7 @@ function DiscoverExportModal({
                   <span style={{ marginLeft: 5 }}>
                     <InfoText
                       label={'Table filter'}
-                      infoText={infoTexts.discover.export.tableFilter}
+                      infoText={infoTexts.discover.export.table_filter}
                       isInfoTextPositionRight={true}
                     />
                   </span>
@@ -388,15 +388,15 @@ function DiscoverExportModal({
                     <input
                       id="discoverTargetSchema"
                       type="text"
-                      value={formValues.targetSchema || ''}
+                      value={formValues.target_schema || ''}
                       onChange={(event) => {
                         setFormValues((prev) => ({
                           ...prev,
-                          targetSchema: event.target.value
+                          target_schema: event.target.value
                         }))
                         setHasChanges(true)
                       }}
-                      onBlur={handleTrimOnBlur('targetSchema')}
+                      onBlur={handleTrimOnBlur('target_schema')}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter') {
                           event.preventDefault() // Prevents Enter from triggering form submission
@@ -408,7 +408,7 @@ function DiscoverExportModal({
                   <span style={{ marginLeft: 12 }}>
                     <InfoText
                       label={'Target schema'}
-                      infoText={infoTexts.discover.export.targetSchema}
+                      infoText={infoTexts.discover.export.target_schema}
                       isInfoTextPositionRight={true}
                     />
                   </span>
@@ -422,11 +422,11 @@ function DiscoverExportModal({
                       type="radio"
                       name={`discover-add-schema-true`}
                       value="true"
-                      checked={formValues.addDBToTable === true}
+                      checked={formValues.add_db_to_table === true}
                       onChange={() => {
                         setFormValues((prev) => ({
                           ...prev,
-                          addDBToTable: true
+                          add_db_to_table: true
                         }))
                         setHasChanges(true)
                       }}
@@ -438,11 +438,11 @@ function DiscoverExportModal({
                       type="radio"
                       name={`discover-add-schema-false`}
                       value="false"
-                      checked={formValues.addDBToTable === false}
+                      checked={formValues.add_db_to_table === false}
                       onChange={() => {
                         setFormValues((prev) => ({
                           ...prev,
-                          addDBToTable: false
+                          add_db_to_table: false
                         }))
                         setHasChanges(true)
                       }}
@@ -452,7 +452,7 @@ function DiscoverExportModal({
                   <span style={{ marginLeft: 5 }}>
                     <InfoText
                       label={'Add DB to table'}
-                      infoText={infoTexts.discover.export.addDBToTable}
+                      infoText={infoTexts.discover.export.add_db_to_table}
                       isInfoTextPositionRight={true}
                     />
                   </span>
@@ -466,11 +466,11 @@ function DiscoverExportModal({
                       type="radio"
                       name={`discover-add-counter-true`}
                       value="true"
-                      checked={formValues.addCounterToTable === true}
+                      checked={formValues.add_counter_to_table === true}
                       onChange={() => {
                         setFormValues((prev) => ({
                           ...prev,
-                          addCounterToTable: true
+                          add_counter_to_table: true
                         }))
                         setHasChanges(true)
                       }}
@@ -482,11 +482,11 @@ function DiscoverExportModal({
                       type="radio"
                       name={`discover-add-counter-false`}
                       value="false"
-                      checked={formValues.addCounterToTable === false}
+                      checked={formValues.add_counter_to_table === false}
                       onChange={() => {
                         setFormValues((prev) => ({
                           ...prev,
-                          addCounterToTable: false
+                          add_counter_to_table: false
                         }))
                         setHasChanges(true)
                       }}
@@ -496,7 +496,7 @@ function DiscoverExportModal({
                   <label htmlFor="discoverCounterStart">
                     <span
                       style={
-                        formValues.addCounterToTable === false
+                        formValues.add_counter_to_table === false
                           ? { color: '#a0a0a0' }
                           : {}
                       }
@@ -508,12 +508,12 @@ function DiscoverExportModal({
                       // ref={inputRef}
                       className="input-fields-number-input"
                       style={
-                        formValues.addCounterToTable === false
+                        formValues.add_counter_to_table === false
                           ? { minHeight: 0, color: '#a0a0a0' }
                           : { minHeight: 0 }
                       }
                       type="number"
-                      value={formValues.counterStart || ''}
+                      value={formValues.counter_start || ''}
                       onChange={(event) => {
                         let value: number | null =
                           event.target.value === ''
@@ -527,7 +527,7 @@ function DiscoverExportModal({
 
                         setFormValues((prev) => ({
                           ...prev,
-                          counterStart: isNaN(Number(value)) ? null : value
+                          counter_start: isNaN(Number(value)) ? null : value
                         }))
 
                         setHasChanges(true)
@@ -542,7 +542,7 @@ function DiscoverExportModal({
                         ) {
                           setFormValues((prev) => ({
                             ...prev,
-                            counterStart: null
+                            counter_start: null
                           }))
                           event.target.value = ''
                         } else {
@@ -550,7 +550,7 @@ function DiscoverExportModal({
                           const numericValue = Number(valueString)
                           setFormValues((prev) => ({
                             ...prev,
-                            counterStart: numericValue
+                            counter_start: numericValue
                           }))
                           event.target.value = String(numericValue)
                         }
@@ -566,13 +566,13 @@ function DiscoverExportModal({
                         }
                       }}
                       step="1"
-                      disabled={formValues.addCounterToTable === false}
+                      disabled={formValues.add_counter_to_table === false}
                     />
                   </label>
                   <span style={{ marginLeft: 5 }}>
                     <InfoText
                       label={'Add counter to table'}
-                      infoText={infoTexts.discover.export.addCounterToTable}
+                      infoText={infoTexts.discover.export.add_counter_to_table}
                       isInfoTextPositionRight={true}
                     />
                   </span>
@@ -585,15 +585,15 @@ function DiscoverExportModal({
                   <input
                     id="discoverCustomText"
                     type="text"
-                    value={formValues.addCustomText || ''}
+                    value={formValues.add_custom_text || ''}
                     onChange={(event) => {
                       setFormValues((prev) => ({
                         ...prev,
-                        addCustomText: event.target.value
+                        add_custom_text: event.target.value
                       }))
                       setHasChanges(true)
                     }}
-                    onBlur={handleTrimOnBlur('addCustomText')}
+                    onBlur={handleTrimOnBlur('add_custom_text')}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') {
                         event.preventDefault() // Prevents Enter from triggering form submission
@@ -604,7 +604,7 @@ function DiscoverExportModal({
                   <span style={{ marginLeft: 5 }}>
                     <InfoText
                       label={'Add custom text'}
-                      infoText={infoTexts.discover.export.addCustomText}
+                      infoText={infoTexts.discover.export.add_custom_text}
                       isInfoTextPositionRight={true}
                     />
                   </span>

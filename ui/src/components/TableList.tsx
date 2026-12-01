@@ -317,7 +317,7 @@ function TableList<T extends object>({
       }
 
       const handleLinkClick = (
-        type: 'import' | 'export' | 'airflowLink',
+        type: 'import' | 'export' | 'airflow_link',
         item: string
       ) => {
         clearTooltip()
@@ -334,11 +334,11 @@ function TableList<T extends object>({
       }
 
       const accessorKey = column.accessor as keyof T
-      const displayKey = `${String(accessorKey)}Display` as keyof T
+      const displayKey = `${String(accessorKey)}_display` as keyof T
 
       const cellValue = row[displayKey] ?? row[accessorKey] ?? ''
 
-      if (column.accessor === 'sourceTable' && !enableSourceTableOverflow) {
+      if (column.accessor === 'source_table' && !enableSourceTableOverflow) {
         return (
           <>
             <p ref={(el) => (cellRefs.current[rowIndex] = el)}>
@@ -351,7 +351,7 @@ function TableList<T extends object>({
         )
       }
 
-      if (column.accessor === 'forceString') {
+      if (column.accessor === 'force_string') {
         return (
           <>
             <p>
@@ -365,7 +365,7 @@ function TableList<T extends object>({
         )
       }
 
-      if (column.accessor === 'sensorSoftFail') {
+      if (column.accessor === 'sensor_soft_fail') {
         return (
           <>
             <p>{cellValue === 1 ? 'True' : 'False'}</p>
@@ -374,9 +374,9 @@ function TableList<T extends object>({
       }
 
       if (
-        column.accessor === 'includeInImport' ||
-        column.accessor === 'includeInExport' ||
-        column.accessor === 'includeInAirflow'
+        column.accessor === 'include_in_import' ||
+        column.accessor === 'include_in_export' ||
+        column.accessor === 'include_in_airflow'
       ) {
         return (
           <>
@@ -402,15 +402,15 @@ function TableList<T extends object>({
         )
       }
 
-      if (column.accessor === 'targetTable') {
+      if (column.accessor === 'target_table') {
         return (
           <p
             ref={(el) => (cellRefs.current[rowIndex] = el)}
             onClick={() =>
               handleExportConnectionClick(
                 String(row['connection' as keyof T]),
-                String(row['targetSchema' as keyof T]),
-                String(row['targetTable' as keyof T])
+                String(row['target_schema' as keyof T]),
+                String(row['target_table' as keyof T])
               )
             }
             className="clickable-name"
@@ -463,7 +463,7 @@ function TableList<T extends object>({
         )
       }
 
-      if (column.accessor === 'databaseType') {
+      if (column.accessor === 'database_type') {
         return (
           <p
             ref={(el) => (cellRefs.current[rowIndex] = el)}
@@ -538,8 +538,8 @@ function TableList<T extends object>({
                 }`}
                 onClick={() =>
                   handleLinkClick(
-                    'airflowLink',
-                    String(row['airflowLink' as keyof T])
+                    'airflow_link',
+                    String(row['airflow_link' as keyof T])
                   )
                 }
                 onMouseEnter={(event) => handleMouseEnter(event, 'Airflow')}
@@ -559,12 +559,12 @@ function TableList<T extends object>({
       }
 
       if (column.isAction) {
-        const isImportOrExport = 'importPhaseType' in row || 'exportType' in row
+        const isImportOrExport = 'import_phase_type' in row || 'export_type' in row
 
         const isRepairAndResetEnabled =
-          ('importPhaseType' in row &&
-            row['importPhaseType' as keyof T] === 'incr') ||
-          ('exportType' in row && row['exportType' as keyof T] === 'incr')
+          ('import_phase_type' in row &&
+            row['import_phase_type' as keyof T] === 'incr') ||
+          ('export_type' in row && row['export_type' as keyof T] === 'incr')
 
         const isFirstActionCell = rowIndex === 0
 
@@ -1077,7 +1077,7 @@ function TableList<T extends object>({
                   <div
                     key={cell.id}
                     className={`td ${
-                      cell.column.id === 'sourceTable' &&
+                      cell.column.id === 'source_table' &&
                       !enableSourceTableOverflow
                         ? 'fixed-width'
                         : ''
@@ -1166,13 +1166,13 @@ function TableList<T extends object>({
                       <div
                         key={header.id}
                         className={`th ${
-                          header.id === 'sourceTable' &&
+                          header.id === 'source_table' &&
                           !enableSourceTableOverflow
                             ? 'fixed-width'
                             : ''
                         }
                         ${
-                          header.id === 'serverType'
+                          header.id === 'server_type'
                             ? 'server-type-fixed-width'
                             : ''
                         } ${
@@ -1265,7 +1265,7 @@ export default TableList
 //               <div
 //                 key={cell.id}
 //                 className={`td ${
-//                   cell.column.id === 'sourceTable' ? 'fixed-width' : ''
+//                   cell.column.id === 'source_table' ? 'fixed-width' : ''
 //                 } ${
 //                   cell.column.columnDef.meta?.isSticky
 //                     ? `sticky-right ${cell.column.columnDef.meta?.stickyType} ${

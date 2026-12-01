@@ -97,7 +97,7 @@ export const useFocusTrap = (
 }
 
 export const useHandleLinkClick = (
-  type: 'import' | 'export' | 'airflowLink',
+  type: 'import' | 'export' | 'airflow_link',
   item: string
 ) => {
   const navigate = useNavigate()
