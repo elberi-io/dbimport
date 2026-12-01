@@ -52,10 +52,6 @@ class ConfigKey:
     def column(self) -> Literal["valueInt", "valueStr"]:
         return "valueStr" if self.kind == "str" else "valueInt"
 
-    @property
-    def python_type(self) -> type[bool] | type[int] | type[str]:
-        return {"bool": bool, "int": int, "str": str}[self.kind]
-
     def initial_value(self) -> int | str:
         """The value to seed: the default (a bool as 0 or 1), or a new value
         from its function."""

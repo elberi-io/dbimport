@@ -1347,6 +1347,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 256,
               "title": "Database"
             }
           },
@@ -1356,6 +1357,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 256,
               "title": "Table"
             }
           }
@@ -1981,6 +1983,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 256,
               "title": "Connection"
             }
           },
@@ -1990,6 +1993,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 256,
               "title": "Schema"
             }
           },
@@ -1999,6 +2003,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 256,
               "title": "Table"
             }
           }
@@ -2487,6 +2492,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 64,
               "title": "Dagname"
             }
           }
@@ -2806,6 +2812,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 64,
               "title": "Dagname"
             }
           }
@@ -3125,6 +3132,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 64,
               "title": "Dagname"
             }
           }
@@ -3306,7 +3314,8 @@
           "schedule_interval": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 128
               },
               {
                 "type": "null"
@@ -3317,7 +3326,9 @@
           "retries": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -3328,7 +3339,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -3339,7 +3351,8 @@
           "application_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -3350,7 +3363,8 @@
           "airflow_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -3372,7 +3386,8 @@
           "sudo_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -3383,7 +3398,8 @@
           "timezone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -3394,7 +3410,8 @@
           "email": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -3427,7 +3444,8 @@
           "tags": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -3449,7 +3467,9 @@
           "retry_exponential_backoff": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -3460,7 +3480,9 @@
           "concurrency": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -3504,7 +3526,8 @@
           "schedule_interval": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 128
               },
               {
                 "type": "null"
@@ -3515,7 +3538,9 @@
           "retries": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -3526,7 +3551,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -3537,7 +3563,8 @@
           "application_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -3548,7 +3575,8 @@
           "airflow_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -3570,7 +3598,8 @@
           "sudo_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -3581,7 +3610,8 @@
           "timezone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -3592,7 +3622,8 @@
           "email": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -3625,7 +3656,8 @@
           "tags": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -3647,7 +3679,9 @@
           "retry_exponential_backoff": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -3658,7 +3692,9 @@
           "concurrency": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -3842,7 +3878,8 @@
           "schedule_interval": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 128
               },
               {
                 "type": "null"
@@ -3864,7 +3901,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -3875,7 +3913,8 @@
           "sudo_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -3886,7 +3925,8 @@
           "timezone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -3897,7 +3937,8 @@
           "email": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -3941,7 +3982,9 @@
           "concurrency": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -3987,7 +4030,8 @@
           "schedule_interval": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 128
               },
               {
                 "type": "null"
@@ -3998,7 +4042,8 @@
           "filter_connection": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4009,7 +4054,8 @@
           "filter_target_schema": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4020,7 +4066,8 @@
           "filter_target_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4031,7 +4078,9 @@
           "retries": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4042,7 +4091,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -4053,7 +4103,8 @@
           "application_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -4075,7 +4126,8 @@
           "airflow_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -4086,7 +4138,8 @@
           "sudo_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -4097,7 +4150,8 @@
           "timezone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -4108,7 +4162,8 @@
           "email": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4141,7 +4196,8 @@
           "tags": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4163,7 +4219,9 @@
           "retry_exponential_backoff": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4174,7 +4232,9 @@
           "concurrency": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4218,7 +4278,8 @@
           "schedule_interval": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 128
               },
               {
                 "type": "null"
@@ -4229,7 +4290,8 @@
           "filter_connection": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4240,7 +4302,8 @@
           "filter_target_schema": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4251,7 +4314,8 @@
           "filter_target_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4262,7 +4326,9 @@
           "retries": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4273,7 +4339,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -4284,7 +4351,8 @@
           "application_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -4306,7 +4374,8 @@
           "airflow_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -4317,7 +4386,8 @@
           "sudo_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -4328,7 +4398,8 @@
           "timezone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -4339,7 +4410,8 @@
           "email": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4372,7 +4444,8 @@
           "tags": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4394,7 +4467,9 @@
           "retry_exponential_backoff": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4405,7 +4480,9 @@
           "concurrency": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4632,7 +4709,8 @@
           "schedule_interval": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 128
               },
               {
                 "type": "null"
@@ -4643,7 +4721,8 @@
           "filter_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 16384
               },
               {
                 "type": "null"
@@ -4676,7 +4755,9 @@
           "retries": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4687,7 +4768,9 @@
           "retries_stage1": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4698,7 +4781,9 @@
           "retries_stage2": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4709,7 +4794,8 @@
           "pool_stage1": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4720,7 +4806,8 @@
           "pool_stage2": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4731,7 +4818,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -4742,7 +4830,8 @@
           "application_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -4764,7 +4853,8 @@
           "airflow_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -4775,7 +4865,8 @@
           "sudo_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -4797,7 +4888,8 @@
           "timezone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -4808,7 +4900,8 @@
           "email": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4841,7 +4934,8 @@
           "tags": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -4874,7 +4968,9 @@
           "concurrency": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4918,7 +5014,8 @@
           "schedule_interval": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 128
               },
               {
                 "type": "null"
@@ -4929,7 +5026,8 @@
           "filter_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 16384
               },
               {
                 "type": "null"
@@ -4962,7 +5060,9 @@
           "retries": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4973,7 +5073,9 @@
           "retries_stage1": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4984,7 +5086,9 @@
           "retries_stage2": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -4995,7 +5099,8 @@
           "pool_stage1": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5006,7 +5111,8 @@
           "pool_stage2": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5017,7 +5123,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -5028,7 +5135,8 @@
           "application_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -5050,7 +5158,8 @@
           "airflow_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -5061,7 +5170,8 @@
           "sudo_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -5083,7 +5193,8 @@
           "timezone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -5094,7 +5205,8 @@
           "email": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5127,7 +5239,8 @@
           "tags": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5160,7 +5273,9 @@
           "concurrency": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -5363,6 +5478,7 @@
         "properties": {
           "name": {
             "type": "string",
+            "maxLength": 64,
             "title": "Name"
           },
           "type": {
@@ -5391,7 +5507,8 @@
           "connection": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5402,7 +5519,8 @@
           "airflow_pool": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -5413,7 +5531,9 @@
           "airflow_priority": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -5428,7 +5548,8 @@
           "task_dependency_downstream": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5439,7 +5560,8 @@
           "task_dependency_upstream": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5450,7 +5572,8 @@
           "task_config": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 512
               },
               {
                 "type": "null"
@@ -5461,7 +5584,9 @@
           "sensor_poke_interval": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -5472,7 +5597,9 @@
           "sensor_timeout_minutes": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -5483,7 +5610,8 @@
           "sensor_connection": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -5494,7 +5622,9 @@
           "sensor_soft_fail": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -5505,7 +5635,8 @@
           "sudo_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -5528,6 +5659,7 @@
         "properties": {
           "name": {
             "type": "string",
+            "maxLength": 64,
             "title": "Name"
           },
           "type": {
@@ -5556,7 +5688,8 @@
           "connection": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5567,7 +5700,8 @@
           "airflow_pool": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -5578,7 +5712,9 @@
           "airflow_priority": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -5593,7 +5729,8 @@
           "task_dependency_downstream": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5604,7 +5741,8 @@
           "task_dependency_upstream": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5615,7 +5753,8 @@
           "task_config": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 512
               },
               {
                 "type": "null"
@@ -5626,7 +5765,9 @@
           "sensor_poke_interval": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -5637,7 +5778,9 @@
           "sensor_timeout_minutes": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -5648,7 +5791,8 @@
           "sensor_connection": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -5659,7 +5803,9 @@
           "sensor_soft_fail": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -5670,7 +5816,8 @@
           "sudo_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -5800,7 +5947,8 @@
           "fullname": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -5811,7 +5959,8 @@
           "department": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -5822,7 +5971,8 @@
           "email": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -5840,7 +5990,8 @@
           "airflow_aws_instanceids": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5873,7 +6024,8 @@
           "airflow_dag_directory": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5884,7 +6036,8 @@
           "airflow_dag_file_group": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5895,7 +6048,8 @@
           "airflow_dag_file_permission": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5906,7 +6060,8 @@
           "airflow_dag_staging_directory": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5917,7 +6072,8 @@
           "airflow_dbimport_commandpath": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5928,7 +6084,9 @@
           "airflow_default_pool_size": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -5950,7 +6108,8 @@
           "airflow_dummy_task_queue": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5961,7 +6120,9 @@
           "airflow_major_version": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -5972,7 +6133,8 @@
           "airflow_sudo_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5983,7 +6145,8 @@
           "airflow_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -5994,7 +6157,9 @@
           "atlas_discovery_interval": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6005,7 +6170,8 @@
           "cluster_name": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6016,7 +6182,9 @@
           "export_default_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6027,7 +6195,9 @@
           "export_max_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6049,7 +6219,8 @@
           "export_staging_database": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6071,7 +6242,8 @@
           "hdfs_address": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6082,7 +6254,8 @@
           "hdfs_basedir": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6093,7 +6266,8 @@
           "hdfs_blocksize": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6170,7 +6344,8 @@
           "hive_validate_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6192,7 +6367,8 @@
           "import_columnname_delete": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6203,7 +6379,8 @@
           "import_columnname_histtime": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6214,7 +6391,8 @@
           "import_columnname_import": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6225,7 +6403,8 @@
           "import_columnname_insert": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6236,7 +6415,8 @@
           "import_columnname_iud": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6247,7 +6427,8 @@
           "import_columnname_source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6258,7 +6439,8 @@
           "import_columnname_update": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6269,7 +6451,9 @@
           "import_default_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6280,7 +6464,8 @@
           "import_history_database": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6291,7 +6476,8 @@
           "import_history_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6302,7 +6488,9 @@
           "import_max_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6335,7 +6523,8 @@
           "import_staging_database": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6346,7 +6535,8 @@
           "import_staging_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6368,7 +6558,8 @@
           "import_work_database": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6379,7 +6570,8 @@
           "import_work_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6390,7 +6582,8 @@
           "kafka_brokers": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6401,7 +6594,8 @@
           "kafka_saslmechanism": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6412,7 +6606,8 @@
           "kafka_securityprotocol": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6423,7 +6618,8 @@
           "kafka_topic": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6434,7 +6630,8 @@
           "kafka_trustcafile": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6522,7 +6719,8 @@
           "post_data_to_awssns_topic": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6533,7 +6731,8 @@
           "restserver_admin_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6544,7 +6743,8 @@
           "restserver_authentication_method": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6555,7 +6755,9 @@
           "restserver_token_ttl": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6566,7 +6768,9 @@
           "rest_timeout": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6577,7 +6781,8 @@
           "rest_trustcafile": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6588,7 +6793,8 @@
           "rest_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6610,7 +6816,9 @@
           "spark_max_executors": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6621,7 +6829,8 @@
           "timezone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6650,7 +6859,8 @@
           "airflow_aws_instanceids": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6683,7 +6893,8 @@
           "airflow_dag_directory": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6694,7 +6905,8 @@
           "airflow_dag_file_group": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6705,7 +6917,8 @@
           "airflow_dag_file_permission": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6716,7 +6929,8 @@
           "airflow_dag_staging_directory": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6727,7 +6941,8 @@
           "airflow_dbimport_commandpath": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6738,7 +6953,9 @@
           "airflow_default_pool_size": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6760,7 +6977,8 @@
           "airflow_dummy_task_queue": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6771,7 +6989,9 @@
           "airflow_major_version": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6782,7 +7002,8 @@
           "airflow_sudo_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6793,7 +7014,8 @@
           "airflow_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6804,7 +7026,9 @@
           "atlas_discovery_interval": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6815,7 +7039,8 @@
           "cluster_name": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6826,7 +7051,9 @@
           "export_default_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6837,7 +7064,9 @@
           "export_max_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -6859,7 +7088,8 @@
           "export_staging_database": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6881,7 +7111,8 @@
           "hdfs_address": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6892,7 +7123,8 @@
           "hdfs_basedir": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6903,7 +7135,8 @@
           "hdfs_blocksize": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -6980,7 +7213,8 @@
           "hive_validate_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7002,7 +7236,8 @@
           "import_columnname_delete": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7013,7 +7248,8 @@
           "import_columnname_histtime": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7024,7 +7260,8 @@
           "import_columnname_import": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7035,7 +7272,8 @@
           "import_columnname_insert": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7046,7 +7284,8 @@
           "import_columnname_iud": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7057,7 +7296,8 @@
           "import_columnname_source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7068,7 +7308,8 @@
           "import_columnname_update": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7079,7 +7320,9 @@
           "import_default_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -7090,7 +7333,8 @@
           "import_history_database": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7101,7 +7345,8 @@
           "import_history_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7112,7 +7357,9 @@
           "import_max_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -7145,7 +7392,8 @@
           "import_staging_database": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7156,7 +7404,8 @@
           "import_staging_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7178,7 +7427,8 @@
           "import_work_database": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7189,7 +7439,8 @@
           "import_work_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7200,7 +7451,8 @@
           "kafka_brokers": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7211,7 +7463,8 @@
           "kafka_saslmechanism": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7222,7 +7475,8 @@
           "kafka_securityprotocol": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7233,7 +7487,8 @@
           "kafka_topic": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7244,7 +7499,8 @@
           "kafka_trustcafile": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7332,7 +7588,8 @@
           "post_data_to_awssns_topic": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7343,7 +7600,8 @@
           "restserver_admin_user": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7354,7 +7612,8 @@
           "restserver_authentication_method": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7365,7 +7624,9 @@
           "restserver_token_ttl": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -7376,7 +7637,9 @@
           "rest_timeout": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -7387,7 +7650,8 @@
           "rest_trustcafile": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7398,7 +7662,8 @@
           "rest_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7420,7 +7685,9 @@
           "spark_max_executors": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -7431,7 +7698,8 @@
           "timezone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7572,16 +7840,19 @@
         "properties": {
           "name": {
             "type": "string",
+            "maxLength": 256,
             "title": "Name"
           },
           "connection_string": {
             "type": "string",
+            "maxLength": 65535,
             "title": "Connection String"
           },
           "private_key_path": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 128
               },
               {
                 "type": "null"
@@ -7592,7 +7863,8 @@
           "public_key_path": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 128
               },
               {
                 "type": "null"
@@ -7603,7 +7875,8 @@
           "credentials": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -7614,7 +7887,8 @@
           "source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7625,7 +7899,9 @@
           "force_string": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -7636,7 +7912,9 @@
           "max_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -7680,7 +7958,8 @@
           "time_window_timezone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -7691,7 +7970,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -7702,7 +7982,8 @@
           "contact_information": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -7713,7 +7994,8 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -7724,7 +8006,8 @@
           "owner": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -7735,7 +8018,8 @@
           "environment": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 32
               },
               {
                 "type": "null"
@@ -7746,7 +8030,8 @@
           "seed_file": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7779,7 +8064,8 @@
           "atlas_include_filter": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7790,7 +8076,8 @@
           "atlas_exclude_filter": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7822,16 +8109,19 @@
         "properties": {
           "name": {
             "type": "string",
+            "maxLength": 256,
             "title": "Name"
           },
           "connection_string": {
             "type": "string",
+            "maxLength": 65535,
             "title": "Connection String"
           },
           "private_key_path": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 128
               },
               {
                 "type": "null"
@@ -7842,7 +8132,8 @@
           "public_key_path": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 128
               },
               {
                 "type": "null"
@@ -7853,7 +8144,8 @@
           "credentials": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -7864,7 +8156,8 @@
           "source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -7875,7 +8168,9 @@
           "force_string": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -7886,7 +8181,9 @@
           "max_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -7930,7 +8227,8 @@
           "time_window_timezone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -7941,7 +8239,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -7952,7 +8251,8 @@
           "contact_information": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -7963,7 +8263,8 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -7974,7 +8275,8 @@
           "owner": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -7985,7 +8287,8 @@
           "environment": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 32
               },
               {
                 "type": "null"
@@ -7996,7 +8299,8 @@
           "seed_file": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -8029,7 +8333,8 @@
           "atlas_include_filter": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -8040,7 +8345,8 @@
           "atlas_exclude_filter": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -8191,22 +8497,27 @@
         "properties": {
           "database": {
             "type": "string",
+            "maxLength": 256,
             "title": "Database"
           },
           "table": {
             "type": "string",
+            "maxLength": 256,
             "title": "Table"
           },
           "connection": {
             "type": "string",
+            "maxLength": 256,
             "title": "Connection"
           },
           "target_schema": {
             "type": "string",
+            "maxLength": 256,
             "title": "Target Schema"
           },
           "target_table": {
             "type": "string",
+            "maxLength": 256,
             "title": "Target Table"
           }
         },
@@ -8302,22 +8613,27 @@
         "properties": {
           "database": {
             "type": "string",
+            "maxLength": 256,
             "title": "Database"
           },
           "table": {
             "type": "string",
+            "maxLength": 256,
             "title": "Table"
           },
           "connection": {
             "type": "string",
+            "maxLength": 256,
             "title": "Connection"
           },
           "source_schema": {
             "type": "string",
+            "maxLength": 256,
             "title": "Source Schema"
           },
           "source_table": {
             "type": "string",
+            "maxLength": 256,
             "title": "Source Table"
           }
         },
@@ -8595,7 +8911,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -8718,16 +9035,20 @@
         "properties": {
           "column_name": {
             "type": "string",
+            "maxLength": 256,
             "title": "Column Name"
           },
           "column_type": {
             "type": "string",
+            "maxLength": 2048,
             "title": "Column Type"
           },
           "column_order": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -8738,7 +9059,8 @@
           "target_column_name": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -8749,7 +9071,8 @@
           "target_column_type": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -8775,7 +9098,8 @@
           "comment": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -8786,7 +9110,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -9237,10 +9562,12 @@
           },
           "database": {
             "type": "string",
+            "maxLength": 256,
             "title": "Database"
           },
           "table": {
             "type": "string",
+            "maxLength": 256,
             "title": "Table"
           },
           "last_update_from_hive": {
@@ -9257,7 +9584,8 @@
           "sql_where_addition": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 1024
               },
               {
                 "type": "null"
@@ -9279,7 +9607,9 @@
           "airflow_priority": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -9327,7 +9657,8 @@
           "validation_custom_query_hive_sql": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -9338,7 +9669,8 @@
           "validation_custom_query_target_sql": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -9349,7 +9681,9 @@
           "uppercase_columns": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -9371,7 +9705,9 @@
           "sql_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -9382,7 +9718,8 @@
           "incr_column": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -9408,7 +9745,8 @@
           "sqoop_options": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 1024
               },
               {
                 "type": "null"
@@ -9419,7 +9757,9 @@
           "hive_container_size": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": -9.223372036854776e+18
               },
               {
                 "type": "null"
@@ -9430,7 +9770,8 @@
           "create_target_table_sql": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -9441,7 +9782,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -9822,7 +10164,8 @@
           "connection": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -9910,7 +10253,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -10087,28 +10431,35 @@
         "properties": {
           "column_name": {
             "type": "string",
+            "maxLength": 256,
             "title": "Column Name"
           },
           "column_order": {
             "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": -2147483648.0,
             "title": "Column Order"
           },
           "source_column_name": {
             "type": "string",
+            "maxLength": 256,
             "title": "Source Column Name"
           },
           "column_type": {
             "type": "string",
+            "maxLength": 2048,
             "title": "Column Type"
           },
           "source_column_type": {
             "type": "string",
+            "maxLength": 2048,
             "title": "Source Column Type"
           },
           "source_database_type": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -10119,7 +10470,8 @@
           "column_name_override": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -10130,7 +10482,8 @@
           "column_type_override": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -10141,7 +10494,8 @@
           "sqoop_column_type": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -10152,7 +10506,8 @@
           "sqoop_column_type_override": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -10162,6 +10517,8 @@
           },
           "force_string": {
             "type": "integer",
+            "maximum": 127.0,
+            "minimum": -128.0,
             "title": "Force String"
           },
           "include_in_import": {
@@ -10171,7 +10528,9 @@
           "source_primary_key": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -10186,7 +10545,8 @@
           "comment": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -10197,7 +10557,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -10899,14 +11260,17 @@
         "properties": {
           "connection": {
             "type": "string",
+            "maxLength": 256,
             "title": "Connection"
           },
           "source_schema": {
             "type": "string",
+            "maxLength": 256,
             "title": "Source Schema"
           },
           "source_table": {
             "type": "string",
+            "maxLength": 256,
             "title": "Source Table"
           },
           "import_phase_type": {
@@ -10961,7 +11325,8 @@
           "sql_where_addition": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 1024
               },
               {
                 "type": "null"
@@ -10972,7 +11337,8 @@
           "nomerge_ingestion_sql_addition": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048
               },
               {
                 "type": "null"
@@ -10994,7 +11360,9 @@
           "airflow_priority": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -11046,7 +11414,9 @@
           "validate_diff_allowed": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": -9.223372036854776e+18
               },
               {
                 "type": "null"
@@ -11057,7 +11427,8 @@
           "validation_custom_query_source_sql": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -11068,7 +11439,8 @@
           "validation_custom_query_hive_sql": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -11090,7 +11462,9 @@
           "sql_sessions": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -11127,7 +11501,8 @@
           "incr_column": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -11153,7 +11528,8 @@
           "pk_column_override": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 1024
               },
               {
                 "type": "null"
@@ -11164,7 +11540,8 @@
           "pk_column_override_mergeonly": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 1024
               },
               {
                 "type": "null"
@@ -11175,7 +11552,9 @@
           "hive_container_size": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -11186,7 +11565,9 @@
           "split_count": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -11197,7 +11578,8 @@
           "spark_executor_memory": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 8
               },
               {
                 "type": "null"
@@ -11208,7 +11590,9 @@
           "spark_executors": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": -2147483648.0
               },
               {
                 "type": "null"
@@ -11219,7 +11603,8 @@
           "split_by_column": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -11230,7 +11615,8 @@
           "sqoop_custom_query": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -11241,7 +11627,8 @@
           "sqoop_options": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -11274,7 +11661,9 @@
           "force_string": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -11285,7 +11674,8 @@
           "comment": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -11296,7 +11686,8 @@
           "datalake_source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -11307,7 +11698,8 @@
           "operator_notes": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 65535
               },
               {
                 "type": "null"
@@ -11329,7 +11721,9 @@
           "create_foreign_keys": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -11340,7 +11734,9 @@
           "invalidate_impala": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 127.0,
+                "minimum": -128.0
               },
               {
                 "type": "null"
@@ -11351,7 +11747,8 @@
           "custom_max_query": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -11381,7 +11778,8 @@
           "source_table_type": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 16
               },
               {
                 "type": "null"
@@ -11392,7 +11790,8 @@
           "import_database": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -11403,7 +11802,8 @@
           "import_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -11414,7 +11814,8 @@
           "history_database": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -11425,7 +11826,8 @@
           "history_table": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -11624,14 +12026,17 @@
           },
           "version": {
             "type": "string",
+            "maxLength": 16,
             "title": "Version"
           },
           "driver": {
             "type": "string",
+            "maxLength": 128,
             "title": "Driver"
           },
           "classpath": {
             "type": "string",
+            "maxLength": 255,
             "title": "Classpath"
           }
         },
@@ -11687,6 +12092,7 @@
         "properties": {
           "username": {
             "type": "string",
+            "maxLength": 256,
             "title": "Username"
           },
           "password": {
@@ -11700,7 +12106,8 @@
           "fullname": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -11711,7 +12118,8 @@
           "department": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -11722,7 +12130,8 @@
           "email": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -11744,6 +12153,7 @@
         "properties": {
           "username": {
             "type": "string",
+            "maxLength": 256,
             "title": "Username"
           },
           "password": {
@@ -11757,7 +12167,8 @@
           "fullname": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -11768,7 +12179,8 @@
           "department": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"
@@ -11779,7 +12191,8 @@
           "email": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               },
               {
                 "type": "null"

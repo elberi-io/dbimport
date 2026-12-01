@@ -5,7 +5,7 @@ from typing import Annotated
 
 import bcrypt
 import pam
-from fastapi import Depends, FastAPI, HTTPException, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Path, Response, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import JWTError, jwt
 
@@ -49,6 +49,9 @@ def verify_password(password, hashed_password):
 
 logger = "restServer"
 log = logging.getLogger(logger)
+
+TableKey = Annotated[str, Path(max_length=256)]
+DagName = Annotated[str, Path(max_length=64)]
 
 tags_metadata = [
     {"name": "General", "description": "Authentication and general status requests"},
@@ -705,8 +708,8 @@ async def reset_import_table(
 
 @app.post("/import/table/{database}/{table}", tags=["Imports"])
 async def create_or_update_import_table(
-    database: str,
-    table: str,
+    database: TableKey,
+    table: TableKey,
     data: data_models.ImportTableDetailsWrite,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
@@ -852,9 +855,9 @@ async def get_export_table_details(
 
 @app.post("/export/table/{connection}/{schema}/{table}", tags=["Exports"])
 async def create_or_update_export_table(
-    connection: str,
-    schema: str,
-    table: str,
+    connection: TableKey,
+    schema: TableKey,
+    table: TableKey,
     data: data_models.ExportTableDetailsWrite,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
@@ -992,7 +995,7 @@ async def get_import_airflow_dag(
 
 @app.post("/airflow/dags/import/{dagname}", tags=["Airflow"])
 async def create_or_update_import_airflow_dag(
-    dagname: str,
+    dagname: DagName,
     airflow_dag: data_models.AirflowImportDAG,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
@@ -1084,7 +1087,7 @@ async def get_export_airflow_dag(
 
 @app.post("/airflow/dags/export/{dagname}", tags=["Airflow"])
 async def create_or_update_export_airflow_dag(
-    dagname: str,
+    dagname: DagName,
     airflow_dag: data_models.AirflowExportDAG,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
@@ -1176,7 +1179,7 @@ async def get_custom_airflow_dag(
 
 @app.post("/airflow/dags/custom/{dagname}", tags=["Airflow"])
 async def create_or_update_custom_airflow_dag(
-    dagname: str,
+    dagname: DagName,
     airflow_dag: data_models.AirflowCustomDAG,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
