@@ -1118,8 +1118,6 @@ class DBCalls:
 
         session = self.get_dbimport_session()
 
-        log.info("User '%s' deleted connection '%s'", current_user, connection)
-
         try:
             deleted = ConnectionsRepository(session()).delete(connection)
             session.commit()
@@ -1128,6 +1126,7 @@ class DBCalls:
 
         if not deleted:
             return ("Connection does not exist", 404)
+        log.info("User '%s' deleted connection '%s'", current_user, connection)
         return ("ok", 200)
 
     def encrypted_credentials(

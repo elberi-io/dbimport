@@ -265,7 +265,7 @@ def test_update_config_the_database_refuses_ends_its_transaction(
     db_connection.execute(
         sa.text("SET STATEMENT lock_wait_timeout = 2 FOR TRUNCATE TABLE configuration")
     )
-    assert response.status_code == 500
+    assert response.status_code == 422
 
 
 def test_import_table_update_stores_the_changed_settings(
@@ -1023,6 +1023,52 @@ def test_delete_connection_removes_it_or_returns_404_when_unknown(
             sa.text("SELECT COUNT(*) FROM jdbc_connections")
         ).scalar_one()
         == remaining
+    )
+
+
+def test_delete_connection_used_by_a_task_returns_409_and_keeps_it(
+    client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
+) -> None:
+    insert_row(db_connection, "jdbc_connections", dbalias="src_conn", jdbc_url="x")
+    insert_row(
+        db_connection,
+        "airflow_tasks",
+        dag_name="dag_a",
+        task_name="prepare",
+        task_type="shell script",
+        placement="before main",
+        jdbc_dbalias="src_conn",
+    )
+
+    response = client.delete("/connection/src_conn", headers=auth_headers)
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "The entry is still in use"}
+    assert db_connection.execute(
+        sa.text("SELECT dbalias FROM jdbc_connections")
+    ).scalars().all() == ["src_conn"]
+
+
+def test_save_connection_with_an_unknown_environment_returns_422_and_saves_nothing(
+    client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
+) -> None:
+    body = {
+        "name": "sales_mysql",
+        "connection_string": "jdbc:mysql://h:3306/d",
+        "environment": "nope",
+    }
+
+    response = client.post("/connection", json=body, headers=auth_headers)
+
+    assert response.status_code == 422
+    assert response.json() == {
+        "detail": "A value refers to an entry that does not exist"
+    }
+    assert (
+        db_connection.execute(
+            sa.text("SELECT COUNT(*) FROM jdbc_connections")
+        ).scalar_one()
+        == 0
     )
 
 
@@ -2000,7 +2046,7 @@ def test_update_import_table_with_an_invalid_column_saves_nothing(
             "/import/table/salesdb/orders", json=body, headers=auth_headers
         )
 
-    assert response.status_code == 500
+    assert response.status_code == 422
     assert _tables(db_connection) == []
     assert (
         db_connection.execute(
@@ -2756,6 +2802,89 @@ def test_bulk_update_without_a_valid_change_returns_422(
     client: TestClient, auth_headers: dict[str, str], path: str, body: dict[str, object]
 ) -> None:
     response = client.post(path, json=body, headers=auth_headers)
+
+    assert response.status_code == 422
+
+
+CANNOT_STORE = "A value cannot be stored in the configuration database"
+CANNOT_COMPARE = "A value has characters the configuration database cannot store"
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body", "detail"),
+    [
+        (
+            "post",
+            "/import/table/salesdb/orders",
+            WRITE_MINIMAL | {"source_table": NOT_LATIN1},
+            CANNOT_STORE,
+        ),
+        ("post", f"/import/table/salesdb/{NOT_LATIN1}", WRITE_MINIMAL, CANNOT_STORE),
+        (
+            "post",
+            "/connection",
+            {
+                "name": "sales_mysql",
+                "connection_string": "jdbc:mysql://h:3306/d",
+                "description": NOT_LATIN1,
+            },
+            CANNOT_STORE,
+        ),
+        ("post", f"/users/{USERNAME}/update", {"fullname": NOT_LATIN1}, CANNOT_STORE),
+        (
+            "post",
+            "/config/update_config",
+            {"airflow_dag_file_group": NOT_LATIN1},
+            CANNOT_STORE,
+        ),
+        (
+            "post",
+            "/airflow/dags/custom/dag_a",
+            {"name": "dag_a", "operator_notes": NOT_LATIN1},
+            CANNOT_STORE,
+        ),
+        ("post", "/import/search", {"table": NOT_LATIN1}, CANNOT_COMPARE),
+        ("get", f"/import/table/salesdb/{NOT_LATIN1}", None, CANNOT_COMPARE),
+        ("get", f"/connection/{NOT_LATIN1}", None, CANNOT_COMPARE),
+    ],
+    ids=[
+        "import save",
+        "import save path",
+        "connection save",
+        "user update",
+        "configuration",
+        "custom DAG save",
+        "import search",
+        "import table read",
+        "connection read",
+    ],
+)
+def test_request_with_text_latin1_cannot_store_returns_422(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    method: str,
+    path: str,
+    body: dict[str, object] | None,
+    detail: str,
+) -> None:
+    response = client.request(method, path, json=body, headers=auth_headers)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": detail}
+    assert _tables(db_connection) == []
+    for table in ("jdbc_connections", "airflow_custom_dags"):
+        count = db_connection.execute(sa.text(f"SELECT COUNT(*) FROM {table}"))
+        assert count.scalar_one() == 0
+
+
+def test_login_with_a_name_latin1_cannot_store_returns_422(
+    rest_server: ModuleType,
+) -> None:
+    with TestClient(rest_server.app) as client:
+        response = client.post(
+            "/oauth2/access_token", data={"username": NOT_LATIN1, "password": "x"}
+        )
 
     assert response.status_code == 422
 
@@ -3758,7 +3887,7 @@ def test_update_airflow_dag_with_an_invalid_task_changes_nothing(
             headers=auth_headers,
         )
 
-    assert response.status_code == 500
+    assert response.status_code == 422
     assert _dag_row(db_connection, kind, "operator_notes") == ("old",)
     assert _task_names(db_connection) == []
 

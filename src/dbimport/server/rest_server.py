@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI, HTTPException, Path, Request, Response, st
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import JWTError, jwt
-from pymysql.constants import CR
+from pymysql.constants import CR, ER
 
 from dbimport.common import constants as constant
 from dbimport.config_db import common_config
@@ -79,6 +79,21 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/oauth2/access_token")
 app = FastAPI(openapi_tags=tags_metadata)
 
 UNREACHABLE = {CR.CR_CONN_HOST_ERROR, CR.CR_SERVER_GONE_ERROR, CR.CR_SERVER_LOST}
+REFUSED = {
+    ER.TRUNCATED_WRONG_VALUE_FOR_FIELD: (
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "A value cannot be stored in the configuration database",
+    ),
+    ER.CANT_AGGREGATE_2COLLATIONS: (
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "A value has characters the configuration database cannot store",
+    ),
+    ER.NO_REFERENCED_ROW_2: (
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "A value refers to an entry that does not exist",
+    ),
+    ER.ROW_IS_REFERENCED_2: (status.HTTP_409_CONFLICT, "The entry is still in use"),
+}
 
 
 @app.exception_handler(sa.exc.DBAPIError)
@@ -92,6 +107,9 @@ async def configuration_database_error(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={"detail": "The configuration database is not reachable"},
         )
+    if code in REFUSED:
+        status_code, detail = REFUSED[code]
+        return JSONResponse(status_code=status_code, content={"detail": detail})
     raise error
 
 
