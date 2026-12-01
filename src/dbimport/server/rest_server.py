@@ -5,9 +5,12 @@ from typing import Annotated
 
 import bcrypt
 import pam
-from fastapi import Depends, FastAPI, HTTPException, Path, Response, status
+import sqlalchemy as sa
+from fastapi import Depends, FastAPI, HTTPException, Path, Request, Response, status
+from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import JWTError, jwt
+from pymysql.constants import CR
 
 from dbimport.common import constants as constant
 from dbimport.config_db import common_config
@@ -74,6 +77,24 @@ tags_metadata = [
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/oauth2/access_token")
 app = FastAPI(openapi_tags=tags_metadata)
+
+UNREACHABLE = {CR.CR_CONN_HOST_ERROR, CR.CR_SERVER_GONE_ERROR, CR.CR_SERVER_LOST}
+
+
+@app.exception_handler(sa.exc.DBAPIError)
+async def configuration_database_error(
+    request: Request, error: sa.exc.DBAPIError
+) -> JSONResponse:
+    code = error.orig.args[0] if error.orig is not None and error.orig.args else None
+    if code in UNREACHABLE:
+        log.error("The configuration database is not reachable: %s", error.orig)
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"detail": "The configuration database is not reachable"},
+        )
+    raise error
+
+
 db_calls = rest_server_calls.DBCalls()
 airflow = airflow_dags.Initialize()
 airflow.logger = logger

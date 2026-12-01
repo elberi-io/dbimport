@@ -164,7 +164,7 @@ select = ["B", "DTZ", "E4", "E7", "E9", "F", "G", "I", "N", "UP", "W605", "RUF01
 "src/dbimport/server/atlas_discovery.py" = ["E711", "E712", "E722", "F841", "G002", "UP031"]
 "src/dbimport/server/daemon.py" = ["E711", "E712", "F841", "G002", "UP031"]
 "src/dbimport/server/rest_server.py" = ["B904", "E711", "E712"]
-"src/dbimport/server/rest_server_calls.py" = ["B904", "E711", "E712", "E722", "F841", "G002", "UP031"]
+"src/dbimport/server/rest_server_calls.py" = ["B904", "E711", "E712", "F841", "G002", "UP031"]
 "src/dbimport/catalog/glue.py" = ["B904", "E712", "F841", "UP031"]
 "src/dbimport/catalog/hive_direct.py" = ["B904", "E711", "E712", "E722", "F841", "G002", "UP031"]
 "src/dbimport/common/spark_udf.py" = ["DTZ004", "E722"]
@@ -315,6 +315,7 @@ module = [
     "pandas.*",
     "puretransport.*",
     "pyhive.*",
+    "pymysql.*",
     "pyspark.*",
     "pyspark_llap.*",
     "requests_kerberos",

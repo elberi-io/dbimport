@@ -10,8 +10,10 @@ from types import ModuleType
 import pytest
 import sqlalchemy as sa
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import sessionmaker
 
 from dbimport.common import constants
+from dbimport.config_db import engine as config_engine
 from dbimport.server.data_models import ImportTableDetailsWrite
 from tests.clock import STORED_NOW
 from tests.configdb import insert_row
@@ -2756,6 +2758,51 @@ def test_bulk_update_without_a_valid_change_returns_422(
     response = client.post(path, json=body, headers=auth_headers)
 
     assert response.status_code == 422
+
+
+@pytest.fixture(params=["connected", "connecting"])
+def unreachable_database(
+    request: pytest.FixtureRequest,
+    rest_server: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[None]:
+    # Port 1 refuses the connection: the configuration database went away
+    # while the server runs, either behind its open session or before the
+    # first one.
+    engine = sa.create_engine(
+        "mysql+pymysql://u:p@127.0.0.1:1/x", connect_args={"connect_timeout": 2}
+    )
+    calls = rest_server.db_calls
+    if request.param == "connected":
+        monkeypatch.setattr(calls, "config_db_session", sessionmaker(bind=engine))
+    else:
+        monkeypatch.setattr(calls, "config_db_session", None)
+        monkeypatch.setattr(config_engine, "create", lambda echo=False: engine)
+    yield
+    engine.dispose()
+
+
+@pytest.mark.parametrize("path", ["/connection", f"/users/{USERNAME}", "/import/db"])
+def test_request_while_the_configuration_database_is_unreachable_returns_503(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    unreachable_database: None,
+    path: str,
+) -> None:
+    response = client.get(path, headers=auth_headers)
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "The configuration database is not reachable"}
+
+
+def test_login_while_the_configuration_database_is_unreachable_returns_503(
+    client: TestClient, user: None, unreachable_database: None
+) -> None:
+    response = client.post(
+        "/oauth2/access_token", data={"username": USERNAME, "password": PASSWORD}
+    )
+
+    assert response.status_code == 503
 
 
 def test_update_export_table_creates_a_table_with_defaults(
