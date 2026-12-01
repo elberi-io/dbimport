@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 import sqlalchemy as sa
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from sqlalchemy.dialects.mysql import TINYINT
 
 from dbimport.config_db import config_keys
@@ -119,6 +119,11 @@ STORED: list[tuple[type[BaseModel], type, dict[str, str]]] = [
         },
     ),
 ]
+BULK = (
+    models.ImportTableBulkUpdate,
+    models.ExportTableBulkUpdate,
+    models.AirflowDAGBulkUpdate,
+)
 
 
 def _column_limits(column: sa.Column[Any]) -> dict[str, int]:
@@ -200,6 +205,31 @@ def test_write_field_has_the_limits_of_its_column(
     column: sa.Column[Any] = sa.inspect(orm_class).columns[attribute]
 
     assert _field_limits(model, field) == _column_limits(column)
+
+
+@pytest.mark.parametrize(
+    ("model", "field", "orm_class", "attribute"),
+    [
+        pytest.param(model, field, orm_class, attribute, id=f"{model.__name__}.{field}")
+        for model, orm_class, fields in STORED
+        if model in BULK
+        for field, attribute in fields.items()
+    ],
+)
+def test_bulk_field_refuses_null_for_a_not_null_column(
+    model: type[BaseModel], field: str, orm_class: type, attribute: str
+) -> None:
+    column: sa.Column[Any] = sa.inspect(orm_class).columns[attribute]
+    keys = next(
+        name for name in model.model_fields if name.endswith(("_tables", "dags"))
+    )
+    try:
+        model.model_validate({keys: [], field: None})
+        accepts_null = True
+    except ValidationError:
+        accepts_null = False
+
+    assert accepts_null == bool(column.nullable)
 
 
 @pytest.mark.parametrize(

@@ -1,8 +1,17 @@
-from typing import TYPE_CHECKING, Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal, Self, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field, create_model
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    create_model,
+    field_validator,
+    model_validator,
+)
 
 from dbimport.config_db import config_keys
+
+T = TypeVar("T")
 
 Varchar8 = Annotated[str, Field(max_length=8)]
 Varchar16 = Annotated[str, Field(max_length=16)]
@@ -75,6 +84,23 @@ class RestModel(BaseModel):
     model_config = ConfigDict(
         json_schema_serialization_defaults_required=True, extra="forbid"
     )
+
+
+def _refuse_null(value: T) -> T:
+    if value is None:
+        raise ValueError("the column does not take null")
+    return value
+
+
+class BulkUpdate(RestModel):
+    # A field left out keeps its value; the subclasses refuse an explicit
+    # null for fields of NOT NULL columns.
+    @model_validator(mode="after")
+    def changes_a_field(self) -> Self:
+        keys = {name for name, value in self if isinstance(value, list)}
+        if not self.model_fields_set - keys:
+            raise ValueError("a bulk update needs at least one field to change")
+        return self
 
 
 class Token(RestModel):
@@ -437,7 +463,7 @@ class ImportTablePK(RestModel):
     table: str
 
 
-class ImportTableBulkUpdate(RestModel):
+class ImportTableBulkUpdate(BulkUpdate):
     connection: Varchar256 | None = None
     import_phase_type: ImportPhaseType | None = None
     etl_phase_type: EtlPhaseType | None = None
@@ -446,6 +472,10 @@ class ImportTableBulkUpdate(RestModel):
     include_in_airflow: bool | None = None
     operator_notes: Text | None = None
     import_tables: list[ImportTablePK]
+
+    _not_null = field_validator(
+        "connection", "import_tool", "etl_engine", "include_in_airflow"
+    )(_refuse_null)
 
 
 class DefaultResultResponse(RestModel):
@@ -621,12 +651,16 @@ class ExportTablePK(RestModel):
     target_table: str
 
 
-class ExportTableBulkUpdate(RestModel):
+class ExportTableBulkUpdate(BulkUpdate):
     export_type: ExportType | None = None
     export_tool: ExportTool | None = None
     include_in_airflow: bool | None = None
     operator_notes: Text | None = None
     export_tables: list[ExportTablePK]
+
+    _not_null = field_validator("export_type", "export_tool", "include_in_airflow")(
+        _refuse_null
+    )
 
 
 class AirflowAllDAGs(RestModel):
@@ -788,7 +822,7 @@ class AirflowDAGPK(RestModel):
     name: str
 
 
-class AirflowDAGBulkUpdate(RestModel):
+class AirflowDAGBulkUpdate(BulkUpdate):
     schedule_interval: Varchar128 | None = None
     auto_regenerate_dag: bool | None = None
     operator_notes: Text | None = None
@@ -800,3 +834,10 @@ class AirflowDAGBulkUpdate(RestModel):
     sla_warning_time: str | None = None
     concurrency: TinyInt | None = None
     dags: list[AirflowDAGPK]
+
+    _not_null = field_validator(
+        "schedule_interval",
+        "auto_regenerate_dag",
+        "email_on_failure",
+        "email_on_retries",
+    )(_refuse_null)

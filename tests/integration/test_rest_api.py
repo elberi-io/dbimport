@@ -2703,6 +2703,49 @@ def test_request_with_a_value_beyond_its_column_returns_422_and_saves_nothing(
         assert count.scalar_one() == 0
 
 
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        ("/import/table", {"import_tables": [{"database": "db", "table": "t"}]}),
+        (
+            "/import/table",
+            {
+                "import_tables": [{"database": "db", "table": "t"}],
+                "include_in_airflow": None,
+            },
+        ),
+        (
+            "/export/table",
+            {
+                "export_tables": [
+                    {"connection": "c", "target_schema": "s", "target_table": "t"}
+                ]
+            },
+        ),
+        (
+            "/export/table",
+            {
+                "export_tables": [
+                    {"connection": "c", "target_schema": "s", "target_table": "t"}
+                ],
+                "export_type": None,
+            },
+        ),
+        ("/airflow/dags/custom", {"dags": [{"name": "dag_a"}]}),
+        (
+            "/airflow/dags/custom",
+            {"dags": [{"name": "dag_a"}], "schedule_interval": None},
+        ),
+    ],
+)
+def test_bulk_update_without_a_valid_change_returns_422(
+    client: TestClient, auth_headers: dict[str, str], path: str, body: dict[str, object]
+) -> None:
+    response = client.post(path, json=body, headers=auth_headers)
+
+    assert response.status_code == 422
+
+
 def test_update_export_table_creates_a_table_with_defaults(
     client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
 ) -> None:
