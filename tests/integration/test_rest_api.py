@@ -144,12 +144,6 @@ def test_import_tables_in_database_lists_tables_of_that_database(
     assert [t["database"] for t in response.json()] == ["salesdb"]
 
 
-@pytest.mark.xfail(
-    reason="Known bug: authenticate_user reads the user before checking that "
-    "it exists, so an unknown user causes HTTP 500 instead of 401",
-    raises=AssertionError,
-    strict=True,
-)
 def test_login_with_unknown_user_returns_401(rest_server: ModuleType) -> None:
     with TestClient(rest_server.app, raise_server_exceptions=False) as client:
         response = client.post(

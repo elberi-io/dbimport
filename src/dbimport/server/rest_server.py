@@ -95,9 +95,9 @@ def get_user(username: str, format_password: bool = True):
 
 def authenticate_user(username: str, password: str):
     user = get_user(username, format_password=False)
-    username = user["username"]
     if not user:
         return False
+    username = user["username"]
 
     if AUTHENTICATION_METHOD == "local":
         if user["password"] == None:
