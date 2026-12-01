@@ -801,7 +801,10 @@ class DBCalls:
             self.disconnect_dbimport_db()
             return None
 
-        drivers = ConnectionsRepository(session()).drivers()
+        try:
+            drivers = ConnectionsRepository(session()).drivers()
+        finally:
+            session.remove()
 
         list_of_jdbc_drivers = [
             {
@@ -812,8 +815,6 @@ class DBCalls:
             }
             for driver in drivers
         ]
-
-        session.remove()
 
         return list_of_jdbc_drivers
 
@@ -870,8 +871,10 @@ class DBCalls:
             self.disconnect_dbimport_db()
             return None
 
-        stored = ConfigurationRepository(session()).stored_values()
-        session.remove()
+        try:
+            stored = ConfigurationRepository(session()).stored_values()
+        finally:
+            session.remove()
 
         result_dict = {}
         for key, value in stored.items():
@@ -951,8 +954,11 @@ class DBCalls:
             for key in data_models.Configuration.model_fields
             if type(getattr(configuration, key)) in (str, bool, int)
         }
-        ConfigurationRepository(session()).set_values(changes)
-        session.commit()
+        try:
+            ConfigurationRepository(session()).set_values(changes)
+            session.commit()
+        finally:
+            session.remove()
         for key, value in changes.items():
             log.info(
                 "User '%s' updated global configuration. %s = %s",
@@ -965,8 +971,6 @@ class DBCalls:
         return_code = 200
         result_dict = {}
         result_dict["status"] = "ok"
-        # session.close()
-        session.remove()
 
         json_result = json.loads(json.dumps(result_dict))
         # return jsonResult

@@ -18,6 +18,7 @@ from tests.configdb import insert_row
 
 USERNAME = "tester"
 PASSWORD = "secret"
+NOT_LATIN1 = "\u4e2d"
 ADMIN_KEYS = [
     "restserver_admin_user",
     "restserver_authentication_method",
@@ -246,6 +247,23 @@ def test_update_config_leaves_the_other_keys_unchanged(
 
     assert response.status_code == 200
     assert db_connection.execute(query).all() == before
+
+
+def test_update_config_the_database_refuses_ends_its_transaction(
+    rest_server: ModuleType, auth_headers: dict[str, str], db_connection: sa.Connection
+) -> None:
+    with TestClient(rest_server.app, raise_server_exceptions=False) as client:
+        response = client.post(
+            "/config/update_config",
+            json={"airflow_dag_file_group": NOT_LATIN1},
+            headers=auth_headers,
+        )
+
+    # An open transaction on the table would make the TRUNCATE wait.
+    db_connection.execute(
+        sa.text("SET STATEMENT lock_wait_timeout = 2 FOR TRUNCATE TABLE configuration")
+    )
+    assert response.status_code == 500
 
 
 def test_import_table_update_stores_the_changed_settings(
