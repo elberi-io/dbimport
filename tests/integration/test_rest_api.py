@@ -1925,7 +1925,7 @@ def test_update_import_table_with_an_invalid_column_saves_nothing(
     body = WRITE_MINIMAL | {
         "columns": [
             _write_column("id", 1),
-            _write_column("note", 2, anonymizationFunction="Encrypt"),
+            _write_column("note", 2, columnType="x" * 2049),
         ]
     }
 
@@ -2484,6 +2484,70 @@ EXPORT_DEFAULTED_COLUMNS = (
     "include_in_airflow, forceCreateTempTable, validate_export, validationMethod,"
     " uppercase_columns, truncate_target, mappers, incr_validation_method"
 )
+
+
+@pytest.mark.parametrize(
+    ("path", "body", "field"),
+    [
+        ("/import/table/salesdb/orders", WRITE_MINIMAL, "importPhaseType"),
+        ("/import/table/salesdb/orders", WRITE_MINIMAL, "mergeCompactionMethod"),
+        ("/export/table/tgt_conn/tgt/orders", EXPORT_WRITE_MINIMAL, "exportType"),
+    ],
+)
+def test_update_table_with_an_unknown_choice_returns_422_and_saves_nothing(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    path: str,
+    body: dict[str, object],
+    field: str,
+) -> None:
+    response = client.post(path, json=body | {field: "unknown"}, headers=auth_headers)
+
+    assert response.status_code == 422
+    assert _tables(db_connection) == []
+    assert _export_tables(db_connection) == []
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        (
+            "/import/table/salesdb/orders",
+            WRITE_MINIMAL
+            | {"columns": [_write_column("id", 1, anonymizationFunction="unknown")]},
+        ),
+        (
+            "/airflow/dags/custom/dag_a",
+            {
+                "name": "dag_a",
+                "tasks": [
+                    {
+                        "name": "prepare",
+                        "type": "shell script",
+                        "placement": "unknown",
+                        "includeInAirflow": True,
+                    }
+                ],
+            },
+        ),
+        (
+            "/connection/generateJDBCconnectionString",
+            {
+                "databaseType": "unknown",
+                "version": "default",
+                "hostname": "db",
+                "database": "sales",
+            },
+        ),
+    ],
+)
+def test_request_with_an_unknown_nested_choice_returns_422(
+    client: TestClient, auth_headers: dict[str, str], path: str, body: dict[str, object]
+) -> None:
+    response = client.post(path, json=body, headers=auth_headers)
+
+    assert response.status_code == 422
 
 
 def test_update_export_table_creates_a_table_with_defaults(
@@ -3427,7 +3491,8 @@ def test_update_airflow_dag_with_an_invalid_task_changes_nothing(
     task = {
         "name": "prepare",
         "type": "shell script",
-        "placement": "nowhere",
+        "placement": "after main",
+        "airflowPool": "x" * 65,
         "includeInAirflow": True,
     }
 
