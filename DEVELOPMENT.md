@@ -166,8 +166,7 @@ rule set, `select` in `pyproject.toml` (pycodestyle E4, E7 and E9,
 pyflakes, bugbear, logging format, pyupgrade, import sorting with the
 `dbimport` package and the tests as first party, PEP 8 naming, invalid
 escape sequences, explicit conversions in f-strings, unused `noqa`).
-Class-level fields are not checked for names yet (N815): they include
-the ORM attributes and the JSON field names of the REST API. Existing modules that still break some of these rules are listed under
+Existing modules that still break some of these rules are listed under
 `per-file-ignores`, each with exactly the rule codes it breaks.
 `tests/unit/test_ruff_ratchet.py` checks these modules without the
 ignores: it fails when a listed code no longer occurs in its module, and

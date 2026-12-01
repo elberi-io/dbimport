@@ -73,46 +73,46 @@ export function createConnectionData(
   // Part 1: Keys that will get values from newConnectionSettings
   const part1: {
     name: string
-    connectionString: string
-    operatorNotes: string | null
-    contactInformation: string | null
+    connection_string: string
+    operator_notes: string | null
+    contact_information: string | null
     description: string | null
     owner: string | null
   } = {
     name: 'unknown',
-    connectionString: '',
-    operatorNotes: null,
-    contactInformation: null,
+    connection_string: '',
+    operator_notes: null,
+    contact_information: null,
     description: null,
     owner: null
   }
 
   // Part 2: Default null values for all other fields in Connection
   const part2: Omit<Connection, keyof typeof part1> = {
-    privateKeyPath: null,
-    publicKeyPath: null,
+    private_key_path: null,
+    public_key_path: null,
     credentials: null,
     source: null,
-    forceString: null,
-    maxSessions: null,
-    createDatalakeImport: null,
-    timeWindowStart: null,
-    timeWindowStop: null,
-    timeWindowTimezone: null,
-    seedFile: null,
-    createForeignKey: null,
-    atlasDiscovery: null,
-    atlasIncludeFilter: null,
-    atlasExcludeFilter: null,
-    atlasLastDiscovery: null,
+    force_string: null,
+    max_sessions: null,
+    create_datalake_import: null,
+    time_window_start: null,
+    time_window_stop: null,
+    time_window_timezone: null,
+    seed_file: null,
+    create_foreign_key: null,
+    atlas_discovery: null,
+    atlas_include_filter: null,
+    atlas_exclude_filter: null,
+    atlas_last_discovery: null,
     environment: null
   }
 
   const labelToKeyMap: Record<string, keyof typeof part1> = {
     Name: 'name',
-    'Connection string': 'connectionString',
-    'Operator notes': 'operatorNotes',
-    'Contact information': 'contactInformation',
+    'Connection string': 'connection_string',
+    'Operator notes': 'operator_notes',
+    'Contact information': 'contact_information',
     Description: 'description',
     Owner: 'owner'
   }
@@ -143,49 +143,49 @@ export function updateConnectionData(
 ): Connection {
   // Part 1: Keys that will get values from updatedSettings
   const part1: {
-    connectionString: string
-    privateKeyPath: string | null
-    publicKeyPath: string | null
+    connection_string: string
+    private_key_path: string | null
+    public_key_path: string | null
     credentials: string | null
     source: string | null
-    forceString: number | null
-    maxSessions: number | null
-    createDatalakeImport: boolean | null
-    timeWindowStart: string | null
-    timeWindowStop: string | null
-    timeWindowTimezone: string | null
-    operatorNotes: string | null
-    contactInformation: string | null
+    force_string: number | null
+    max_sessions: number | null
+    create_datalake_import: boolean | null
+    time_window_start: string | null
+    time_window_stop: string | null
+    time_window_timezone: string | null
+    operator_notes: string | null
+    contact_information: string | null
     description: string | null
     owner: string | null
-    seedFile: string | null
-    createForeignKey: boolean | null
-    atlasDiscovery: boolean | null
-    atlasIncludeFilter: string | null
-    atlasExcludeFilter: string | null
-    atlasLastDiscovery: string | null
+    seed_file: string | null
+    create_foreign_key: boolean | null
+    atlas_discovery: boolean | null
+    atlas_include_filter: string | null
+    atlas_exclude_filter: string | null
+    atlas_last_discovery: string | null
   } = {
-    connectionString: originalData.connectionString,
-    privateKeyPath: originalData.privateKeyPath,
-    publicKeyPath: originalData.publicKeyPath,
+    connection_string: originalData.connection_string,
+    private_key_path: originalData.private_key_path,
+    public_key_path: originalData.public_key_path,
     credentials: originalData.credentials,
     source: originalData.source,
-    forceString: originalData.forceString,
-    maxSessions: originalData.maxSessions,
-    createDatalakeImport: originalData.createDatalakeImport,
-    timeWindowStart: originalData.timeWindowStart,
-    timeWindowStop: originalData.timeWindowStop,
-    timeWindowTimezone: originalData.timeWindowTimezone,
-    operatorNotes: originalData.operatorNotes,
-    contactInformation: originalData.contactInformation,
+    force_string: originalData.force_string,
+    max_sessions: originalData.max_sessions,
+    create_datalake_import: originalData.create_datalake_import,
+    time_window_start: originalData.time_window_start,
+    time_window_stop: originalData.time_window_stop,
+    time_window_timezone: originalData.time_window_timezone,
+    operator_notes: originalData.operator_notes,
+    contact_information: originalData.contact_information,
     description: originalData.description,
     owner: originalData.owner,
-    seedFile: originalData.seedFile,
-    createForeignKey: originalData.createForeignKey,
-    atlasDiscovery: originalData.atlasDiscovery,
-    atlasIncludeFilter: originalData.atlasIncludeFilter,
-    atlasExcludeFilter: originalData.atlasExcludeFilter,
-    atlasLastDiscovery: originalData.atlasLastDiscovery
+    seed_file: originalData.seed_file,
+    create_foreign_key: originalData.create_foreign_key,
+    atlas_discovery: originalData.atlas_discovery,
+    atlas_include_filter: originalData.atlas_include_filter,
+    atlas_exclude_filter: originalData.atlas_exclude_filter,
+    atlas_last_discovery: originalData.atlas_last_discovery
   }
 
   // Part 2: Keys that will retain default values
@@ -195,27 +195,27 @@ export function updateConnectionData(
   }
 
   const labelToKeyMap: Record<string, keyof typeof part1> = {
-    'Connection string': 'connectionString',
-    'Private Key Path': 'privateKeyPath',
-    'Public Key Path': 'publicKeyPath',
+    'Connection string': 'connection_string',
+    'Private Key Path': 'private_key_path',
+    'Public Key Path': 'public_key_path',
     Credentials: 'credentials',
     Source: 'source',
-    'Force String': 'forceString',
-    'Max Sessions': 'maxSessions',
-    'Create Datalake Import': 'createDatalakeImport',
-    'Time Window Start': 'timeWindowStart',
-    'Time Window Stop': 'timeWindowStop',
-    'Time Window Timezone': 'timeWindowTimezone',
-    'Operator notes': 'operatorNotes',
-    'Contact information': 'contactInformation',
+    'Force String': 'force_string',
+    'Max Sessions': 'max_sessions',
+    'Create Datalake Import': 'create_datalake_import',
+    'Time Window Start': 'time_window_start',
+    'Time Window Stop': 'time_window_stop',
+    'Time Window Timezone': 'time_window_timezone',
+    'Operator notes': 'operator_notes',
+    'Contact information': 'contact_information',
     Description: 'description',
     Owner: 'owner',
-    'Seed File': 'seedFile',
-    'Create Foreign Key': 'createForeignKey',
-    'Atlas Discovery': 'atlasDiscovery',
-    'Atlas Include Filter': 'atlasIncludeFilter',
-    'Atlas Exclude Filter': 'atlasExcludeFilter',
-    'Atlas Last Discovery': 'atlasLastDiscovery'
+    'Seed File': 'seed_file',
+    'Create Foreign Key': 'create_foreign_key',
+    'Atlas Discovery': 'atlas_discovery',
+    'Atlas Include Filter': 'atlas_include_filter',
+    'Atlas Exclude Filter': 'atlas_exclude_filter',
+    'Atlas Last Discovery': 'atlas_last_discovery'
   }
 
   const filteredSettings = updatedSettings.filter(
@@ -274,24 +274,24 @@ export function newCopyCnData(cnName: string, cnData: Connection) {
 
 // Not edited read-only fields
 const fieldsToRemove = [
-  'sourceRowcount',
-  'sourceRowcountIncr',
-  'targetRowcount',
-  'validationCustomQueryHiveValue',
-  'validationCustomQuerySourceValue',
-  'incrMinvalue',
-  'incrMaxvalue',
-  'incrMinvaluePending',
-  'incrMaxvaluePending',
-  'lastSize',
-  'lastRows',
-  'lastSqlSessions',
-  'lastExecution',
-  'generatedHiveColumnDefinition',
-  'generatedSqoopQuery',
-  'generatedSqoopOptions',
-  'generatedPkColumns',
-  'copyFinished'
+  'source_rowcount',
+  'source_rowcount_incr',
+  'target_rowcount',
+  'validation_custom_query_hive_value',
+  'validation_custom_query_source_value',
+  'incr_minvalue',
+  'incr_maxvalue',
+  'incr_minvalue_pending',
+  'incr_maxvalue_pending',
+  'last_size',
+  'last_rows',
+  'last_sql_sessions',
+  'last_execution',
+  'generated_hive_column_definition',
+  'generated_sqoop_query',
+  'generated_sqoop_options',
+  'generated_pk_columns',
+  'copy_finished'
 ]
 
 function updateColumnData(
@@ -304,47 +304,47 @@ function updateColumnData(
   const currentColumn = tableData.columns[indexInColumns]
 
   const part1: {
-    columnNameOverride: string | null
-    columnTypeOverride: string | null
-    sqoopColumnTypeOverride: string | null
-    forceString: number
-    includeInImport: boolean
+    column_name_override: string | null
+    column_type_override: string | null
+    sqoop_column_type_override: string | null
+    force_string: number
+    include_in_import: boolean
     comment: string | null
-    operatorNotes: string | null
-    anonymizationFunction: Columns['anonymizationFunction']
+    operator_notes: string | null
+    anonymization_function: Columns['anonymization_function']
   } = {
-    columnNameOverride: currentColumn.columnNameOverride,
-    columnTypeOverride: currentColumn.columnTypeOverride,
-    sqoopColumnTypeOverride: currentColumn.sqoopColumnTypeOverride,
-    forceString: currentColumn.forceString,
-    includeInImport: currentColumn.includeInImport,
+    column_name_override: currentColumn.column_name_override,
+    column_type_override: currentColumn.column_type_override,
+    sqoop_column_type_override: currentColumn.sqoop_column_type_override,
+    force_string: currentColumn.force_string,
+    include_in_import: currentColumn.include_in_import,
     comment: currentColumn.comment,
-    operatorNotes: currentColumn.operatorNotes,
-    anonymizationFunction: currentColumn.anonymizationFunction
+    operator_notes: currentColumn.operator_notes,
+    anonymization_function: currentColumn.anonymization_function
   }
 
   // Part 2: Keys that will retain default values
   const part2: Omit<Columns, keyof typeof part1> = {
-    columnName: currentColumn.columnName,
-    columnOrder: currentColumn.columnOrder,
-    sourceColumnName: currentColumn.sourceColumnName,
-    columnType: currentColumn.columnType,
-    sourceColumnType: currentColumn.sourceColumnType,
-    sourceDatabaseType: currentColumn.sourceDatabaseType,
-    sqoopColumnType: currentColumn.sqoopColumnType,
-    sourcePrimaryKey: currentColumn.sourcePrimaryKey,
-    lastUpdateFromSource: currentColumn.lastUpdateFromSource
+    column_name: currentColumn.column_name,
+    column_order: currentColumn.column_order,
+    source_column_name: currentColumn.source_column_name,
+    column_type: currentColumn.column_type,
+    source_column_type: currentColumn.source_column_type,
+    source_database_type: currentColumn.source_database_type,
+    sqoop_column_type: currentColumn.sqoop_column_type,
+    source_primary_key: currentColumn.source_primary_key,
+    last_update_from_source: currentColumn.last_update_from_source
   }
 
   const labelToColumnMap: Record<string, keyof typeof part1> = {
-    'Column Name Override': 'columnNameOverride',
-    'Column Type Override': 'columnTypeOverride',
-    'Sqoop Column Type Override': 'sqoopColumnTypeOverride',
-    'Force String': 'forceString',
-    'Include in Import': 'includeInImport',
+    'Column Name Override': 'column_name_override',
+    'Column Type Override': 'column_type_override',
+    'Sqoop Column Type Override': 'sqoop_column_type_override',
+    'Force String': 'force_string',
+    'Include in Import': 'include_in_import',
     Comment: 'comment',
-    'Operator notes': 'operatorNotes',
-    'Anonymization Function': 'anonymizationFunction'
+    'Operator notes': 'operator_notes',
+    'Anonymization Function': 'anonymization_function'
   }
 
   const key = labelToColumnMap[setting.label]
@@ -415,68 +415,68 @@ export function createTableData(
     database: string
     table: string
     connection: string
-    sourceSchema: string
-    sourceTable: string
-    importPhaseType: string
-    etlPhaseType: string
-    importTool: string
-    etlEngine: string
-    includeInAirflow: boolean
+    source_schema: string
+    source_table: string
+    import_phase_type: string
+    etl_phase_type: string
+    import_tool: string
+    etl_engine: string
+    include_in_airflow: boolean
   } = {
     database: '',
     table: '',
     connection: '',
-    sourceSchema: '',
-    sourceTable: '',
-    importPhaseType: ImportType.Full,
-    etlPhaseType: EtlType.TruncateAndInsert,
-    importTool: ImportTool.Spark,
-    etlEngine: EtlEngine.Spark,
-    includeInAirflow: true
+    source_schema: '',
+    source_table: '',
+    import_phase_type: ImportType.Full,
+    etl_phase_type: EtlType.TruncateAndInsert,
+    import_tool: ImportTool.Spark,
+    etl_engine: EtlEngine.Spark,
+    include_in_airflow: true
   }
 
   // Part 2: Keys that will retain default values
   const part2: Omit<TableCreateWithoutEnum, keyof typeof part1> = {
-    lastUpdateFromSource: null,
-    sqlWhereAddition: null,
-    nomergeIngestionSqlAddition: null,
-    airflowPriority: null,
-    validateImport: null,
-    validationMethod: null,
-    validateSource: null,
-    validateDiffAllowed: null,
-    validationCustomQuerySourceSQL: null,
-    validationCustomQueryHiveSQL: null,
-    validationCustomQueryValidateImportTable: null,
-    sqlSessions: null,
-    softDeleteDuringMerge: null,
-    incrMode: null,
-    incrColumn: null,
-    incrValidationMethod: null,
-    pkColumnOverride: null,
-    pkColumnOverrideMergeonly: null,
-    hiveContainerSize: null,
-    splitCount: null,
-    sparkExecutorMemory: null,
-    sparkExecutors: null,
-    splitByColumn: null,
-    sqoopCustomQuery: null,
-    sqoopOptions: null,
-    sqoopUseGeneratedSql: null,
-    allowTextSplitter: null,
-    forceString: null,
+    last_update_from_source: null,
+    sql_where_addition: null,
+    nomerge_ingestion_sql_addition: null,
+    airflow_priority: null,
+    validate_import: null,
+    validation_method: null,
+    validate_source: null,
+    validate_diff_allowed: null,
+    validation_custom_query_source_sql: null,
+    validation_custom_query_hive_sql: null,
+    validation_custom_query_validate_import_table: null,
+    sql_sessions: null,
+    soft_delete_during_merge: null,
+    incr_mode: null,
+    incr_column: null,
+    incr_validation_method: null,
+    pk_column_override: null,
+    pk_column_override_mergeonly: null,
+    hive_container_size: null,
+    split_count: null,
+    spark_executor_memory: null,
+    spark_executors: null,
+    split_by_column: null,
+    sqoop_custom_query: null,
+    sqoop_options: null,
+    sqoop_use_generated_sql: null,
+    allow_text_splitter: null,
+    force_string: null,
     comment: null,
-    datalakeSource: null,
-    operatorNotes: null,
-    createForeignKeys: null,
-    invalidateImpala: null,
-    customMaxQuery: null,
-    mergeCompactionMethod: null,
-    sourceTableType: null,
-    importDatabase: null,
-    importTable: null,
-    historyDatabase: null,
-    historyTable: null,
+    datalake_source: null,
+    operator_notes: null,
+    create_foreign_keys: null,
+    invalidate_impala: null,
+    custom_max_query: null,
+    merge_compaction_method: null,
+    source_table_type: null,
+    import_database: null,
+    import_table: null,
+    history_database: null,
+    history_table: null,
     columns: [] // Initialize columns explicitly as an empty array
   }
 
@@ -484,13 +484,13 @@ export function createTableData(
     Database: 'database',
     Table: 'table',
     Connection: 'connection',
-    'Source Schema': 'sourceSchema',
-    'Source Table': 'sourceTable',
-    'Import Type': 'importPhaseType',
-    'ETL Type': 'etlPhaseType',
-    'Import Tool': 'importTool',
-    'ETL Engine': 'etlEngine',
-    'Include in Airflow': 'includeInAirflow'
+    'Source Schema': 'source_schema',
+    'Source Table': 'source_table',
+    'Import Type': 'import_phase_type',
+    'ETL Type': 'etl_phase_type',
+    'Import Tool': 'import_tool',
+    'ETL Engine': 'etl_engine',
+    'Include in Airflow': 'include_in_airflow'
   }
 
   const filteredSettings = newTableSettings.filter(
@@ -513,7 +513,7 @@ export function createTableData(
   })
 
   const finalCreateTableData: TableCreateWithoutEnum = { ...part2, ...part1 }
-  // const finalCreateTableData: Omit<TableCreateMapped, 'includeInAirflow'> = { ...part2, ...part1 };
+  // const finalCreateTableData: Omit<TableCreateMapped, 'include_in_airflow'> = { ...part2, ...part1 };
 
   return finalCreateTableData
 }
@@ -549,31 +549,31 @@ function updateExportColumnData(
   const currentColumn = tableData.columns[indexInColumns]
 
   const part1: {
-    targetColumnName: string | null
-    targetColumnType: string | null
-    includeInExport: boolean
-    operatorNotes: string | null
+    target_column_name: string | null
+    target_column_type: string | null
+    include_in_export: boolean
+    operator_notes: string | null
   } = {
-    targetColumnName: currentColumn.targetColumnName,
-    targetColumnType: currentColumn.targetColumnType,
-    includeInExport: currentColumn.includeInExport,
-    operatorNotes: currentColumn.operatorNotes
+    target_column_name: currentColumn.target_column_name,
+    target_column_type: currentColumn.target_column_type,
+    include_in_export: currentColumn.include_in_export,
+    operator_notes: currentColumn.operator_notes
   }
 
   // Part 2: Keys that will retain default values
   const part2: Omit<ExportColumns, keyof typeof part1> = {
-    columnName: currentColumn.columnName,
-    columnType: currentColumn.columnType,
-    columnOrder: currentColumn.columnOrder,
-    lastUpdateFromHive: currentColumn.lastUpdateFromHive,
+    column_name: currentColumn.column_name,
+    column_type: currentColumn.column_type,
+    column_order: currentColumn.column_order,
+    last_update_from_hive: currentColumn.last_update_from_hive,
     comment: currentColumn.comment
   }
 
   const labelToColumnMap: Record<string, keyof typeof part1> = {
-    'Target Column Name': 'targetColumnName',
-    'Target Column Type': 'targetColumnType',
-    'Include in Export': 'includeInExport',
-    'Operator notes': 'operatorNotes'
+    'Target Column Name': 'target_column_name',
+    'Target Column Type': 'target_column_type',
+    'Include in Export': 'include_in_export',
+    'Operator notes': 'operator_notes'
   }
 
   const key = labelToColumnMap[setting.label]
@@ -641,67 +641,67 @@ export function createExportTableData(
   // Part 1: Keys that will get values from newTableSettings
   const part1: {
     connection: string
-    targetTable: string
-    targetSchema: string
+    target_table: string
+    target_schema: string
     database: string
     table: string
-    exportType: string
-    exportTool: string
-    includeInAirflow: boolean
+    export_type: string
+    export_tool: string
+    include_in_airflow: boolean
   } = {
     connection: '',
-    targetTable: '',
-    targetSchema: '',
+    target_table: '',
+    target_schema: '',
     database: '',
     table: '',
-    exportType: ExportType.Full,
-    exportTool: ExportTool.Spark,
-    includeInAirflow: true
+    export_type: ExportType.Full,
+    export_tool: ExportTool.Spark,
+    include_in_airflow: true
   }
 
   // Part 2: Keys that will retain default values
   const part2: Omit<ExportTableCreateWithoutEnum, keyof typeof part1> = {
-    lastUpdateFromHive: null,
-    sqlWhereAddition: null,
-    airflowPriority: null,
-    forceCreateTempTable: null,
-    validateExport: null,
-    validationMethod: null,
-    validationCustomQueryHiveSQL: null,
-    validationCustomQueryTargetSQL: null,
-    uppercaseColumns: null,
-    truncateTarget: null,
-    sqlSessions: null,
-    tableRowcount: null,
-    targetRowcount: null,
-    validationCustomQueryHiveValue: null,
-    validationCustomQueryTargetValue: null,
-    incrColumn: null,
-    incrValidationMethod: null,
-    incrMinvalue: null,
-    incrMaxvalue: null,
-    incrMinvaluePending: null,
-    incrMaxvaluePending: null,
-    sqoopOptions: null,
-    lastSize: null,
-    lastRows: null,
-    lastSqlSessions: null,
-    lastExecution: null,
-    hiveContainerSize: null,
-    createTargetTableSql: null,
-    operatorNotes: null,
+    last_update_from_hive: null,
+    sql_where_addition: null,
+    airflow_priority: null,
+    force_create_temp_table: null,
+    validate_export: null,
+    validation_method: null,
+    validation_custom_query_hive_sql: null,
+    validation_custom_query_target_sql: null,
+    uppercase_columns: null,
+    truncate_target: null,
+    sql_sessions: null,
+    table_rowcount: null,
+    target_rowcount: null,
+    validation_custom_query_hive_value: null,
+    validation_custom_query_target_value: null,
+    incr_column: null,
+    incr_validation_method: null,
+    incr_minvalue: null,
+    incr_maxvalue: null,
+    incr_minvalue_pending: null,
+    incr_maxvalue_pending: null,
+    sqoop_options: null,
+    last_size: null,
+    last_rows: null,
+    last_sql_sessions: null,
+    last_execution: null,
+    hive_container_size: null,
+    create_target_table_sql: null,
+    operator_notes: null,
     columns: []
   }
 
   const labelToKeyMap: Record<string, keyof typeof part1> = {
     Connection: 'connection',
-    'Target Table': 'targetTable',
-    'Target Schema': 'targetSchema',
+    'Target Table': 'target_table',
+    'Target Schema': 'target_schema',
     Database: 'database',
     Table: 'table',
-    'Export Type': 'exportType',
-    'Export Tool': 'exportTool',
-    'Include in Airflow': 'includeInAirflow'
+    'Export Type': 'export_type',
+    'Export Tool': 'export_tool',
+    'Include in Airflow': 'include_in_airflow'
   }
 
   const filteredSettings = newTableSettings.filter(
@@ -727,7 +727,7 @@ export function createExportTableData(
     ...part2,
     ...part1
   }
-  // const finalCreateTableData: Omit<TableCreateMapped, 'includeInAirflow'> = { ...part2, ...part1 };
+  // const finalCreateTableData: Omit<TableCreateMapped, 'include_in_airflow'> = { ...part2, ...part1 };
 
   return finalCreateTableData
 }
@@ -746,12 +746,12 @@ export function newCopyExportTableData(
       setting.label === 'Target Table' &&
       typeof setting.value === 'string'
     ) {
-      updatedTableData.targetTable = setting.value
+      updatedTableData.target_table = setting.value
     } else if (
       setting.label === 'Target Schema' &&
       typeof setting.value === 'string'
     ) {
-      updatedTableData.targetSchema = setting.value
+      updatedTableData.target_schema = setting.value
     }
   }
 
@@ -773,50 +773,50 @@ function updateTasksData(
     type: AirflowTask['type']
     placement: AirflowTask['placement']
     connection: string | null
-    airflowPriority: number | null
-    includeInAirflow: boolean
-    taskDependencyDownstream: string | null
-    taskDependencyUpstream: string | null
-    taskConfig: string | null
-    sensorPokeInterval: number | null
-    sensorConnection: string | null
-    sensorSoftFail: number | null
-    sudoUser: string | null
+    airflow_priority: number | null
+    include_in_airflow: boolean
+    task_dependency_downstream: string | null
+    task_dependency_upstream: string | null
+    task_config: string | null
+    sensor_poke_interval: number | null
+    sensor_connection: string | null
+    sensor_soft_fail: number | null
+    sudo_user: string | null
   } = {
     type: currentTask.type,
     placement: currentTask.placement,
     connection: currentTask.connection,
-    airflowPriority: currentTask.airflowPriority,
-    includeInAirflow: currentTask.includeInAirflow,
-    taskDependencyDownstream: currentTask.taskDependencyDownstream,
-    taskDependencyUpstream: currentTask.taskDependencyUpstream,
-    taskConfig: currentTask.taskConfig,
-    sensorPokeInterval: currentTask.sensorPokeInterval,
-    sensorConnection: currentTask.sensorConnection,
-    sensorSoftFail: currentTask.sensorSoftFail,
-    sudoUser: currentTask.sudoUser
+    airflow_priority: currentTask.airflow_priority,
+    include_in_airflow: currentTask.include_in_airflow,
+    task_dependency_downstream: currentTask.task_dependency_downstream,
+    task_dependency_upstream: currentTask.task_dependency_upstream,
+    task_config: currentTask.task_config,
+    sensor_poke_interval: currentTask.sensor_poke_interval,
+    sensor_connection: currentTask.sensor_connection,
+    sensor_soft_fail: currentTask.sensor_soft_fail,
+    sudo_user: currentTask.sudo_user
   }
 
   // Part 2: Readonly keys
   const part2: Omit<AirflowTask, keyof typeof part1> = {
     name: currentTask.name,
-    airflowPool: currentTask.airflowPool,
-    sensorTimeoutMinutes: currentTask.sensorTimeoutMinutes
+    airflow_pool: currentTask.airflow_pool,
+    sensor_timeout_minutes: currentTask.sensor_timeout_minutes
   }
 
   const labelToColumnMap: Record<string, keyof typeof part1> = {
     Type: 'type',
     Placement: 'placement',
     Connection: 'connection',
-    'Airflow Priority': 'airflowPriority',
-    'Include in Airflow': 'includeInAirflow',
-    'Task Dependency Downstream': 'taskDependencyDownstream',
-    'Task Dependency Upstream': 'taskDependencyUpstream',
-    'Task Config': 'taskConfig',
-    'Sensor Poke Interval': 'sensorPokeInterval',
-    'Sensor Connection': 'sensorConnection',
-    'Sensor Soft Fail': 'sensorSoftFail',
-    'Sudo User': 'sudoUser'
+    'Airflow Priority': 'airflow_priority',
+    'Include in Airflow': 'include_in_airflow',
+    'Task Dependency Downstream': 'task_dependency_downstream',
+    'Task Dependency Upstream': 'task_dependency_upstream',
+    'Task Config': 'task_config',
+    'Sensor Poke Interval': 'sensor_poke_interval',
+    'Sensor Connection': 'sensor_connection',
+    'Sensor Soft Fail': 'sensor_soft_fail',
+    'Sudo User': 'sudo_user'
   }
 
   const key = labelToColumnMap[setting.label]
@@ -858,20 +858,20 @@ export function updateImportDagData(
       type: '' as AirflowTask['type'],
       placement: '' as AirflowTask['placement'],
       connection: null,
-      airflowPriority: null,
-      includeInAirflow: true,
-      taskDependencyDownstream: null,
-      taskDependencyUpstream: null,
-      taskConfig: null,
-      sensorPokeInterval: null,
-      sensorConnection: null,
-      sensorSoftFail: null,
-      sudoUser: null
+      airflow_priority: null,
+      include_in_airflow: true,
+      task_dependency_downstream: null,
+      task_dependency_upstream: null,
+      task_config: null,
+      sensor_poke_interval: null,
+      sensor_connection: null,
+      sensor_soft_fail: null,
+      sudo_user: null
     }
 
     const part2: Omit<AirflowTask, keyof typeof part1> = {
-      airflowPool: null,
-      sensorTimeoutMinutes: null
+      airflow_pool: null,
+      sensor_timeout_minutes: null
     }
 
     const labelToTaskMap: Record<string, keyof typeof part1> = {
@@ -879,15 +879,15 @@ export function updateImportDagData(
       Type: 'type',
       Placement: 'placement',
       Connection: 'connection',
-      'Airflow Priority': 'airflowPriority',
-      'Include in Airflow': 'includeInAirflow',
-      'Task Dependency Downstream': 'taskDependencyDownstream',
-      'Task Dependency Upstream': 'taskDependencyUpstream',
-      'Task Config': 'taskConfig',
-      'Sensor Poke Interval': 'sensorPokeInterval',
-      'Sensor Connection': 'sensorConnection',
-      'Sensor Soft Fail': 'sensorSoftFail',
-      'Sudo User': 'sudoUser'
+      'Airflow Priority': 'airflow_priority',
+      'Include in Airflow': 'include_in_airflow',
+      'Task Dependency Downstream': 'task_dependency_downstream',
+      'Task Dependency Upstream': 'task_dependency_upstream',
+      'Task Config': 'task_config',
+      'Sensor Poke Interval': 'sensor_poke_interval',
+      'Sensor Connection': 'sensor_connection',
+      'Sensor Soft Fail': 'sensor_soft_fail',
+      'Sudo User': 'sudo_user'
     }
 
     filteredSettings.forEach((setting) => {
@@ -977,20 +977,20 @@ export function updateExportDagData(
       type: '' as AirflowTask['type'],
       placement: '' as AirflowTask['placement'],
       connection: null,
-      airflowPriority: null,
-      includeInAirflow: true,
-      taskDependencyDownstream: null,
-      taskDependencyUpstream: null,
-      taskConfig: null,
-      sensorPokeInterval: null,
-      sensorConnection: null,
-      sensorSoftFail: null,
-      sudoUser: null
+      airflow_priority: null,
+      include_in_airflow: true,
+      task_dependency_downstream: null,
+      task_dependency_upstream: null,
+      task_config: null,
+      sensor_poke_interval: null,
+      sensor_connection: null,
+      sensor_soft_fail: null,
+      sudo_user: null
     }
 
     const part2: Omit<AirflowTask, keyof typeof part1> = {
-      airflowPool: null,
-      sensorTimeoutMinutes: null
+      airflow_pool: null,
+      sensor_timeout_minutes: null
     }
 
     const labelToTaskMap: Record<string, keyof typeof part1> = {
@@ -998,15 +998,15 @@ export function updateExportDagData(
       Type: 'type',
       Placement: 'placement',
       Connection: 'connection',
-      'Airflow Priority': 'airflowPriority',
-      'Include in Airflow': 'includeInAirflow',
-      'Task Dependency Downstream': 'taskDependencyDownstream',
-      'Task Dependency Upstream': 'taskDependencyUpstream',
-      'Task Config': 'taskConfig',
-      'Sensor Poke Interval': 'sensorPokeInterval',
-      'Sensor Connection': 'sensorConnection',
-      'Sensor Soft Fail': 'sensorSoftFail',
-      'Sudo User': 'sudoUser'
+      'Airflow Priority': 'airflow_priority',
+      'Include in Airflow': 'include_in_airflow',
+      'Task Dependency Downstream': 'task_dependency_downstream',
+      'Task Dependency Upstream': 'task_dependency_upstream',
+      'Task Config': 'task_config',
+      'Sensor Poke Interval': 'sensor_poke_interval',
+      'Sensor Connection': 'sensor_connection',
+      'Sensor Soft Fail': 'sensor_soft_fail',
+      'Sudo User': 'sudo_user'
     }
 
     filteredSettings.forEach((setting) => {
@@ -1094,20 +1094,20 @@ export function updateCustomDagData(
       type: '' as AirflowTask['type'],
       placement: '' as AirflowTask['placement'],
       connection: null,
-      airflowPriority: null,
-      includeInAirflow: true,
-      taskDependencyDownstream: null,
-      taskDependencyUpstream: null,
-      taskConfig: null,
-      sensorPokeInterval: null,
-      sensorConnection: null,
-      sensorSoftFail: null,
-      sudoUser: null
+      airflow_priority: null,
+      include_in_airflow: true,
+      task_dependency_downstream: null,
+      task_dependency_upstream: null,
+      task_config: null,
+      sensor_poke_interval: null,
+      sensor_connection: null,
+      sensor_soft_fail: null,
+      sudo_user: null
     }
 
     const part2: Omit<AirflowTask, keyof typeof part1> = {
-      airflowPool: null,
-      sensorTimeoutMinutes: null
+      airflow_pool: null,
+      sensor_timeout_minutes: null
     }
 
     const labelToTaskMap: Record<string, keyof typeof part1> = {
@@ -1115,15 +1115,15 @@ export function updateCustomDagData(
       Type: 'type',
       Placement: 'placement',
       Connection: 'connection',
-      'Airflow Priority': 'airflowPriority',
-      'Include in Airflow': 'includeInAirflow',
-      'Task Dependency Downstream': 'taskDependencyDownstream',
-      'Task Dependency Upstream': 'taskDependencyUpstream',
-      'Task Config': 'taskConfig',
-      'Sensor Poke Interval': 'sensorPokeInterval',
-      'Sensor Connection': 'sensorConnection',
-      'Sensor Soft Fail': 'sensorSoftFail',
-      'Sudo User': 'sudoUser'
+      'Airflow Priority': 'airflow_priority',
+      'Include in Airflow': 'include_in_airflow',
+      'Task Dependency Downstream': 'task_dependency_downstream',
+      'Task Dependency Upstream': 'task_dependency_upstream',
+      'Task Config': 'task_config',
+      'Sensor Poke Interval': 'sensor_poke_interval',
+      'Sensor Connection': 'sensor_connection',
+      'Sensor Soft Fail': 'sensor_soft_fail',
+      'Sudo User': 'sudo_user'
     }
 
     filteredSettings.forEach((setting) => {
@@ -1197,45 +1197,45 @@ export function createImportDagData(
   // Part 1: Keys that will get values from newImportAirflowData
   const part1: {
     name: string
-    scheduleInterval: string | null
-    autoRegenerateDag: boolean
-    filterTable: string | null
+    schedule_interval: string | null
+    auto_regenerate_dag: boolean
+    filter_table: string | null
   } = {
     name: '',
-    scheduleInterval: null,
-    autoRegenerateDag: true,
-    filterTable: null
+    schedule_interval: null,
+    auto_regenerate_dag: true,
+    filter_table: null
   }
 
   const part2: Omit<ImportCreateAirflowDAG, keyof typeof part1> = {
     retries: null,
-    operatorNotes: null,
-    applicationNotes: null,
-    airflowNotes: null,
-    sudoUser: null,
+    operator_notes: null,
+    application_notes: null,
+    airflow_notes: null,
+    sudo_user: null,
     timezone: null,
     email: null,
-    emailOnFailure: null,
-    emailOnRetries: null,
+    email_on_failure: null,
+    email_on_retries: null,
     tags: null,
-    slaWarningTime: null,
-    retryExponentialBackoff: null,
+    sla_warning_time: null,
+    retry_exponential_backoff: null,
     concurrency: null,
-    finishAllStage1First: null,
-    runImportAndEtlSeparate: null,
-    retriesStage1: null,
-    retriesStage2: null,
-    poolStage1: null,
-    poolStage2: null,
-    metadataImport: null,
+    finish_all_stage1_first: null,
+    run_import_and_etl_separate: null,
+    retries_stage1: null,
+    retries_stage2: null,
+    pool_stage1: null,
+    pool_stage2: null,
+    metadata_import: null,
     tasks: []
   }
 
   const labelToKeyMap: Record<string, keyof typeof part1> = {
     'DAG Name': 'name',
-    'Schedule Interval': 'scheduleInterval',
-    'Auto Regenerate DAG': 'autoRegenerateDag',
-    'Filter Table': 'filterTable'
+    'Schedule Interval': 'schedule_interval',
+    'Auto Regenerate DAG': 'auto_regenerate_dag',
+    'Filter Table': 'filter_table'
   }
 
   const filteredSettings = newImportAirflowData.filter(
@@ -1251,14 +1251,14 @@ export function createImportDagData(
       if (key === 'name' && typeof value === 'string') {
         part1[key] = value
       } else if (
-        key === 'scheduleInterval' &&
+        key === 'schedule_interval' &&
         (typeof value === 'string' || value === null)
       ) {
         part1[key] = value
-      } else if (key === 'autoRegenerateDag' && typeof value === 'boolean') {
+      } else if (key === 'auto_regenerate_dag' && typeof value === 'boolean') {
         part1[key] = value
       } else if (
-        key === 'filterTable' &&
+        key === 'filter_table' &&
         (typeof value === 'string' || value === null)
       ) {
         part1[key] = value
@@ -1277,44 +1277,44 @@ export function createExportDagData(
   // Part 1: Keys that will get values from newExportAirflowData
   const part1: {
     name: string
-    scheduleInterval: string | null
-    autoRegenerateDag: boolean
-    filterConnection: string | null
-    filterTargetSchema: string | null
-    filterTargetTable: string | null
+    schedule_interval: string | null
+    auto_regenerate_dag: boolean
+    filter_connection: string | null
+    filter_target_schema: string | null
+    filter_target_table: string | null
   } = {
     name: '',
-    scheduleInterval: null,
-    autoRegenerateDag: true,
-    filterConnection: null,
-    filterTargetSchema: null,
-    filterTargetTable: null
+    schedule_interval: null,
+    auto_regenerate_dag: true,
+    filter_connection: null,
+    filter_target_schema: null,
+    filter_target_table: null
   }
 
   const part2: Omit<ExportCreateAirflowDAG, keyof typeof part1> = {
     retries: null,
-    operatorNotes: null,
-    applicationNotes: null,
-    airflowNotes: null,
-    sudoUser: null,
+    operator_notes: null,
+    application_notes: null,
+    airflow_notes: null,
+    sudo_user: null,
     timezone: null,
     email: null,
-    emailOnFailure: null,
-    emailOnRetries: null,
+    email_on_failure: null,
+    email_on_retries: null,
     tags: null,
-    slaWarningTime: null,
-    retryExponentialBackoff: null,
+    sla_warning_time: null,
+    retry_exponential_backoff: null,
     concurrency: null,
     tasks: []
   }
 
   const labelToKeyMap: Record<string, keyof typeof part1> = {
     'DAG Name': 'name',
-    'Schedule Interval': 'scheduleInterval',
-    'Auto Regenerate DAG': 'autoRegenerateDag',
-    'Filter Connection': 'filterConnection',
-    'Filter Target Schema': 'filterTargetSchema',
-    'Filter Target Table': 'filterTargetTable'
+    'Schedule Interval': 'schedule_interval',
+    'Auto Regenerate DAG': 'auto_regenerate_dag',
+    'Filter Connection': 'filter_connection',
+    'Filter Target Schema': 'filter_target_schema',
+    'Filter Target Table': 'filter_target_table'
   }
 
   const filteredSettings = newExportAirflowData.filter(
@@ -1330,24 +1330,24 @@ export function createExportDagData(
       if (key === 'name' && typeof value === 'string') {
         part1[key] = value
       } else if (
-        key === 'scheduleInterval' &&
+        key === 'schedule_interval' &&
         (typeof value === 'string' || value === null)
       ) {
         part1[key] = value
-      } else if (key === 'autoRegenerateDag' && typeof value === 'boolean') {
+      } else if (key === 'auto_regenerate_dag' && typeof value === 'boolean') {
         part1[key] = value
       } else if (
-        key === 'filterConnection' &&
-        (typeof value === 'string' || value === null)
-      ) {
-        part1[key] = value
-      } else if (
-        key === 'filterTargetSchema' &&
+        key === 'filter_connection' &&
         (typeof value === 'string' || value === null)
       ) {
         part1[key] = value
       } else if (
-        key === 'filterTargetTable' &&
+        key === 'filter_target_schema' &&
+        (typeof value === 'string' || value === null)
+      ) {
+        part1[key] = value
+      } else if (
+        key === 'filter_target_table' &&
         (typeof value === 'string' || value === null)
       ) {
         part1[key] = value
@@ -1365,38 +1365,38 @@ export function createCustomDagData(
 ): CustomCreateAirflowDAG {
   const part1: {
     name: string
-    scheduleInterval: string | null
-    autoRegenerateDag: boolean
-    filterTable: string | null
+    schedule_interval: string | null
+    auto_regenerate_dag: boolean
+    filter_table: string | null
   } = {
     name: '',
-    scheduleInterval: 'None',
-    autoRegenerateDag: true,
-    filterTable: null
+    schedule_interval: 'None',
+    auto_regenerate_dag: true,
+    filter_table: null
   }
 
   // Part 2: Rest of the keys required by the API
   const part2: Omit<CustomCreateAirflowDAG, keyof typeof part1> = {
     retries: null,
-    operatorNotes: null,
-    applicationNotes: null,
-    airflowNotes: null,
-    sudoUser: null,
+    operator_notes: null,
+    application_notes: null,
+    airflow_notes: null,
+    sudo_user: null,
     timezone: null,
     email: null,
-    emailOnFailure: null,
-    emailOnRetries: null,
+    email_on_failure: null,
+    email_on_retries: null,
     tags: null,
-    slaWarningTime: null,
-    retryExponentialBackoff: null,
+    sla_warning_time: null,
+    retry_exponential_backoff: null,
     concurrency: null,
     tasks: []
   }
 
   const labelToKeyMap: Record<string, keyof typeof part1> = {
     'DAG Name': 'name',
-    'Schedule Interval': 'scheduleInterval',
-    'Auto Regenerate DAG': 'autoRegenerateDag'
+    'Schedule Interval': 'schedule_interval',
+    'Auto Regenerate DAG': 'auto_regenerate_dag'
   }
 
   const filteredSettings = newCustomAirflowData.filter(
@@ -1412,11 +1412,11 @@ export function createCustomDagData(
       if (key === 'name' && typeof value === 'string') {
         part1[key] = value
       } else if (
-        key === 'scheduleInterval' &&
+        key === 'schedule_interval' &&
         (typeof value === 'string' || value === null)
       ) {
         part1[key] = value
-      } else if (key === 'autoRegenerateDag' && typeof value === 'boolean') {
+      } else if (key === 'auto_regenerate_dag' && typeof value === 'boolean') {
         part1[key] = value
       }
     }
@@ -1523,19 +1523,10 @@ export function transformBulkChanges(
   bulkChanges: Record<string, string | number | boolean | null>
 ): Record<string, string | number | boolean | null> {
   return Object.entries(bulkChanges).reduce((acc, [key, value]) => {
-    let category: string
-    if (key === 'importPhaseType') {
-      category = 'importType'
-    } else if (key === 'etlPhaseType') {
-      category = 'etlType'
-    } else {
-      category = key
-    }
-
     try {
       const backendValue = reverseMapEnumValue(
         type,
-        category,
+        key,
         String(value),
         true
       )
@@ -1559,7 +1550,7 @@ export const transformGenerateConnectionSettings = (
   }, {})
 
   return {
-    databaseType: settingsMap['Database type'] || 'unknown',
+    database_type: settingsMap['Database type'] || 'unknown',
     version: settingsMap['Version'] || 'default',
     hostname: settingsMap['Hostname'] || 'unknown',
     port: settingsMap['Port'] !== undefined ? settingsMap['Port'] : null,

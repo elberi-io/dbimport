@@ -36,12 +36,12 @@ function ImportSearchFilterTables({
   const connection = query.get('connection') || null
   const database = query.get('database') || null
   const table = query.get('table') || null
-  const includeInAirflow = query.get('includeInAirflow') || null
-  const lastUpdateFromSource = query.get('lastUpdateFromSource') || null
-  const importType = query.get('importType') || null
-  const importTool = query.get('importTool') || null
-  const etlType = query.get('etlType') || null
-  const etlEngine = query.get('etlEngine') || null
+  const includeInAirflow = query.get('include_in_airflow') || null
+  const lastUpdateFromSource = query.get('last_update_from_source') || null
+  const importType = query.get('import_phase_type') || null
+  const importTool = query.get('import_tool') || null
+  const etlType = query.get('etl_phase_type') || null
+  const etlEngine = query.get('etl_engine') || null
 
   const [enumDropdownFilters, setEnumDropdownFilters] = useState<EditSetting[]>(
     initEnumDropdownFilters(importType, importTool, etlType, etlEngine)
@@ -49,14 +49,14 @@ function ImportSearchFilterTables({
 
   const [includeInAirflowFilter, setIncludeInAirflowFilter] = useState({
     label: 'Include in Airflow',
-    keyLabel: 'includeInAirflow',
+    keyLabel: 'include_in_airflow',
     value: includeInAirflow,
     items: ['True', 'False']
   })
 
   const [lastUpdateFromSourceFilter, setLastUpdateFromSourceFilter] = useState({
     label: 'Last update from source',
-    keyLabel: 'lastUpdateFromSource',
+    keyLabel: 'last_update_from_source',
     value: lastUpdateFromSource,
     items: ['Last Day', 'Last Week', 'Last Month', 'Last Year']
   })
@@ -93,12 +93,12 @@ function ImportSearchFilterTables({
     connection: connection ? connection : null,
     database: database ? database : null,
     table: table ? table : null,
-    includeInAirflow: includeInAirflow ? includeInAirflow : null,
-    lastUpdateFromSource: lastUpdateFromSource ? lastUpdateFromSource : null,
-    importPhaseType: importType ? importType : null,
-    importTool: importTool ? importTool : null,
-    etlPhaseType: etlType ? etlType : null,
-    etlEngine: etlEngine ? etlEngine : null
+    include_in_airflow: includeInAirflow ? includeInAirflow : null,
+    last_update_from_source: lastUpdateFromSource ? lastUpdateFromSource : null,
+    import_phase_type: importType ? importType : null,
+    import_tool: importTool ? importTool : null,
+    etl_phase_type: etlType ? etlType : null,
+    etl_engine: etlEngine ? etlEngine : null
   })
 
   useFocusTrap(
@@ -110,21 +110,21 @@ function ImportSearchFilterTables({
   useEffect(() => {
     setEnumDropdownFilters(
       initEnumDropdownFilters(
-        formValues.importPhaseType,
-        formValues.importTool,
-        formValues.etlPhaseType,
-        formValues.etlEngine
+        formValues.import_phase_type,
+        formValues.import_tool,
+        formValues.etl_phase_type,
+        formValues.etl_engine
       )
     )
 
     setIncludeInAirflowFilter((prevFilter) => ({
       ...prevFilter,
-      value: formValues.includeInAirflow
+      value: formValues.include_in_airflow
     }))
 
     setLastUpdateFromSourceFilter((prevFilter) => ({
       ...prevFilter,
-      value: formValues.lastUpdateFromSource
+      value: formValues.last_update_from_source
     }))
   }, [formValues])
 
@@ -268,7 +268,7 @@ function ImportSearchFilterTables({
   ) => {
     if (!keyLabel) return
 
-    if (keyLabel === 'includeInAirflow') {
+    if (keyLabel === 'include_in_airflow') {
       const value = typeof item === 'string' ? item : null
 
       setIncludeInAirflowFilter((prev) => ({
@@ -278,9 +278,9 @@ function ImportSearchFilterTables({
 
       setFormValues((prev) => ({
         ...prev,
-        includeInAirflow: item as string | null
+        include_in_airflow: item as string | null
       }))
-    } else if (keyLabel === 'lastUpdateFromSource') {
+    } else if (keyLabel === 'last_update_from_source') {
       const value = typeof item === 'string' ? item : null
 
       setLastUpdateFromSourceFilter((prev) => ({
@@ -290,7 +290,7 @@ function ImportSearchFilterTables({
 
       setFormValues((prev) => ({
         ...prev,
-        lastUpdateFromSource: item as string | null
+        last_update_from_source: item as string | null
       }))
     } else if (settingType === 'enum') {
       const updatedFilters = enumDropdownFilters.map((filter) =>

@@ -64,11 +64,11 @@ function CreateExportTableModal({
   // For validating unique combination of pk's so it becomes a create and not an update
   const [filter, setFilter] = useState<ExportSearchFilter>({
     connection: null,
-    targetSchema: null,
-    targetTable: null,
-    includeInAirflow: null,
-    exportType: null,
-    exportTool: null
+    target_schema: null,
+    target_table: null,
+    include_in_airflow: null,
+    export_type: null,
+    export_tool: null
   })
 
   const updateFilter = useMemo(
@@ -94,7 +94,7 @@ function CreateExportTableModal({
     isLoading: validationIsLoading,
     isError
   } = useSearchExportTables(
-    filter.connection && filter.targetSchema && filter.targetTable
+    filter.connection && filter.target_schema && filter.target_table
       ? filter
       : null,
     true
@@ -156,8 +156,8 @@ function CreateExportTableModal({
       updateFilter({
         ...filter,
         connection: updatedConnection,
-        targetTable: updatedTargetTable,
-        targetSchema: updatedTargetSchema
+        target_table: updatedTargetTable,
+        target_schema: updatedTargetSchema
       })
     }
   }

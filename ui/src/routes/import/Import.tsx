@@ -13,12 +13,12 @@ import ImportActions from './ImportActions'
 // const checkboxFilters = [
 //   {
 //     title: 'Import Type',
-//     accessor: 'importPhaseType',
+//     accessor: 'import_phase_type',
 //     values: ['Full', 'Incremental', 'Oracle Flashback', 'MSSQL Change Tracking']
 //   },
 //   {
 //     title: 'ETL Type',
-//     accessor: 'etlPhaseType',
+//     accessor: 'etl_phase_type',
 //     values: [
 //       'Truncate and Insert',
 //       'Insert only',
@@ -30,12 +30,12 @@ import ImportActions from './ImportActions'
 //   },
 //   {
 //     title: 'Import Tool',
-//     accessor: 'importTool',
+//     accessor: 'import_tool',
 //     values: ['Spark', 'Sqoop']
 //   },
 //   {
 //     title: 'ETL Engine',
-//     accessor: 'etlEngine',
+//     accessor: 'etl_engine',
 //     values: ['Hive', 'Spark']
 //   }
 // ]
@@ -43,15 +43,15 @@ import ImportActions from './ImportActions'
 // const radioFilters = [
 //   {
 //     title: 'Last update from source',
-//     accessor: 'lastUpdateFromSource',
+//     accessor: 'last_update_from_source',
 //     radioName: 'timestamp',
 //     badgeContent: ['D', 'W', 'M', 'Y'],
 //     values: ['Last Day', 'Last Week', 'Last Month', 'Last Year']
 //   },
 //   {
 //     title: 'Include in Airflow',
-//     accessor: 'includeInAirflow',
-//     radioName: 'includeInAirflow',
+//     accessor: 'include_in_airflow',
+//     radioName: 'include_in_airflow',
 //     badgeContent: ['t', 'f'],
 //     values: ['True', 'False']
 //   }
@@ -60,7 +60,7 @@ import ImportActions from './ImportActions'
 // const radioFilters = [
 //   {
 //     title: 'Last update from source',
-//     accessor: 'lastUpdateFromSource',
+//     accessor: 'last_update_from_source',
 //     radioName: 'timestamp',
 //     badgeContent: ['D', 'W', 'M', 'Y'],
 //     values: ['Last Day', 'Last Week', 'Last Month', 'Last Year']
@@ -76,12 +76,12 @@ function Import() {
     'connection',
     'database',
     'table',
-    'includeInAirflow',
-    'lastUpdateFromSource',
-    'importType',
-    'importTool',
-    'etlType',
-    'etlEngine'
+    'include_in_airflow',
+    'last_update_from_source',
+    'import_phase_type',
+    'import_tool',
+    'etl_phase_type',
+    'etl_engine'
   ]
   const allSearchParams = Array.from(query.keys())
 
@@ -98,43 +98,43 @@ function Import() {
   const connection = query.get('connection') || null
   const database = query.get('database') || null
   const table = query.get('table') || null
-  const includeInAirflow = query.has('includeInAirflow')
-    ? query.get('includeInAirflow') === 'True'
+  const includeInAirflow = query.has('include_in_airflow')
+    ? query.get('include_in_airflow') === 'True'
       ? true
-      : query.get('includeInAirflow') === 'False'
+      : query.get('include_in_airflow') === 'False'
       ? false
       : null
     : null
-  const lastUpdateFromSource = query.get('lastUpdateFromSource') || null
-  const importPhaseType = query.get('importType')
+  const lastUpdateFromSource = query.get('last_update_from_source') || null
+  const importPhaseType = query.get('import_phase_type')
     ? reverseMapEnumValue(
         'import',
-        'importType',
-        query.get('importType') as string,
+        'import_phase_type',
+        query.get('import_phase_type') as string,
         true
       )
     : null
-  const importTool = query.get('importTool')
+  const importTool = query.get('import_tool')
     ? reverseMapEnumValue(
         'import',
-        'importTool',
-        query.get('importTool') as string,
+        'import_tool',
+        query.get('import_tool') as string,
         true
       )
     : null
-  const etlPhaseType = query.get('etlType')
+  const etlPhaseType = query.get('etl_phase_type')
     ? reverseMapEnumValue(
         'import',
-        'etlType',
-        query.get('etlType') as string,
+        'etl_phase_type',
+        query.get('etl_phase_type') as string,
         true
       )
     : null
-  const etlEngine = query.get('etlEngine')
+  const etlEngine = query.get('etl_engine')
     ? reverseMapEnumValue(
         'import',
-        'etlEngine',
-        query.get('etlEngine') as string,
+        'etl_engine',
+        query.get('etl_engine') as string,
         true
       )
     : null
@@ -144,11 +144,11 @@ function Import() {
       connection,
       database,
       table,
-      includeInAirflow,
-      importPhaseType,
-      importTool,
-      etlPhaseType,
-      etlEngine
+      include_in_airflow: includeInAirflow,
+      import_phase_type: importPhaseType,
+      import_tool: importTool,
+      etl_phase_type: etlPhaseType,
+      etl_engine: etlEngine
     }),
     [
       connection,
@@ -203,7 +203,7 @@ function Import() {
   const filteredData = useMemo(() => {
     if (!data || !Array.isArray(data.tables)) return []
     return data.tables.filter((row) => {
-      const rowDate = parseTimestamp(row.lastUpdateFromSource)
+      const rowDate = parseTimestamp(row.last_update_from_source)
 
       // return [...checkboxFilters, ...radioFilters].every((filter) => {
 
@@ -215,13 +215,13 @@ function Import() {
       if (!rowDate) return false
       return rowDate >= startDate
 
-      // if (filter.accessor === 'includeInAirflow') {
+      // if (filter.accessor === 'include_in_airflow') {
       //   const airflowValue = row[filter.accessor] === true ? 'True' : 'False'
       //   return selectedItems.includes(airflowValue)
       // }
 
       // const accessorKey = filter.accessor as keyof typeof row
-      // const displayKey = `${String(accessorKey)}Display` as keyof typeof row
+      // const displayKey = `${String(accessorKey)}_display` as keyof typeof row
       // const rowValue = (row[displayKey] ?? row[accessorKey]) as string
 
       // return selectedItems.includes(rowValue)

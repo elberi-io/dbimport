@@ -22,7 +22,7 @@ function ConfigJDBCDrivers() {
 
   const columns: Column<JDBCdrivers>[] = useMemo(
     () => [
-      { header: 'Database Type', accessor: 'databaseType' },
+      { header: 'Database Type', accessor: 'database_type' },
       { header: 'Version', accessor: 'version' },
       { header: 'Driver', accessor: 'driver' },
       { header: 'Class Path', accessor: 'classpath' }
@@ -122,7 +122,7 @@ function ConfigJDBCDrivers() {
       {isEditModalOpen && selectedRow && row && (
         <EditTableModal
           isEditModalOpen={isEditModalOpen}
-          title={`Edit ${row.databaseType} ${row.version}`}
+          title={`Edit ${row.database_type} ${row.version}`}
           settings={selectedRow}
           onClose={() => setIsEditModalOpen(false)}
           onSave={handleSave}

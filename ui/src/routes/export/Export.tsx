@@ -17,12 +17,12 @@ import ExportActions from './ExportActions'
 // const checkboxFilters = [
 //   {
 //     title: 'Export Type',
-//     accessor: 'exportType',
+//     accessor: 'export_type',
 //     values: ['Full', 'Incremental']
 //   },
 //   {
 //     title: 'Export Tool',
-//     accessor: 'exportTool',
+//     accessor: 'export_tool',
 //     values: ['Spark', 'Sqoop']
 //   }
 // ]
@@ -30,15 +30,15 @@ import ExportActions from './ExportActions'
 // const radioFilters = [
 //   {
 //     title: 'Last update from source',
-//     accessor: 'lastUpdateFromHive  ',
+//     accessor: 'last_update_from_hive  ',
 //     radioName: 'timestamp',
 //     badgeContent: ['D', 'W', 'M', 'Y'],
 //     values: ['Last Day', 'Last Week', 'Last Month', 'Last Year']
 //   },
 //   {
 //     title: 'Include in Airflow',
-//     accessor: 'includeInAirflow',
-//     radioName: 'includeInAirflow',
+//     accessor: 'include_in_airflow',
+//     radioName: 'include_in_airflow',
 //     badgeContent: ['t', 'f'],
 //     values: ['True', 'False']
 //   }
@@ -47,7 +47,7 @@ import ExportActions from './ExportActions'
 // const radioFilters = [
 //   {
 //     title: 'Last update from source',
-//     accessor: 'lastUpdateFromHive  ',
+//     accessor: 'last_update_from_hive  ',
 //     radioName: 'timestamp',
 //     badgeContent: ['D', 'W', 'M', 'Y'],
 //     values: ['Last Day', 'Last Week', 'Last Month', 'Last Year']
@@ -61,12 +61,12 @@ function Export() {
 
   const validParams = [
     'connection',
-    'targetTable',
-    'targetSchema',
-    'includeInAirflow',
-    'lastUpdateFromHive',
-    'exportType',
-    'exportTool'
+    'target_table',
+    'target_schema',
+    'include_in_airflow',
+    'last_update_from_hive',
+    'export_type',
+    'export_tool'
   ]
   const allSearchParams = Array.from(query.keys())
 
@@ -81,29 +81,29 @@ function Export() {
   }, [allSearchParams, navigate])
 
   const connection = query.get('connection') || null
-  const targetTable = query.get('targetTable') || null
-  const targetSchema = query.get('targetSchema') || null
-  const includeInAirflow = query.has('includeInAirflow')
-    ? query.get('includeInAirflow') === 'True'
+  const targetTable = query.get('target_table') || null
+  const targetSchema = query.get('target_schema') || null
+  const includeInAirflow = query.has('include_in_airflow')
+    ? query.get('include_in_airflow') === 'True'
       ? true
-      : query.get('includeInAirflow') === 'False'
+      : query.get('include_in_airflow') === 'False'
       ? false
       : null
     : null
-  const lastUpdateFromHive = query.get('lastUpdateFromHive') || null
-  const exportType = query.get('exportType')
+  const lastUpdateFromHive = query.get('last_update_from_hive') || null
+  const exportType = query.get('export_type')
     ? reverseMapEnumValue(
         'export',
-        'exportType',
-        query.get('exportType') as string,
+        'export_type',
+        query.get('export_type') as string,
         true
       )
     : null
-  const exportTool = query.get('exportTool')
+  const exportTool = query.get('export_tool')
     ? reverseMapEnumValue(
         'export',
-        'exportTool',
-        query.get('exportTool') as string,
+        'export_tool',
+        query.get('export_tool') as string,
         true
       )
     : null
@@ -111,11 +111,11 @@ function Export() {
   const filters: ExportSearchFilter = useMemo(
     () => ({
       connection,
-      targetTable,
-      targetSchema,
-      includeInAirflow,
-      exportType,
-      exportTool
+      target_table: targetTable,
+      target_schema: targetSchema,
+      include_in_airflow: includeInAirflow,
+      export_type: exportType,
+      export_tool: exportTool
     }),
     [
       connection,
@@ -170,7 +170,7 @@ function Export() {
   const filteredData = useMemo(() => {
     if (!data || !Array.isArray(data.tables)) return []
     return data.tables.filter((row) => {
-      const rowDate = parseTimestamp(row.lastUpdateFromHive)
+      const rowDate = parseTimestamp(row.last_update_from_hive)
 
       // return [...checkboxFilters, ...radioFilters].every((filter) => {
 
@@ -182,13 +182,13 @@ function Export() {
       if (!rowDate) return false
       return rowDate >= startDate
 
-      // if (filter.accessor === 'includeInAirflow') {
+      // if (filter.accessor === 'include_in_airflow') {
       //   const airflowValue = row[filter.accessor] === true ? 'True' : 'False'
       //   return selectedItems.includes(airflowValue)
       // }
 
       // const accessorKey = filter.accessor as keyof typeof row
-      // const displayKey = `${String(accessorKey)}Display` as keyof typeof row
+      // const displayKey = `${String(accessorKey)}_display` as keyof typeof row
       // const rowValue = (row[displayKey] ?? row[accessorKey]) as string
 
       // return selectedItems.includes(rowValue)
@@ -197,7 +197,7 @@ function Export() {
   // const filteredData = useMemo(() => {
   //   if (!data || !Array.isArray(data.tables)) return []
   //   return data.tables.filter((row) => {
-  //     const rowDate = parseTimestamp(row.lastUpdateFromHive)
+  //     const rowDate = parseTimestamp(row.last_update_from_hive)
 
   //     // return [...checkboxFilters, ...radioFilters].every((filter) => {
   //     return [...radioFilters].every((filter) => {
@@ -207,7 +207,7 @@ function Export() {
   //       if (selectedItems.length === 0) return true
 
   //       // Handling the date filter separately
-  //       if (filter.accessor === 'lastUpdateFromHive') {
+  //       if (filter.accessor === 'last_update_from_hive') {
   //         const selectedRange = selectedItems[0]
   //         const startDate = getDateRange(selectedRange)
 
@@ -215,13 +215,13 @@ function Export() {
   //         return rowDate >= startDate
   //       }
 
-  //       // if (filter.accessor === 'includeInAirflow') {
+  //       // if (filter.accessor === 'include_in_airflow') {
   //       //   const airflowValue = row[filter.accessor] === true ? 'True' : 'False'
   //       //   return selectedItems.includes(airflowValue)
   //       // }
 
   //       const accessorKey = filter.accessor as keyof typeof row
-  //       const displayKey = `${String(accessorKey)}Display` as keyof typeof row
+  //       const displayKey = `${String(accessorKey)}_display` as keyof typeof row
   //       const rowValue = (row[displayKey] ?? row[accessorKey]) as string
 
   //       return selectedItems.includes(rowValue)

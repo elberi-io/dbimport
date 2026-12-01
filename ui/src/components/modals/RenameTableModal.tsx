@@ -63,8 +63,8 @@ function RenameTableModal({
         )
       : renameExportTableSettings(
           (primaryKeys as ExportPKs).connection,
-          (primaryKeys as ExportPKs).targetTable,
-          (primaryKeys as ExportPKs).targetSchema
+          (primaryKeys as ExportPKs).target_table,
+          (primaryKeys as ExportPKs).target_schema
         )
 
   const validationMessageTemplate =
@@ -101,15 +101,15 @@ function RenameTableModal({
     connection: null,
     database: null,
     table: null,
-    targetSchema: null,
-    targetTable: null,
-    includeInAirflow: null,
-    importPhaseType: null,
-    etlPhaseType: null,
-    importTool: null,
-    etlEngine: null,
-    exportType: null,
-    exportTool: null
+    target_schema: null,
+    target_table: null,
+    include_in_airflow: null,
+    import_phase_type: null,
+    etl_phase_type: null,
+    import_tool: null,
+    etl_engine: null,
+    export_type: null,
+    export_tool: null
   })
 
   const updateFilter = useMemo(
@@ -139,8 +139,8 @@ function RenameTableModal({
   } = useSearchExportTables(
     type === 'export' &&
       filter.connection &&
-      filter.targetSchema &&
-      filter.targetTable
+      filter.target_schema &&
+      filter.target_table
       ? (filter as ExportSearchFilter)
       : null,
     true
@@ -224,8 +224,8 @@ function RenameTableModal({
         updateFilter({
           ...filter,
           connection: updatedConnection,
-          targetTable: updatedTargetTable,
-          targetSchema: updatedTargetSchema
+          target_table: updatedTargetTable,
+          target_schema: updatedTargetSchema
         })
       }
     }

@@ -33,12 +33,12 @@ function ConnectionSearchFilterCns({
   const query = new URLSearchParams(location.search)
 
   const name = query.get('name') || null
-  const connectionString = query.get('connectionString') || null
-  const serverType = query.get('serverType') || null
+  const connectionString = query.get('connection_string') || null
+  const serverType = query.get('server_type') || null
 
   const [serverTypeFilter, setServerTypeFilter] = useState({
     label: 'Server Type',
-    keyLabel: 'serverType',
+    keyLabel: 'server_type',
     value: serverType,
     items: [
       'MySQL',
@@ -74,8 +74,8 @@ function ConnectionSearchFilterCns({
 
   const [formValues, setFormValues] = useState<UiConnectionSearchFilter>({
     name: name ? name : null,
-    connectionString: connectionString ? connectionString : null,
-    serverType: serverType ? serverType : null
+    connection_string: connectionString ? connectionString : null,
+    server_type: serverType ? serverType : null
   })
 
   useFocusTrap(
@@ -87,7 +87,7 @@ function ConnectionSearchFilterCns({
   useEffect(() => {
     setServerTypeFilter((prevFilter) => ({
       ...prevFilter,
-      value: formValues.serverType
+      value: formValues.server_type
     }))
   }, [formValues])
 
@@ -196,7 +196,7 @@ function ConnectionSearchFilterCns({
   ) => {
     if (!keyLabel) return
 
-    if (keyLabel === 'serverType') {
+    if (keyLabel === 'server_type') {
       const value = typeof item === 'string' ? item : null
 
       setServerTypeFilter((prev) => ({
@@ -206,7 +206,7 @@ function ConnectionSearchFilterCns({
 
       setFormValues((prev) => ({
         ...prev,
-        serverType: item as string | null
+        server_type: item as string | null
       }))
     } else {
       setFormValues((prev) => ({
@@ -319,14 +319,14 @@ function ConnectionSearchFilterCns({
                   <input
                     id="searchFilterCnString"
                     type="text"
-                    value={formValues.connectionString || ''}
+                    value={formValues.connection_string || ''}
                     onChange={(event) =>
                       setFormValues((prev) => ({
                         ...prev,
-                        connectionString: event.target.value
+                        connection_string: event.target.value
                       }))
                     }
-                    onBlur={handleTrimOnBlur('connectionString')}
+                    onBlur={handleTrimOnBlur('connection_string')}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') {
                         event.preventDefault() // Prevents Enter from triggering form submission

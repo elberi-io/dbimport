@@ -27,6 +27,7 @@ import {
   ErrorData
 } from './interfaces'
 import { AxiosError } from 'axios'
+import { exportTableWrite, importTableWrite } from './tableWrite'
 
 // CONNECTION
 
@@ -34,7 +35,7 @@ import { AxiosError } from 'axios'
 
 const postEncryptCredentials = async (data: EncryptCredentials) => {
   const response = await axiosInstance.post(
-    '/connection/encryptCredentials',
+    '/connection/encrypt_credentials',
     data
   )
 
@@ -55,7 +56,7 @@ const postGenerateConnectionString = async (
   connectionStringData: GenerateJDBCconnectionString
 ) => {
   const response = await axiosInstance.post(
-    '/connection/generateJDBCconnectionString',
+    '/connection/generate_jdbc_connection_string',
     connectionStringData
   )
   return response.data
@@ -74,7 +75,7 @@ export const useGenerateConnectionString = () => {
 const getTestConnection = async (connection: string) => {
   const encodedConnection = encodeURIComponent(connection)
   const response = await axiosInstance.get(
-    `/connection/testConnection/${encodedConnection}`
+    `/connection/test_connection/${encodedConnection}`
   )
   return response.data
 }
@@ -147,7 +148,7 @@ const postRepairTable = async (
       return response.data
     }
     case 'export': {
-      const { connection, targetSchema, targetTable } = primaryKeys as ExportPKs
+      const { connection, target_schema: targetSchema, target_table: targetTable } = primaryKeys as ExportPKs
       const encodedConnection = encodeURIComponent(connection)
       const encodedTargetSchema = encodeURIComponent(targetSchema)
       const encodedTargetTable = encodeURIComponent(targetTable)
@@ -186,7 +187,7 @@ const postResetTable = async (
       return response.data
     }
     case 'export': {
-      const { connection, targetSchema, targetTable } = primaryKeys as ExportPKs
+      const { connection, target_schema: targetSchema, target_table: targetTable } = primaryKeys as ExportPKs
       const encodedConnection = encodeURIComponent(connection)
       const encodedTargetSchema = encodeURIComponent(targetSchema)
       const encodedTargetTable = encodeURIComponent(targetTable)
@@ -227,11 +228,11 @@ const postCopyTable = async (
 
     const response = await axiosInstance.post(
       `/import/table/${encodedDatabase}/${encodedTable}`,
-      tableObject
+      importTableWrite(tableObject)
     )
     return response.data
   } else if (type === 'export') {
-    const { connection, targetSchema, targetTable, ...exportTableObject } =
+    const { connection, target_schema: targetSchema, target_table: targetTable, ...exportTableObject } =
       table as UIExportTableWithoutEnum
     const encodedConnection = encodeURIComponent(connection)
     const encodedTargetSchema = encodeURIComponent(targetSchema)
@@ -239,7 +240,7 @@ const postCopyTable = async (
 
     const response = await axiosInstance.post(
       `/export/table/${encodedConnection}/${encodedTargetSchema}/${encodedTargetTable}`,
-      exportTableObject
+      exportTableWrite(exportTableObject)
     )
     return response.data
   }
@@ -266,7 +267,7 @@ const postUpdateTable = async (
   const encodedDatabase = encodeURIComponent(database)
   const encodedTable = encodeURIComponent(tableName)
 
-  const { connection, targetSchema, targetTable, ...exportTableObject } = table
+  const { connection, target_schema: targetSchema, target_table: targetTable, ...exportTableObject } = table
   const encodedConnection = encodeURIComponent(connection)
   const encodedTargetSchema = encodeURIComponent(targetSchema as string)
   const encodedTargetTable = encodeURIComponent(targetTable as string)
@@ -276,7 +277,10 @@ const postUpdateTable = async (
       ? `/${type}/table/${encodedDatabase}/${encodedTable}`
       : `/${type}/table/${encodedConnection}/${encodedTargetSchema}/${encodedTargetTable}`
 
-  const tableObject = type === 'import' ? importTableObject : exportTableObject
+  const tableObject =
+    type === 'import'
+      ? importTableWrite(importTableObject)
+      : exportTableWrite(exportTableObject)
 
   const response = await axiosInstance.post(postUrl, tableObject)
 
@@ -313,7 +317,7 @@ const deleteTable = async (
       return response.data
     }
     case 'export': {
-      const { connection, targetSchema, targetTable } = primaryKeys as ExportPKs
+      const { connection, target_schema: targetSchema, target_table: targetTable } = primaryKeys as ExportPKs
       const encodedConnection = encodeURIComponent(connection)
       const encodedTargetSchema = encodeURIComponent(targetSchema)
       const encodedTargetTable = encodeURIComponent(targetTable)
@@ -341,7 +345,7 @@ const postCreateImportTable = async (table: TableCreateWithoutEnum) => {
 
   const response = await axiosInstance.post(
     `/import/table/${encodedDatabase}/${encodedTable}`,
-    tableObject
+    importTableWrite(tableObject)
   )
   return response.data
 }
@@ -370,14 +374,14 @@ export const useAddImportTables = () => {
 // Export create table
 
 const postCreateExportTable = async (table: ExportTableCreateWithoutEnum) => {
-  const { connection, targetSchema, targetTable, ...exportTableObject } = table
+  const { connection, target_schema: targetSchema, target_table: targetTable, ...exportTableObject } = table
   const encodedConnection = encodeURIComponent(connection)
   const encodedTargetSchema = encodeURIComponent(targetSchema)
   const encodedTargetTable = encodeURIComponent(targetTable)
 
   const response = await axiosInstance.post(
     `/export/table/${encodedConnection}/${encodedTargetSchema}/${encodedTargetTable}`,
-    exportTableObject
+    exportTableWrite(exportTableObject)
   )
 
   return response.data
@@ -635,7 +639,7 @@ export const useBulkDeleteAirflowDags = () => {
 // CONFIGURATION
 
 const postGlobalConfig = async (config: ConfigGlobalWithIndex) => {
-  const response = await axiosInstance.post('/config/updateConfig', config)
+  const response = await axiosInstance.post('/config/update_config', config)
 
   return response.data
 }
@@ -649,7 +653,7 @@ export const useUpdateGlobalConfig = () => {
 }
 
 const postJDBCdriver = async (driver: JDBCdriversWithIndex) => {
-  const response = await axiosInstance.post('/config/updateJDBCdriver', driver)
+  const response = await axiosInstance.post('/config/update_jdbc_driver', driver)
 
   return response.data
 }

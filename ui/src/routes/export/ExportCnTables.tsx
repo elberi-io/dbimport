@@ -78,12 +78,12 @@ function ExportCnTables({
     row: UIExportCnTables | undefined
   ): {
     connection: string
-    targetSchema: string
-    targetTable: string
+    target_schema: string
+    target_table: string
   } | null => {
     if (!row) return null
-    const { connection, targetSchema, targetTable } = row
-    return { connection, targetSchema, targetTable }
+    const { connection, target_schema: targetSchema, target_table: targetTable } = row
+    return { connection, target_schema: targetSchema, target_table: targetTable }
   }
   const primaryKeys = useMemo(() => getPrimaryKeys(selectedRow), [selectedRow])
 
@@ -92,8 +92,8 @@ function ExportCnTables({
   const { data: tableData } = useRawTable({
     type: 'export',
     databaseOrConnection: primaryKeys?.connection,
-    schema: primaryKeys?.targetSchema,
-    table: primaryKeys?.targetTable
+    schema: primaryKeys?.target_schema,
+    table: primaryKeys?.target_table
   })
 
   const [showBulkDeleteConfirmation, setShowBulkDeleteConfirmation] =
@@ -113,20 +113,20 @@ function ExportCnTables({
 
   const columns: Column<ExportCnTablesWithoutEnum>[] = useMemo(
     () => [
-      { header: 'Target Table', accessor: 'targetTable' },
-      { header: 'Target Schema', accessor: 'targetSchema' },
+      { header: 'Target Table', accessor: 'target_table' },
+      { header: 'Target Schema', accessor: 'target_schema' },
       { header: 'Connection', accessor: 'connection' },
       { header: 'Database', accessor: 'database' },
       { header: 'Table', accessor: 'table' },
-      { header: 'Export Type', accessor: 'exportType' },
-      { header: 'Export Tool', accessor: 'exportTool' },
+      { header: 'Export Type', accessor: 'export_type' },
+      { header: 'Export Tool', accessor: 'export_tool' },
       {
         header: 'Last update from Hive',
-        accessor: 'lastUpdateFromHive'
+        accessor: 'last_update_from_hive'
       },
       {
         header: 'Include in Airflow',
-        accessor: 'includeInAirflow'
+        accessor: 'include_in_airflow'
       },
       { header: 'Actions', isAction: 'repairAndResetAndRenameAndCopy' }
     ],
@@ -239,8 +239,8 @@ function ExportCnTables({
   ) => {
     const exportTablesPks = selectedRowsBulk.map((row) => ({
       connection: row.connection,
-      targetSchema: row.targetSchema,
-      targetTable: row.targetTable
+      target_schema: row.target_schema,
+      target_table: row.target_table
     }))
 
     // For bulkChanges with enum values
@@ -248,7 +248,7 @@ function ExportCnTables({
 
     const bulkUpdateJson: BulkUpdateExportTables = {
       ...transformedChanges,
-      exportTables: exportTablesPks
+      export_tables: exportTablesPks
     }
 
     bulkUpdateTable(
@@ -281,10 +281,10 @@ function ExportCnTables({
     setShowBulkDeleteConfirmation(false)
 
     const bulkDeleteRowsPks = rows.map(
-      ({ connection, targetSchema, targetTable }) => ({
+      ({ connection, target_schema: targetSchema, target_table: targetTable }) => ({
         connection,
-        targetSchema,
-        targetTable
+        target_schema: targetSchema,
+        target_table: targetTable
       })
     )
 

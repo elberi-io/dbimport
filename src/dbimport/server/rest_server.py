@@ -237,7 +237,7 @@ async def get_server_status():
     return json.loads(json.dumps({"status": "ok", "version": constant.VERSION}))
 
 
-@app.post("/users/createUser", tags=["Credentials"])
+@app.post("/users/create_user", tags=["Credentials"])
 async def create_a_user(
     user_data: data_models.User,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
@@ -275,7 +275,7 @@ async def get_user_details(
     return user
 
 
-@app.post("/users/{user}/changePassword", tags=["Credentials"])
+@app.post("/users/{user}/change_password", tags=["Credentials"])
 async def change_the_user_password(
     user: str,
     password_data: data_models.ChangePassword,
@@ -385,29 +385,29 @@ async def update_user_details(  # noqa: F811  # the delete handler above has thi
     return user
 
 
-# @app.get("/config/getJDBCdrivers", response_model=data_models.JDBCDriver)
-@app.get("/config/getJDBCdrivers", tags=["Configuration"])
+# @app.get("/config/get_jdbc_drivers", response_model=data_models.JDBCDriver)
+@app.get("/config/get_jdbc_drivers", tags=["Configuration"])
 async def get_all_configured_jdbc_drivers(
     current_user: Annotated[data_models.User, Depends(get_current_user)],
 ):
     return db_calls.get_jdbc_drivers()
 
 
-@app.post("/config/updateJDBCdriver", tags=["Configuration"])
+@app.post("/config/update_jdbc_driver", tags=["Configuration"])
 async def change_configuration_for_jdbc_drivers(
-    jdbcDriver: data_models.JDBCDriver,
+    jdbc_driver: data_models.JDBCDriver,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     # response.status_code = status.HTTP_201_CREATED
     return_msg, response.status_code = db_calls.update_jdbc_driver(
-        jdbcDriver, current_user["username"]
+        jdbc_driver, current_user["username"]
     )
     return return_msg
 
 
 @app.get(
-    "/config/getConfig",
+    "/config/get_config",
     response_model=data_models.Configuration,
     tags=["Configuration"],
 )
@@ -417,7 +417,7 @@ async def get_global_configuration(
     return db_calls.get_configuration(current_user["username"])
 
 
-@app.post("/config/updateConfig", tags=["Configuration"])
+@app.post("/config/update_config", tags=["Configuration"])
 async def update_global_configuration(
     configuration: data_models.Configuration,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
@@ -434,9 +434,9 @@ async def update_global_configuration(
 )
 async def get_all_connections(
     current_user: Annotated[data_models.User, Depends(get_current_user)],
-    listOnlyName: bool = False,
+    list_only_name: bool = False,
 ):
-    return db_calls.get_all_connections(listOnlyName)
+    return db_calls.get_all_connections(list_only_name)
 
 
 @app.post("/connection", tags=["Connections"])
@@ -476,11 +476,11 @@ async def delete_connection(
 
 
 @app.post(
-    "/connection/encryptCredentials",
+    "/connection/encrypt_credentials",
     response_model=data_models.DefaultResultResponse,
     tags=["Connections"],
 )
-# @app.post("/connection/encryptCredentials", response_model=data_models.encryptCredentialResult, tags=["Connections"])
+# @app.post("/connection/encrypt_credentials", response_model=data_models.encryptCredentialResult, tags=["Connections"])
 async def encrypt_credentials_and_store_in_connection(
     credentials: data_models.EncryptCredential,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
@@ -493,17 +493,17 @@ async def encrypt_credentials_and_store_in_connection(
 
 
 @app.post(
-    "/connection/generateJDBCconnectionString",
+    "/connection/generate_jdbc_connection_string",
     response_model=data_models.GeneratedJDBCConnectionString,
     tags=["Connections"],
 )
 async def generate_a_jdbc_connection_string(
-    connectionValues: data_models.GenerateJDBCConnectionString,
+    connection_values: data_models.GenerateJDBCConnectionString,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.generate_jdbc_connection_string(
-        connectionValues, current_user["username"]
+        connection_values, current_user["username"]
     )
     return return_msg
 
@@ -514,15 +514,15 @@ async def generate_a_jdbc_connection_string(
     tags=["Connections"],
 )
 async def search_connections(
-    searchValues: data_models.ConnectionSearch,
+    search_values: data_models.ConnectionSearch,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
-    return db_calls.search_connections(searchValues, current_user["username"])
+    return db_calls.search_connections(search_values, current_user["username"])
 
 
 @app.get(
-    "/connection/testConnection/{connection}",
+    "/connection/test_connection/{connection}",
     response_model=data_models.DefaultResultResponse,
     tags=["Connections"],
 )
@@ -580,23 +580,23 @@ async def add_discovered_import_tables(
     "/import/search", response_model=list[data_models.ImportTable], tags=["Imports"]
 )
 async def search_import_tables(
-    searchValues: data_models.ImportTableSearch,
+    search_values: data_models.ImportTableSearch,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
-    return db_calls.search_import_tables(searchValues, current_user["username"])
+    return db_calls.search_import_tables(search_values, current_user["username"])
 
 
 @app.post(
     "/import/table", response_model=data_models.DefaultResultResponse, tags=["Imports"]
 )
 async def multi_record_update_import_table(
-    bulkData: data_models.ImportTableBulkUpdate,
+    bulk_data: data_models.ImportTableBulkUpdate,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_update_import_table(
-        bulkData, current_user["username"]
+        bulk_data, current_user["username"]
     )
     return return_msg
 
@@ -605,12 +605,12 @@ async def multi_record_update_import_table(
     "/import/table", response_model=data_models.DefaultResultResponse, tags=["Imports"]
 )
 async def multi_record_delete_import_table(
-    bulkData: list[data_models.ImportTablePK],
+    bulk_data: list[data_models.ImportTablePK],
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_delete_import_table(
-        bulkData, current_user["username"]
+        bulk_data, current_user["username"]
     )
     return return_msg
 
@@ -649,10 +649,10 @@ async def get_import_table_details(
     database: str,
     table: str,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
-    includeColumns: bool = True,
+    include_columns: bool = True,
 ):
     return db_calls.get_import_table_details(
-        database=database, table=table, include_columns=includeColumns
+        database=database, table=table, include_columns=include_columns
     )
 
 
@@ -764,23 +764,23 @@ async def add_discovered_export_tables(
     "/export/search", response_model=list[data_models.ExportTable], tags=["Exports"]
 )
 async def search_export_tables(
-    searchValues: data_models.ExportTableSearch,
+    search_values: data_models.ExportTableSearch,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
-    return db_calls.search_export_tables(searchValues, current_user["username"])
+    return db_calls.search_export_tables(search_values, current_user["username"])
 
 
 @app.post(
     "/export/table", response_model=data_models.DefaultResultResponse, tags=["Exports"]
 )
 async def multi_record_update_export_table(
-    bulkData: data_models.ExportTableBulkUpdate,
+    bulk_data: data_models.ExportTableBulkUpdate,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_update_export_table(
-        bulkData, current_user["username"]
+        bulk_data, current_user["username"]
     )
     return return_msg
 
@@ -789,12 +789,12 @@ async def multi_record_update_export_table(
     "/export/table", response_model=data_models.DefaultResultResponse, tags=["Exports"]
 )
 async def multi_record_delete_export_table(
-    bulkData: list[data_models.ExportTablePK],
+    bulk_data: list[data_models.ExportTablePK],
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_delete_export_table(
-        bulkData, current_user["username"]
+        bulk_data, current_user["username"]
     )
     return return_msg
 
@@ -840,13 +840,13 @@ async def get_export_table_details(
     schema: str,
     table: str,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
-    includeColumns: bool = True,
+    include_columns: bool = True,
 ):
     return db_calls.get_export_table_details(
         connection=connection,
         schema=schema,
         table=table,
-        include_columns=includeColumns,
+        include_columns=include_columns,
     )
 
 
@@ -953,12 +953,12 @@ async def get_import_airflow_dags(
     tags=["Airflow"],
 )
 async def multi_record_update_import_airflow_dag(
-    bulkData: data_models.AirflowDAGBulkUpdate,
+    bulk_data: data_models.AirflowDAGBulkUpdate,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_update_import_airflow_dag(
-        bulkData, current_user["username"]
+        bulk_data, current_user["username"]
     )
     return return_msg
 
@@ -969,12 +969,12 @@ async def multi_record_update_import_airflow_dag(
     tags=["Airflow"],
 )
 async def multi_record_delete_import_airflow_dag(
-    bulkData: list[data_models.AirflowDAGPK],
+    bulk_data: list[data_models.AirflowDAGPK],
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_delete_import_airflow_dag(
-        bulkData, current_user["username"]
+        bulk_data, current_user["username"]
     )
     return return_msg
 
@@ -993,12 +993,12 @@ async def get_import_airflow_dag(
 @app.post("/airflow/dags/import/{dagname}", tags=["Airflow"])
 async def create_or_update_import_airflow_dag(
     dagname: str,
-    airflowDag: data_models.AirflowImportDAG,
+    airflow_dag: data_models.AirflowImportDAG,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.update_import_airflow_dag(
-        dagname, airflowDag, current_user["username"]
+        dagname, airflow_dag, current_user["username"]
     )
     return return_msg
 
@@ -1045,12 +1045,12 @@ async def get_export_airflow_dags(
     tags=["Airflow"],
 )
 async def multi_record_update_export_airflow_dag(
-    bulkData: data_models.AirflowDAGBulkUpdate,
+    bulk_data: data_models.AirflowDAGBulkUpdate,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_update_export_airflow_dag(
-        bulkData, current_user["username"]
+        bulk_data, current_user["username"]
     )
     return return_msg
 
@@ -1061,12 +1061,12 @@ async def multi_record_update_export_airflow_dag(
     tags=["Airflow"],
 )
 async def multi_record_delete_export_airflow_dag(
-    bulkData: list[data_models.AirflowDAGPK],
+    bulk_data: list[data_models.AirflowDAGPK],
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_delete_export_airflow_dag(
-        bulkData, current_user["username"]
+        bulk_data, current_user["username"]
     )
     return return_msg
 
@@ -1085,12 +1085,12 @@ async def get_export_airflow_dag(
 @app.post("/airflow/dags/export/{dagname}", tags=["Airflow"])
 async def create_or_update_export_airflow_dag(
     dagname: str,
-    airflowDag: data_models.AirflowExportDAG,
+    airflow_dag: data_models.AirflowExportDAG,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.update_export_airflow_dag(
-        dagname, airflowDag, current_user["username"]
+        dagname, airflow_dag, current_user["username"]
     )
     return return_msg
 
@@ -1137,12 +1137,12 @@ async def get_custom_airflow_dags(
     tags=["Airflow"],
 )
 async def multi_record_update_custom_airflow_dag(
-    bulkData: data_models.AirflowDAGBulkUpdate,
+    bulk_data: data_models.AirflowDAGBulkUpdate,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_update_custom_airflow_dag(
-        bulkData, current_user["username"]
+        bulk_data, current_user["username"]
     )
     return return_msg
 
@@ -1153,12 +1153,12 @@ async def multi_record_update_custom_airflow_dag(
     tags=["Airflow"],
 )
 async def multi_record_delete_custom_airflow_dag(
-    bulkData: list[data_models.AirflowDAGPK],
+    bulk_data: list[data_models.AirflowDAGPK],
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_delete_custom_airflow_dag(
-        bulkData, current_user["username"]
+        bulk_data, current_user["username"]
     )
     return return_msg
 
@@ -1177,12 +1177,12 @@ async def get_custom_airflow_dag(
 @app.post("/airflow/dags/custom/{dagname}", tags=["Airflow"])
 async def create_or_update_custom_airflow_dag(
     dagname: str,
-    airflowDag: data_models.AirflowCustomDAG,
+    airflow_dag: data_models.AirflowCustomDAG,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
     response: Response,
 ):
     return_msg, response.status_code = db_calls.update_custom_airflow_dag(
-        dagname, airflowDag, current_user["username"]
+        dagname, airflow_dag, current_user["username"]
     )
     return return_msg
 

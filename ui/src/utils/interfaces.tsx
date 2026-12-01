@@ -39,11 +39,11 @@ export type ConnectionNames = Pick<Schemas['Connection'], 'name'>
 export type Connections = Schemas['Connection']
 
 export type ConnectionSearchFilter = Required<
-  Pick<Schemas['ConnectionSearch'], 'name' | 'connectionString'>
+  Pick<Schemas['ConnectionSearch'], 'name' | 'connection_string'>
 >
 
 export interface UiConnectionSearchFilter extends ConnectionSearchFilter {
-  serverType: string | null
+  server_type: string | null
 }
 
 export type GenerateJDBCconnectionString =
@@ -61,18 +61,18 @@ export type ImportSearchFilter = Required<
     | 'connection'
     | 'database'
     | 'table'
-    | 'includeInAirflow'
-    | 'importPhaseType'
-    | 'etlPhaseType'
-    | 'importTool'
-    | 'etlEngine'
+    | 'include_in_airflow'
+    | 'import_phase_type'
+    | 'etl_phase_type'
+    | 'import_tool'
+    | 'etl_engine'
   >
 >
 
 export interface UiImportSearchFilter
-  extends Omit<ImportSearchFilter, 'includeInAirflow'> {
-  includeInAirflow: string | null
-  lastUpdateFromSource: string | null
+  extends Omit<ImportSearchFilter, 'include_in_airflow'> {
+  include_in_airflow: string | null
+  last_update_from_source: string | null
 }
 
 export type ImportDiscoverSearch = Schemas['DiscoverImportTableOptions']
@@ -88,48 +88,48 @@ export type ImportDiscoverTable = Schemas['DiscoverImportTable']
 export type DbTable = Schemas['ImportTable']
 
 export interface UiDbTable extends DbTable {
-  importPhaseTypeDisplay: string
-  etlPhaseTypeDisplay: string
-  importToolDisplay: string
-  etlEngineDisplay: string
+  import_phase_type_display: string
+  etl_phase_type_display: string
+  import_tool_display: string
+  etl_engine_display: string
 }
 
 export type Table = Schemas['ImportTableDetailsRead']
 
 type ImportTableEnumKeys =
-  | 'importPhaseType'
-  | 'etlPhaseType'
-  | 'importTool'
-  | 'etlEngine'
-  | 'validationMethod'
-  | 'validateSource'
-  | 'incrMode'
-  | 'incrValidationMethod'
-  | 'mergeCompactionMethod'
+  | 'import_phase_type'
+  | 'etl_phase_type'
+  | 'import_tool'
+  | 'etl_engine'
+  | 'validation_method'
+  | 'validate_source'
+  | 'incr_mode'
+  | 'incr_validation_method'
+  | 'merge_compaction_method'
 
 export interface UITable extends Omit<Table, ImportTableEnumKeys> {
-  importPhaseType: ImportType
-  etlPhaseType: EtlType
-  importTool: ImportTool
-  etlEngine: EtlEngine
-  validationMethod: ValidationMethod
-  validateSource: ValidateSource
-  incrMode: IncrMode
-  incrValidationMethod: IncrValidationMethod
-  mergeCompactionMethod: MergeCompactionMethod
+  import_phase_type: ImportType
+  etl_phase_type: EtlType
+  import_tool: ImportTool
+  etl_engine: EtlEngine
+  validation_method: ValidationMethod
+  validate_source: ValidateSource
+  incr_mode: IncrMode
+  incr_validation_method: IncrValidationMethod
+  merge_compaction_method: MergeCompactionMethod
 }
 
 export interface UITableWithoutEnum extends Omit<Table, ImportTableEnumKeys> {
   [key: string]: string | boolean | number | null | Columns[]
-  importPhaseType: string
-  etlPhaseType: string
-  importTool: string
-  etlEngine: string
-  validationMethod: string
-  validateSource: string
-  incrMode: string | null
-  incrValidationMethod: string
-  mergeCompactionMethod: string
+  import_phase_type: string
+  etl_phase_type: string
+  import_tool: string
+  etl_engine: string
+  validation_method: string
+  validate_source: string
+  incr_mode: string | null
+  incr_validation_method: string
+  merge_compaction_method: string
 }
 
 export type TableUpdate = ImportPKs & Schemas['ImportTableDetailsWrite']
@@ -138,12 +138,12 @@ export interface TableCreateWithoutEnum
   extends ImportPKs,
     Omit<
       Schemas['ImportTableDetailsWrite'],
-      'importPhaseType' | 'etlPhaseType' | 'importTool' | 'etlEngine'
+      'import_phase_type' | 'etl_phase_type' | 'import_tool' | 'etl_engine'
     > {
-  importPhaseType: string
-  etlPhaseType: string
-  importTool: string
-  etlEngine: string
+  import_phase_type: string
+  etl_phase_type: string
+  import_tool: string
+  etl_engine: string
 }
 
 export type TableCreate = TableUpdate
@@ -177,7 +177,7 @@ export interface Column<T> {
     | 'repairAndResetAndRenameAndCopy'
     | 'copyAndDelete'
     | 'testAndCopyAndEncryptAndDelete'
-  isLink?: 'connectionLink' | 'airflowLink'
+  isLink?: 'connectionLink' | 'airflow_link'
 }
 
 // Import table Columns, it is different on Export
@@ -227,40 +227,40 @@ export type ExportConnections = Schemas['ExportConnections']
 export type ExportCnTable = Schemas['ExportTable']
 
 export interface ExportCnTablesWithoutEnum
-  extends Omit<ExportCnTable, 'exportType' | 'exportTool'> {
-  exportType: string
-  exportTool: string
+  extends Omit<ExportCnTable, 'export_type' | 'export_tool'> {
+  export_type: string
+  export_tool: string
 }
 
 export interface UIExportCnTables extends ExportCnTablesWithoutEnum {
-  exportTypeDisplay: string
-  exportToolDisplay: string
+  export_type_display: string
+  export_tool_display: string
 }
 
 export type ExportSearchFilter = Required<
   Pick<
     Schemas['ExportTableSearch'],
     | 'connection'
-    | 'targetSchema'
-    | 'targetTable'
-    | 'includeInAirflow'
-    | 'exportType'
-    | 'exportTool'
+    | 'target_schema'
+    | 'target_table'
+    | 'include_in_airflow'
+    | 'export_type'
+    | 'export_tool'
   >
 >
 
 export interface UiExportSearchFilter
-  extends Omit<ExportSearchFilter, 'includeInAirflow'> {
-  includeInAirflow: string | null
-  lastUpdateFromHive: string | null
+  extends Omit<ExportSearchFilter, 'include_in_airflow'> {
+  include_in_airflow: string | null
+  last_update_from_hive: string | null
 }
 
 export type ExportDiscoverSearch = Schemas['DiscoverExportTableOptions']
 
 export interface UiExportDiscoverSearch
-  extends Omit<ExportDiscoverSearch, 'connection' | 'targetSchema'> {
+  extends Omit<ExportDiscoverSearch, 'connection' | 'target_schema'> {
   connection: string | null // required in search, null for input handling
-  targetSchema: string | null // required in search, null for input handling
+  target_schema: string | null // required in search, null for input handling
 }
 
 export type ExportDiscoverTable = Schemas['DiscoverExportTable']
@@ -270,24 +270,24 @@ export type ExportTable = Schemas['ExportTableDetailsRead']
 export type ExportColumns = Schemas['ExportTableColumnsRead']
 
 type ExportTableEnumKeys =
-  | 'exportType'
-  | 'exportTool'
-  | 'validationMethod'
-  | 'incrValidationMethod'
+  | 'export_type'
+  | 'export_tool'
+  | 'validation_method'
+  | 'incr_validation_method'
 
 export interface UIExportTable extends Omit<ExportTable, ExportTableEnumKeys> {
-  exportType: ExportType
-  exportTool: ExportTool
-  validationMethod: ExportValidationMethod | null
-  incrValidationMethod: ExportIncrValidationMethod | null
+  export_type: ExportType
+  export_tool: ExportTool
+  validation_method: ExportValidationMethod | null
+  incr_validation_method: ExportIncrValidationMethod | null
 }
 
 export interface ExportTableCreateWithoutEnum
   extends Omit<ExportTable, ExportTableEnumKeys> {
-  exportType: string
-  exportTool: string
-  validationMethod: string | null
-  incrValidationMethod: string | null
+  export_type: string
+  export_tool: string
+  validation_method: string | null
+  incr_validation_method: string | null
 }
 
 export interface UIExportTableWithoutEnum extends ExportTableCreateWithoutEnum {
@@ -302,8 +302,8 @@ export type BulkUpdateExportTables = Schemas['ExportTableBulkUpdate']
 
 export interface UiAirflowsSearchFilter {
   name: string | null
-  scheduleInterval: string | null
-  autoRegenerateDag: string | null
+  schedule_interval: string | null
+  auto_regenerate_dag: string | null
 }
 
 export type BaseAirflowsData = Schemas['AirflowCustomDAGs']
@@ -313,19 +313,19 @@ export type AirflowsData = Schemas['AirflowAllDAGs']
 export type AirflowsImportData = Schemas['AirflowImportDAGs']
 
 export interface UiAirflowsImportData extends AirflowsImportData {
-  autoRegenerateDagDisplay: string
+  auto_regenerate_dag_display: string
 }
 
 export type AirflowsExportData = Schemas['AirflowExportDAGs']
 
 export interface UiAirflowsExportData extends AirflowsExportData {
-  autoRegenerateDagDisplay: string
+  auto_regenerate_dag_display: string
 }
 
 export type AirflowsCustomData = BaseAirflowsData
 
 export interface UiAirflowsCustomData extends AirflowsCustomData {
-  autoRegenerateDagDisplay: string
+  auto_regenerate_dag_display: string
 }
 
 export type AirflowWithDynamicKeys<T> = T & {

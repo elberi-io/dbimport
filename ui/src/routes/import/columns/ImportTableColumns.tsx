@@ -41,25 +41,25 @@ function TableColumns() {
 
   const columns: Column<Columns>[] = useMemo(
     () => [
-      { header: 'Column Name', accessor: 'columnName' },
-      { header: 'Column Order', accessor: 'columnOrder' },
-      { header: 'Source Column Name', accessor: 'sourceColumnName' },
-      { header: 'Column Type', accessor: 'columnType' },
-      { header: 'Source Column Type', accessor: 'sourceColumnType' },
-      { header: 'Column Name Override', accessor: 'columnNameOverride' },
-      { header: 'Column Type Override', accessor: 'columnTypeOverride' },
-      { header: 'Sqoop Column Type', accessor: 'sqoopColumnType' },
+      { header: 'Column Name', accessor: 'column_name' },
+      { header: 'Column Order', accessor: 'column_order' },
+      { header: 'Source Column Name', accessor: 'source_column_name' },
+      { header: 'Column Type', accessor: 'column_type' },
+      { header: 'Source Column Type', accessor: 'source_column_type' },
+      { header: 'Column Name Override', accessor: 'column_name_override' },
+      { header: 'Column Type Override', accessor: 'column_type_override' },
+      { header: 'Sqoop Column Type', accessor: 'sqoop_column_type' },
       {
         header: 'Sqoop Column Type Override',
-        accessor: 'sqoopColumnTypeOverride'
+        accessor: 'sqoop_column_type_override'
       },
-      { header: 'Force String', accessor: 'forceString' },
-      { header: 'Include in Import', accessor: 'includeInImport' },
-      { header: 'Source Primary Key', accessor: 'sourcePrimaryKey' },
-      { header: 'Last update from source', accessor: 'lastUpdateFromSource' },
+      { header: 'Force String', accessor: 'force_string' },
+      { header: 'Include in Import', accessor: 'include_in_import' },
+      { header: 'Source Primary Key', accessor: 'source_primary_key' },
+      { header: 'Last update from source', accessor: 'last_update_from_source' },
       { header: 'Comment', accessor: 'comment' },
-      { header: 'Operator notes', accessor: 'operatorNotes' },
-      { header: 'Anonymization Function', accessor: 'anonymizationFunction' }
+      { header: 'Operator notes', accessor: 'operator_notes' },
+      { header: 'Anonymization Function', accessor: 'anonymization_function' }
     ],
     []
   )

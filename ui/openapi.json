@@ -67,13 +67,13 @@
         }
       }
     },
-    "/users/createUser": {
+    "/users/create_user": {
       "post": {
         "tags": [
           "Credentials"
         ],
         "summary": "Create A User",
-        "operationId": "create_a_user_users_createUser_post",
+        "operationId": "create_a_user_users_create_user_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -158,13 +158,13 @@
         }
       }
     },
-    "/users/{user}/changePassword": {
+    "/users/{user}/change_password": {
       "post": {
         "tags": [
           "Credentials"
         ],
         "summary": "Change The User Password",
-        "operationId": "change_the_user_password_users__user__changePassword_post",
+        "operationId": "change_the_user_password_users__user__change_password_post",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -325,13 +325,13 @@
         }
       }
     },
-    "/config/getJDBCdrivers": {
+    "/config/get_jdbc_drivers": {
       "get": {
         "tags": [
           "Configuration"
         ],
         "summary": "Get All Configured Jdbc Drivers",
-        "operationId": "get_all_configured_jdbc_drivers_config_getJDBCdrivers_get",
+        "operationId": "get_all_configured_jdbc_drivers_config_get_jdbc_drivers_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -349,13 +349,13 @@
         ]
       }
     },
-    "/config/updateJDBCdriver": {
+    "/config/update_jdbc_driver": {
       "post": {
         "tags": [
           "Configuration"
         ],
         "summary": "Change Configuration For Jdbc Drivers",
-        "operationId": "change_configuration_for_jdbc_drivers_config_updateJDBCdriver_post",
+        "operationId": "change_configuration_for_jdbc_drivers_config_update_jdbc_driver_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -393,13 +393,13 @@
         ]
       }
     },
-    "/config/getConfig": {
+    "/config/get_config": {
       "get": {
         "tags": [
           "Configuration"
         ],
         "summary": "Get Global Configuration",
-        "operationId": "get_global_configuration_config_getConfig_get",
+        "operationId": "get_global_configuration_config_get_config_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -419,13 +419,13 @@
         ]
       }
     },
-    "/config/updateConfig": {
+    "/config/update_config": {
       "post": {
         "tags": [
           "Configuration"
         ],
         "summary": "Update Global Configuration",
-        "operationId": "update_global_configuration_config_updateConfig_post",
+        "operationId": "update_global_configuration_config_update_config_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -477,13 +477,13 @@
         ],
         "parameters": [
           {
-            "name": "listOnlyName",
+            "name": "list_only_name",
             "in": "query",
             "required": false,
             "schema": {
               "type": "boolean",
               "default": false,
-              "title": "Listonlyname"
+              "title": "List Only Name"
             }
           }
         ],
@@ -647,13 +647,13 @@
         }
       }
     },
-    "/connection/encryptCredentials": {
+    "/connection/encrypt_credentials": {
       "post": {
         "tags": [
           "Connections"
         ],
         "summary": "Encrypt Credentials And Store In Connection",
-        "operationId": "encrypt_credentials_and_store_in_connection_connection_encryptCredentials_post",
+        "operationId": "encrypt_credentials_and_store_in_connection_connection_encrypt_credentials_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -693,13 +693,13 @@
         ]
       }
     },
-    "/connection/generateJDBCconnectionString": {
+    "/connection/generate_jdbc_connection_string": {
       "post": {
         "tags": [
           "Connections"
         ],
         "summary": "Generate A Jdbc Connection String",
-        "operationId": "generate_a_jdbc_connection_string_connection_generateJDBCconnectionString_post",
+        "operationId": "generate_a_jdbc_connection_string_connection_generate_jdbc_connection_string_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -789,13 +789,13 @@
         ]
       }
     },
-    "/connection/testConnection/{connection}": {
+    "/connection/test_connection/{connection}": {
       "get": {
         "tags": [
           "Connections"
         ],
         "summary": "Test A Connection",
-        "operationId": "test_a_connection_connection_testConnection__connection__get",
+        "operationId": "test_a_connection_connection_test_connection__connection__get",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -1075,7 +1075,7 @@
                   "$ref": "#/components/schemas/ImportTablePK"
                 },
                 "type": "array",
-                "title": "Bulkdata"
+                "title": "Bulk Data"
               }
             }
           },
@@ -1244,13 +1244,13 @@
             }
           },
           {
-            "name": "includeColumns",
+            "name": "include_columns",
             "in": "query",
             "required": false,
             "schema": {
               "type": "boolean",
               "default": true,
-              "title": "Includecolumns"
+              "title": "Include Columns"
             }
           }
         ],
@@ -1743,7 +1743,7 @@
                   "$ref": "#/components/schemas/ExportTablePK"
                 },
                 "type": "array",
-                "title": "Bulkdata"
+                "title": "Bulk Data"
               }
             }
           },
@@ -1930,13 +1930,13 @@
             }
           },
           {
-            "name": "includeColumns",
+            "name": "include_columns",
             "in": "query",
             "required": false,
             "schema": {
               "type": "boolean",
               "default": true,
-              "title": "Includecolumns"
+              "title": "Include Columns"
             }
           }
         ],
@@ -2388,7 +2388,7 @@
                   "$ref": "#/components/schemas/AirflowDAGPK"
                 },
                 "type": "array",
-                "title": "Bulkdata"
+                "title": "Bulk Data"
               }
             }
           },
@@ -2707,7 +2707,7 @@
                   "$ref": "#/components/schemas/AirflowDAGPK"
                 },
                 "type": "array",
-                "title": "Bulkdata"
+                "title": "Bulk Data"
               }
             }
           },
@@ -3026,7 +3026,7 @@
                   "$ref": "#/components/schemas/AirflowDAGPK"
                 },
                 "type": "array",
-                "title": "Bulkdata"
+                "title": "Bulk Data"
               }
             }
           },
@@ -3271,7 +3271,7 @@
             "type": "string",
             "title": "Type"
           },
-          "scheduleInterval": {
+          "schedule_interval": {
             "anyOf": [
               {
                 "type": "string"
@@ -3280,19 +3280,20 @@
                 "type": "null"
               }
             ],
-            "title": "Scheduleinterval"
+            "title": "Schedule Interval"
           },
-          "autoRegenerateDag": {
+          "auto_regenerate_dag": {
             "type": "boolean",
-            "title": "Autoregeneratedag"
+            "title": "Auto Regenerate Dag"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
           "type",
-          "scheduleInterval",
-          "autoRegenerateDag"
+          "schedule_interval",
+          "auto_regenerate_dag"
         ],
         "title": "AirflowAllDAGs"
       },
@@ -3302,7 +3303,7 @@
             "type": "string",
             "title": "Name"
           },
-          "scheduleInterval": {
+          "schedule_interval": {
             "anyOf": [
               {
                 "type": "string"
@@ -3311,7 +3312,7 @@
                 "type": "null"
               }
             ],
-            "title": "Scheduleinterval"
+            "title": "Schedule Interval"
           },
           "retries": {
             "anyOf": [
@@ -3324,7 +3325,7 @@
             ],
             "title": "Retries"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -3333,9 +3334,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "applicationNotes": {
+          "application_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -3344,9 +3345,9 @@
                 "type": "null"
               }
             ],
-            "title": "Applicationnotes"
+            "title": "Application Notes"
           },
-          "airflowNotes": {
+          "airflow_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -3355,9 +3356,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflownotes"
+            "title": "Airflow Notes"
           },
-          "autoRegenerateDag": {
+          "auto_regenerate_dag": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -3366,9 +3367,9 @@
                 "type": "null"
               }
             ],
-            "title": "Autoregeneratedag"
+            "title": "Auto Regenerate Dag"
           },
-          "sudoUser": {
+          "sudo_user": {
             "anyOf": [
               {
                 "type": "string"
@@ -3377,7 +3378,7 @@
                 "type": "null"
               }
             ],
-            "title": "Sudouser"
+            "title": "Sudo User"
           },
           "timezone": {
             "anyOf": [
@@ -3401,7 +3402,7 @@
             ],
             "title": "Email"
           },
-          "emailOnFailure": {
+          "email_on_failure": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -3410,9 +3411,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonfailure"
+            "title": "Email On Failure"
           },
-          "emailOnRetries": {
+          "email_on_retries": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -3421,7 +3422,7 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonretries"
+            "title": "Email On Retries"
           },
           "tags": {
             "anyOf": [
@@ -3434,7 +3435,7 @@
             ],
             "title": "Tags"
           },
-          "slaWarningTime": {
+          "sla_warning_time": {
             "anyOf": [
               {
                 "type": "string"
@@ -3443,9 +3444,9 @@
                 "type": "null"
               }
             ],
-            "title": "Slawarningtime"
+            "title": "Sla Warning Time"
           },
-          "retryExponentialBackoff": {
+          "retry_exponential_backoff": {
             "anyOf": [
               {
                 "type": "integer"
@@ -3454,7 +3455,7 @@
                 "type": "null"
               }
             ],
-            "title": "Retryexponentialbackoff"
+            "title": "Retry Exponential Backoff"
           },
           "concurrency": {
             "anyOf": [
@@ -3467,7 +3468,7 @@
             ],
             "title": "Concurrency"
           },
-          "airflowLink": {
+          "airflow_link": {
             "anyOf": [
               {
                 "type": "string"
@@ -3476,7 +3477,7 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowlink"
+            "title": "Airflow Link"
           },
           "tasks": {
             "items": {
@@ -3487,6 +3488,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -3499,7 +3501,7 @@
             "type": "string",
             "title": "Name"
           },
-          "scheduleInterval": {
+          "schedule_interval": {
             "anyOf": [
               {
                 "type": "string"
@@ -3508,7 +3510,7 @@
                 "type": "null"
               }
             ],
-            "title": "Scheduleinterval"
+            "title": "Schedule Interval"
           },
           "retries": {
             "anyOf": [
@@ -3521,7 +3523,7 @@
             ],
             "title": "Retries"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -3530,9 +3532,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "applicationNotes": {
+          "application_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -3541,9 +3543,9 @@
                 "type": "null"
               }
             ],
-            "title": "Applicationnotes"
+            "title": "Application Notes"
           },
-          "airflowNotes": {
+          "airflow_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -3552,9 +3554,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflownotes"
+            "title": "Airflow Notes"
           },
-          "autoRegenerateDag": {
+          "auto_regenerate_dag": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -3563,9 +3565,9 @@
                 "type": "null"
               }
             ],
-            "title": "Autoregeneratedag"
+            "title": "Auto Regenerate Dag"
           },
-          "sudoUser": {
+          "sudo_user": {
             "anyOf": [
               {
                 "type": "string"
@@ -3574,7 +3576,7 @@
                 "type": "null"
               }
             ],
-            "title": "Sudouser"
+            "title": "Sudo User"
           },
           "timezone": {
             "anyOf": [
@@ -3598,7 +3600,7 @@
             ],
             "title": "Email"
           },
-          "emailOnFailure": {
+          "email_on_failure": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -3607,9 +3609,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonfailure"
+            "title": "Email On Failure"
           },
-          "emailOnRetries": {
+          "email_on_retries": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -3618,7 +3620,7 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonretries"
+            "title": "Email On Retries"
           },
           "tags": {
             "anyOf": [
@@ -3631,7 +3633,7 @@
             ],
             "title": "Tags"
           },
-          "slaWarningTime": {
+          "sla_warning_time": {
             "anyOf": [
               {
                 "type": "string"
@@ -3640,9 +3642,9 @@
                 "type": "null"
               }
             ],
-            "title": "Slawarningtime"
+            "title": "Sla Warning Time"
           },
-          "retryExponentialBackoff": {
+          "retry_exponential_backoff": {
             "anyOf": [
               {
                 "type": "integer"
@@ -3651,7 +3653,7 @@
                 "type": "null"
               }
             ],
-            "title": "Retryexponentialbackoff"
+            "title": "Retry Exponential Backoff"
           },
           "concurrency": {
             "anyOf": [
@@ -3664,7 +3666,7 @@
             ],
             "title": "Concurrency"
           },
-          "airflowLink": {
+          "airflow_link": {
             "anyOf": [
               {
                 "type": "string"
@@ -3673,7 +3675,7 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowlink"
+            "title": "Airflow Link"
           },
           "tasks": {
             "items": {
@@ -3684,25 +3686,26 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "scheduleInterval",
+          "schedule_interval",
           "retries",
-          "operatorNotes",
-          "applicationNotes",
-          "airflowNotes",
-          "autoRegenerateDag",
-          "sudoUser",
+          "operator_notes",
+          "application_notes",
+          "airflow_notes",
+          "auto_regenerate_dag",
+          "sudo_user",
           "timezone",
           "email",
-          "emailOnFailure",
-          "emailOnRetries",
+          "email_on_failure",
+          "email_on_retries",
           "tags",
-          "slaWarningTime",
-          "retryExponentialBackoff",
+          "sla_warning_time",
+          "retry_exponential_backoff",
           "concurrency",
-          "airflowLink",
+          "airflow_link",
           "tasks"
         ],
         "title": "AirflowCustomDAG"
@@ -3713,7 +3716,7 @@
             "type": "string",
             "title": "Name"
           },
-          "scheduleInterval": {
+          "schedule_interval": {
             "anyOf": [
               {
                 "type": "string"
@@ -3722,13 +3725,13 @@
                 "type": "null"
               }
             ],
-            "title": "Scheduleinterval"
+            "title": "Schedule Interval"
           },
-          "autoRegenerateDag": {
+          "auto_regenerate_dag": {
             "type": "boolean",
-            "title": "Autoregeneratedag"
+            "title": "Auto Regenerate Dag"
           },
-          "airflowLink": {
+          "airflow_link": {
             "anyOf": [
               {
                 "type": "string"
@@ -3737,9 +3740,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowlink"
+            "title": "Airflow Link"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -3748,7 +3751,7 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
           "timezone": {
             "anyOf": [
@@ -3772,7 +3775,7 @@
             ],
             "title": "Email"
           },
-          "emailOnFailure": {
+          "email_on_failure": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -3781,9 +3784,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonfailure"
+            "title": "Email On Failure"
           },
-          "emailOnRetries": {
+          "email_on_retries": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -3792,9 +3795,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonretries"
+            "title": "Email On Retries"
           },
-          "slaWarningTime": {
+          "sla_warning_time": {
             "anyOf": [
               {
                 "type": "string"
@@ -3803,7 +3806,7 @@
                 "type": "null"
               }
             ],
-            "title": "Slawarningtime"
+            "title": "Sla Warning Time"
           },
           "concurrency": {
             "anyOf": [
@@ -3817,25 +3820,26 @@
             "title": "Concurrency"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "scheduleInterval",
-          "autoRegenerateDag",
-          "airflowLink",
-          "operatorNotes",
+          "schedule_interval",
+          "auto_regenerate_dag",
+          "airflow_link",
+          "operator_notes",
           "timezone",
           "email",
-          "emailOnFailure",
-          "emailOnRetries",
-          "slaWarningTime",
+          "email_on_failure",
+          "email_on_retries",
+          "sla_warning_time",
           "concurrency"
         ],
         "title": "AirflowCustomDAGs"
       },
       "AirflowDAGBulkUpdate": {
         "properties": {
-          "scheduleInterval": {
+          "schedule_interval": {
             "anyOf": [
               {
                 "type": "string"
@@ -3844,9 +3848,9 @@
                 "type": "null"
               }
             ],
-            "title": "Scheduleinterval"
+            "title": "Schedule Interval"
           },
-          "autoRegenerateDag": {
+          "auto_regenerate_dag": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -3855,9 +3859,9 @@
                 "type": "null"
               }
             ],
-            "title": "Autoregeneratedag"
+            "title": "Auto Regenerate Dag"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -3866,9 +3870,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "sudoUser": {
+          "sudo_user": {
             "anyOf": [
               {
                 "type": "string"
@@ -3877,7 +3881,7 @@
                 "type": "null"
               }
             ],
-            "title": "Sudouser"
+            "title": "Sudo User"
           },
           "timezone": {
             "anyOf": [
@@ -3901,7 +3905,7 @@
             ],
             "title": "Email"
           },
-          "emailOnFailure": {
+          "email_on_failure": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -3910,9 +3914,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonfailure"
+            "title": "Email On Failure"
           },
-          "emailOnRetries": {
+          "email_on_retries": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -3921,9 +3925,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonretries"
+            "title": "Email On Retries"
           },
-          "slaWarningTime": {
+          "sla_warning_time": {
             "anyOf": [
               {
                 "type": "string"
@@ -3932,7 +3936,7 @@
                 "type": "null"
               }
             ],
-            "title": "Slawarningtime"
+            "title": "Sla Warning Time"
           },
           "concurrency": {
             "anyOf": [
@@ -3953,6 +3957,7 @@
             "title": "Dags"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "dags"
@@ -3966,6 +3971,7 @@
             "title": "Name"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -3978,7 +3984,7 @@
             "type": "string",
             "title": "Name"
           },
-          "scheduleInterval": {
+          "schedule_interval": {
             "anyOf": [
               {
                 "type": "string"
@@ -3987,9 +3993,9 @@
                 "type": "null"
               }
             ],
-            "title": "Scheduleinterval"
+            "title": "Schedule Interval"
           },
-          "filterConnection": {
+          "filter_connection": {
             "anyOf": [
               {
                 "type": "string"
@@ -3998,9 +4004,9 @@
                 "type": "null"
               }
             ],
-            "title": "Filterconnection"
+            "title": "Filter Connection"
           },
-          "filterTargetSchema": {
+          "filter_target_schema": {
             "anyOf": [
               {
                 "type": "string"
@@ -4009,9 +4015,9 @@
                 "type": "null"
               }
             ],
-            "title": "Filtertargetschema"
+            "title": "Filter Target Schema"
           },
-          "filterTargetTable": {
+          "filter_target_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -4020,7 +4026,7 @@
                 "type": "null"
               }
             ],
-            "title": "Filtertargettable"
+            "title": "Filter Target Table"
           },
           "retries": {
             "anyOf": [
@@ -4033,7 +4039,7 @@
             ],
             "title": "Retries"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -4042,9 +4048,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "applicationNotes": {
+          "application_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -4053,9 +4059,9 @@
                 "type": "null"
               }
             ],
-            "title": "Applicationnotes"
+            "title": "Application Notes"
           },
-          "autoRegenerateDag": {
+          "auto_regenerate_dag": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4064,9 +4070,9 @@
                 "type": "null"
               }
             ],
-            "title": "Autoregeneratedag"
+            "title": "Auto Regenerate Dag"
           },
-          "airflowNotes": {
+          "airflow_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -4075,9 +4081,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflownotes"
+            "title": "Airflow Notes"
           },
-          "sudoUser": {
+          "sudo_user": {
             "anyOf": [
               {
                 "type": "string"
@@ -4086,7 +4092,7 @@
                 "type": "null"
               }
             ],
-            "title": "Sudouser"
+            "title": "Sudo User"
           },
           "timezone": {
             "anyOf": [
@@ -4110,7 +4116,7 @@
             ],
             "title": "Email"
           },
-          "emailOnFailure": {
+          "email_on_failure": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4119,9 +4125,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonfailure"
+            "title": "Email On Failure"
           },
-          "emailOnRetries": {
+          "email_on_retries": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4130,7 +4136,7 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonretries"
+            "title": "Email On Retries"
           },
           "tags": {
             "anyOf": [
@@ -4143,7 +4149,7 @@
             ],
             "title": "Tags"
           },
-          "slaWarningTime": {
+          "sla_warning_time": {
             "anyOf": [
               {
                 "type": "string"
@@ -4152,9 +4158,9 @@
                 "type": "null"
               }
             ],
-            "title": "Slawarningtime"
+            "title": "Sla Warning Time"
           },
-          "retryExponentialBackoff": {
+          "retry_exponential_backoff": {
             "anyOf": [
               {
                 "type": "integer"
@@ -4163,7 +4169,7 @@
                 "type": "null"
               }
             ],
-            "title": "Retryexponentialbackoff"
+            "title": "Retry Exponential Backoff"
           },
           "concurrency": {
             "anyOf": [
@@ -4176,7 +4182,7 @@
             ],
             "title": "Concurrency"
           },
-          "airflowLink": {
+          "airflow_link": {
             "anyOf": [
               {
                 "type": "string"
@@ -4185,7 +4191,7 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowlink"
+            "title": "Airflow Link"
           },
           "tasks": {
             "items": {
@@ -4196,6 +4202,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -4208,7 +4215,7 @@
             "type": "string",
             "title": "Name"
           },
-          "scheduleInterval": {
+          "schedule_interval": {
             "anyOf": [
               {
                 "type": "string"
@@ -4217,9 +4224,9 @@
                 "type": "null"
               }
             ],
-            "title": "Scheduleinterval"
+            "title": "Schedule Interval"
           },
-          "filterConnection": {
+          "filter_connection": {
             "anyOf": [
               {
                 "type": "string"
@@ -4228,9 +4235,9 @@
                 "type": "null"
               }
             ],
-            "title": "Filterconnection"
+            "title": "Filter Connection"
           },
-          "filterTargetSchema": {
+          "filter_target_schema": {
             "anyOf": [
               {
                 "type": "string"
@@ -4239,9 +4246,9 @@
                 "type": "null"
               }
             ],
-            "title": "Filtertargetschema"
+            "title": "Filter Target Schema"
           },
-          "filterTargetTable": {
+          "filter_target_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -4250,7 +4257,7 @@
                 "type": "null"
               }
             ],
-            "title": "Filtertargettable"
+            "title": "Filter Target Table"
           },
           "retries": {
             "anyOf": [
@@ -4263,7 +4270,7 @@
             ],
             "title": "Retries"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -4272,9 +4279,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "applicationNotes": {
+          "application_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -4283,9 +4290,9 @@
                 "type": "null"
               }
             ],
-            "title": "Applicationnotes"
+            "title": "Application Notes"
           },
-          "autoRegenerateDag": {
+          "auto_regenerate_dag": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4294,9 +4301,9 @@
                 "type": "null"
               }
             ],
-            "title": "Autoregeneratedag"
+            "title": "Auto Regenerate Dag"
           },
-          "airflowNotes": {
+          "airflow_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -4305,9 +4312,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflownotes"
+            "title": "Airflow Notes"
           },
-          "sudoUser": {
+          "sudo_user": {
             "anyOf": [
               {
                 "type": "string"
@@ -4316,7 +4323,7 @@
                 "type": "null"
               }
             ],
-            "title": "Sudouser"
+            "title": "Sudo User"
           },
           "timezone": {
             "anyOf": [
@@ -4340,7 +4347,7 @@
             ],
             "title": "Email"
           },
-          "emailOnFailure": {
+          "email_on_failure": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4349,9 +4356,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonfailure"
+            "title": "Email On Failure"
           },
-          "emailOnRetries": {
+          "email_on_retries": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4360,7 +4367,7 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonretries"
+            "title": "Email On Retries"
           },
           "tags": {
             "anyOf": [
@@ -4373,7 +4380,7 @@
             ],
             "title": "Tags"
           },
-          "slaWarningTime": {
+          "sla_warning_time": {
             "anyOf": [
               {
                 "type": "string"
@@ -4382,9 +4389,9 @@
                 "type": "null"
               }
             ],
-            "title": "Slawarningtime"
+            "title": "Sla Warning Time"
           },
-          "retryExponentialBackoff": {
+          "retry_exponential_backoff": {
             "anyOf": [
               {
                 "type": "integer"
@@ -4393,7 +4400,7 @@
                 "type": "null"
               }
             ],
-            "title": "Retryexponentialbackoff"
+            "title": "Retry Exponential Backoff"
           },
           "concurrency": {
             "anyOf": [
@@ -4406,7 +4413,7 @@
             ],
             "title": "Concurrency"
           },
-          "airflowLink": {
+          "airflow_link": {
             "anyOf": [
               {
                 "type": "string"
@@ -4415,7 +4422,7 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowlink"
+            "title": "Airflow Link"
           },
           "tasks": {
             "items": {
@@ -4426,28 +4433,29 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "scheduleInterval",
-          "filterConnection",
-          "filterTargetSchema",
-          "filterTargetTable",
+          "schedule_interval",
+          "filter_connection",
+          "filter_target_schema",
+          "filter_target_table",
           "retries",
-          "operatorNotes",
-          "applicationNotes",
-          "autoRegenerateDag",
-          "airflowNotes",
-          "sudoUser",
+          "operator_notes",
+          "application_notes",
+          "auto_regenerate_dag",
+          "airflow_notes",
+          "sudo_user",
           "timezone",
           "email",
-          "emailOnFailure",
-          "emailOnRetries",
+          "email_on_failure",
+          "email_on_retries",
           "tags",
-          "slaWarningTime",
-          "retryExponentialBackoff",
+          "sla_warning_time",
+          "retry_exponential_backoff",
           "concurrency",
-          "airflowLink",
+          "airflow_link",
           "tasks"
         ],
         "title": "AirflowExportDAG"
@@ -4458,7 +4466,7 @@
             "type": "string",
             "title": "Name"
           },
-          "filterConnection": {
+          "filter_connection": {
             "anyOf": [
               {
                 "type": "string"
@@ -4467,9 +4475,9 @@
                 "type": "null"
               }
             ],
-            "title": "Filterconnection"
+            "title": "Filter Connection"
           },
-          "filterTargetSchema": {
+          "filter_target_schema": {
             "anyOf": [
               {
                 "type": "string"
@@ -4478,9 +4486,9 @@
                 "type": "null"
               }
             ],
-            "title": "Filtertargetschema"
+            "title": "Filter Target Schema"
           },
-          "filterTargetTable": {
+          "filter_target_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -4489,9 +4497,9 @@
                 "type": "null"
               }
             ],
-            "title": "Filtertargettable"
+            "title": "Filter Target Table"
           },
-          "scheduleInterval": {
+          "schedule_interval": {
             "anyOf": [
               {
                 "type": "string"
@@ -4500,13 +4508,13 @@
                 "type": "null"
               }
             ],
-            "title": "Scheduleinterval"
+            "title": "Schedule Interval"
           },
-          "autoRegenerateDag": {
+          "auto_regenerate_dag": {
             "type": "boolean",
-            "title": "Autoregeneratedag"
+            "title": "Auto Regenerate Dag"
           },
-          "airflowLink": {
+          "airflow_link": {
             "anyOf": [
               {
                 "type": "string"
@@ -4515,9 +4523,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowlink"
+            "title": "Airflow Link"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -4526,7 +4534,7 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
           "timezone": {
             "anyOf": [
@@ -4550,7 +4558,7 @@
             ],
             "title": "Email"
           },
-          "emailOnFailure": {
+          "email_on_failure": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4559,9 +4567,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonfailure"
+            "title": "Email On Failure"
           },
-          "emailOnRetries": {
+          "email_on_retries": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4570,9 +4578,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonretries"
+            "title": "Email On Retries"
           },
-          "slaWarningTime": {
+          "sla_warning_time": {
             "anyOf": [
               {
                 "type": "string"
@@ -4581,7 +4589,7 @@
                 "type": "null"
               }
             ],
-            "title": "Slawarningtime"
+            "title": "Sla Warning Time"
           },
           "concurrency": {
             "anyOf": [
@@ -4595,21 +4603,22 @@
             "title": "Concurrency"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "filterConnection",
-          "filterTargetSchema",
-          "filterTargetTable",
-          "scheduleInterval",
-          "autoRegenerateDag",
-          "airflowLink",
-          "operatorNotes",
+          "filter_connection",
+          "filter_target_schema",
+          "filter_target_table",
+          "schedule_interval",
+          "auto_regenerate_dag",
+          "airflow_link",
+          "operator_notes",
           "timezone",
           "email",
-          "emailOnFailure",
-          "emailOnRetries",
-          "slaWarningTime",
+          "email_on_failure",
+          "email_on_retries",
+          "sla_warning_time",
           "concurrency"
         ],
         "title": "AirflowExportDAGs"
@@ -4620,7 +4629,7 @@
             "type": "string",
             "title": "Name"
           },
-          "scheduleInterval": {
+          "schedule_interval": {
             "anyOf": [
               {
                 "type": "string"
@@ -4629,9 +4638,9 @@
                 "type": "null"
               }
             ],
-            "title": "Scheduleinterval"
+            "title": "Schedule Interval"
           },
-          "filterTable": {
+          "filter_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -4640,9 +4649,9 @@
                 "type": "null"
               }
             ],
-            "title": "Filtertable"
+            "title": "Filter Table"
           },
-          "finishAllStage1First": {
+          "finish_all_stage1_first": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4651,9 +4660,9 @@
                 "type": "null"
               }
             ],
-            "title": "Finishallstage1First"
+            "title": "Finish All Stage1 First"
           },
-          "runImportAndEtlSeparate": {
+          "run_import_and_etl_separate": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4662,7 +4671,7 @@
                 "type": "null"
               }
             ],
-            "title": "Runimportandetlseparate"
+            "title": "Run Import And Etl Separate"
           },
           "retries": {
             "anyOf": [
@@ -4675,7 +4684,7 @@
             ],
             "title": "Retries"
           },
-          "retriesStage1": {
+          "retries_stage1": {
             "anyOf": [
               {
                 "type": "integer"
@@ -4684,9 +4693,9 @@
                 "type": "null"
               }
             ],
-            "title": "Retriesstage1"
+            "title": "Retries Stage1"
           },
-          "retriesStage2": {
+          "retries_stage2": {
             "anyOf": [
               {
                 "type": "integer"
@@ -4695,9 +4704,9 @@
                 "type": "null"
               }
             ],
-            "title": "Retriesstage2"
+            "title": "Retries Stage2"
           },
-          "poolStage1": {
+          "pool_stage1": {
             "anyOf": [
               {
                 "type": "string"
@@ -4706,9 +4715,9 @@
                 "type": "null"
               }
             ],
-            "title": "Poolstage1"
+            "title": "Pool Stage1"
           },
-          "poolStage2": {
+          "pool_stage2": {
             "anyOf": [
               {
                 "type": "string"
@@ -4717,9 +4726,9 @@
                 "type": "null"
               }
             ],
-            "title": "Poolstage2"
+            "title": "Pool Stage2"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -4728,9 +4737,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "applicationNotes": {
+          "application_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -4739,9 +4748,9 @@
                 "type": "null"
               }
             ],
-            "title": "Applicationnotes"
+            "title": "Application Notes"
           },
-          "autoRegenerateDag": {
+          "auto_regenerate_dag": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4750,9 +4759,9 @@
                 "type": "null"
               }
             ],
-            "title": "Autoregeneratedag"
+            "title": "Auto Regenerate Dag"
           },
-          "airflowNotes": {
+          "airflow_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -4761,9 +4770,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflownotes"
+            "title": "Airflow Notes"
           },
-          "sudoUser": {
+          "sudo_user": {
             "anyOf": [
               {
                 "type": "string"
@@ -4772,9 +4781,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sudouser"
+            "title": "Sudo User"
           },
-          "metadataImport": {
+          "metadata_import": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4783,7 +4792,7 @@
                 "type": "null"
               }
             ],
-            "title": "Metadataimport"
+            "title": "Metadata Import"
           },
           "timezone": {
             "anyOf": [
@@ -4807,7 +4816,7 @@
             ],
             "title": "Email"
           },
-          "emailOnFailure": {
+          "email_on_failure": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4816,9 +4825,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonfailure"
+            "title": "Email On Failure"
           },
-          "emailOnRetries": {
+          "email_on_retries": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4827,7 +4836,7 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonretries"
+            "title": "Email On Retries"
           },
           "tags": {
             "anyOf": [
@@ -4840,7 +4849,7 @@
             ],
             "title": "Tags"
           },
-          "slaWarningTime": {
+          "sla_warning_time": {
             "anyOf": [
               {
                 "type": "string"
@@ -4849,9 +4858,9 @@
                 "type": "null"
               }
             ],
-            "title": "Slawarningtime"
+            "title": "Sla Warning Time"
           },
-          "retryExponentialBackoff": {
+          "retry_exponential_backoff": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4860,7 +4869,7 @@
                 "type": "null"
               }
             ],
-            "title": "Retryexponentialbackoff"
+            "title": "Retry Exponential Backoff"
           },
           "concurrency": {
             "anyOf": [
@@ -4873,7 +4882,7 @@
             ],
             "title": "Concurrency"
           },
-          "airflowLink": {
+          "airflow_link": {
             "anyOf": [
               {
                 "type": "string"
@@ -4882,7 +4891,7 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowlink"
+            "title": "Airflow Link"
           },
           "tasks": {
             "items": {
@@ -4893,6 +4902,7 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -4905,7 +4915,7 @@
             "type": "string",
             "title": "Name"
           },
-          "scheduleInterval": {
+          "schedule_interval": {
             "anyOf": [
               {
                 "type": "string"
@@ -4914,9 +4924,9 @@
                 "type": "null"
               }
             ],
-            "title": "Scheduleinterval"
+            "title": "Schedule Interval"
           },
-          "filterTable": {
+          "filter_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -4925,9 +4935,9 @@
                 "type": "null"
               }
             ],
-            "title": "Filtertable"
+            "title": "Filter Table"
           },
-          "finishAllStage1First": {
+          "finish_all_stage1_first": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4936,9 +4946,9 @@
                 "type": "null"
               }
             ],
-            "title": "Finishallstage1First"
+            "title": "Finish All Stage1 First"
           },
-          "runImportAndEtlSeparate": {
+          "run_import_and_etl_separate": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -4947,7 +4957,7 @@
                 "type": "null"
               }
             ],
-            "title": "Runimportandetlseparate"
+            "title": "Run Import And Etl Separate"
           },
           "retries": {
             "anyOf": [
@@ -4960,7 +4970,7 @@
             ],
             "title": "Retries"
           },
-          "retriesStage1": {
+          "retries_stage1": {
             "anyOf": [
               {
                 "type": "integer"
@@ -4969,9 +4979,9 @@
                 "type": "null"
               }
             ],
-            "title": "Retriesstage1"
+            "title": "Retries Stage1"
           },
-          "retriesStage2": {
+          "retries_stage2": {
             "anyOf": [
               {
                 "type": "integer"
@@ -4980,9 +4990,9 @@
                 "type": "null"
               }
             ],
-            "title": "Retriesstage2"
+            "title": "Retries Stage2"
           },
-          "poolStage1": {
+          "pool_stage1": {
             "anyOf": [
               {
                 "type": "string"
@@ -4991,9 +5001,9 @@
                 "type": "null"
               }
             ],
-            "title": "Poolstage1"
+            "title": "Pool Stage1"
           },
-          "poolStage2": {
+          "pool_stage2": {
             "anyOf": [
               {
                 "type": "string"
@@ -5002,9 +5012,9 @@
                 "type": "null"
               }
             ],
-            "title": "Poolstage2"
+            "title": "Pool Stage2"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -5013,9 +5023,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "applicationNotes": {
+          "application_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -5024,9 +5034,9 @@
                 "type": "null"
               }
             ],
-            "title": "Applicationnotes"
+            "title": "Application Notes"
           },
-          "autoRegenerateDag": {
+          "auto_regenerate_dag": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -5035,9 +5045,9 @@
                 "type": "null"
               }
             ],
-            "title": "Autoregeneratedag"
+            "title": "Auto Regenerate Dag"
           },
-          "airflowNotes": {
+          "airflow_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -5046,9 +5056,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflownotes"
+            "title": "Airflow Notes"
           },
-          "sudoUser": {
+          "sudo_user": {
             "anyOf": [
               {
                 "type": "string"
@@ -5057,9 +5067,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sudouser"
+            "title": "Sudo User"
           },
-          "metadataImport": {
+          "metadata_import": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -5068,7 +5078,7 @@
                 "type": "null"
               }
             ],
-            "title": "Metadataimport"
+            "title": "Metadata Import"
           },
           "timezone": {
             "anyOf": [
@@ -5092,7 +5102,7 @@
             ],
             "title": "Email"
           },
-          "emailOnFailure": {
+          "email_on_failure": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -5101,9 +5111,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonfailure"
+            "title": "Email On Failure"
           },
-          "emailOnRetries": {
+          "email_on_retries": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -5112,7 +5122,7 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonretries"
+            "title": "Email On Retries"
           },
           "tags": {
             "anyOf": [
@@ -5125,7 +5135,7 @@
             ],
             "title": "Tags"
           },
-          "slaWarningTime": {
+          "sla_warning_time": {
             "anyOf": [
               {
                 "type": "string"
@@ -5134,9 +5144,9 @@
                 "type": "null"
               }
             ],
-            "title": "Slawarningtime"
+            "title": "Sla Warning Time"
           },
-          "retryExponentialBackoff": {
+          "retry_exponential_backoff": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -5145,7 +5155,7 @@
                 "type": "null"
               }
             ],
-            "title": "Retryexponentialbackoff"
+            "title": "Retry Exponential Backoff"
           },
           "concurrency": {
             "anyOf": [
@@ -5158,7 +5168,7 @@
             ],
             "title": "Concurrency"
           },
-          "airflowLink": {
+          "airflow_link": {
             "anyOf": [
               {
                 "type": "string"
@@ -5167,7 +5177,7 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowlink"
+            "title": "Airflow Link"
           },
           "tasks": {
             "items": {
@@ -5178,33 +5188,34 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "scheduleInterval",
-          "filterTable",
-          "finishAllStage1First",
-          "runImportAndEtlSeparate",
+          "schedule_interval",
+          "filter_table",
+          "finish_all_stage1_first",
+          "run_import_and_etl_separate",
           "retries",
-          "retriesStage1",
-          "retriesStage2",
-          "poolStage1",
-          "poolStage2",
-          "operatorNotes",
-          "applicationNotes",
-          "autoRegenerateDag",
-          "airflowNotes",
-          "sudoUser",
-          "metadataImport",
+          "retries_stage1",
+          "retries_stage2",
+          "pool_stage1",
+          "pool_stage2",
+          "operator_notes",
+          "application_notes",
+          "auto_regenerate_dag",
+          "airflow_notes",
+          "sudo_user",
+          "metadata_import",
           "timezone",
           "email",
-          "emailOnFailure",
-          "emailOnRetries",
+          "email_on_failure",
+          "email_on_retries",
           "tags",
-          "slaWarningTime",
-          "retryExponentialBackoff",
+          "sla_warning_time",
+          "retry_exponential_backoff",
           "concurrency",
-          "airflowLink",
+          "airflow_link",
           "tasks"
         ],
         "title": "AirflowImportDAG"
@@ -5215,7 +5226,7 @@
             "type": "string",
             "title": "Name"
           },
-          "filterTable": {
+          "filter_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -5224,9 +5235,9 @@
                 "type": "null"
               }
             ],
-            "title": "Filtertable"
+            "title": "Filter Table"
           },
-          "scheduleInterval": {
+          "schedule_interval": {
             "anyOf": [
               {
                 "type": "string"
@@ -5235,13 +5246,13 @@
                 "type": "null"
               }
             ],
-            "title": "Scheduleinterval"
+            "title": "Schedule Interval"
           },
-          "autoRegenerateDag": {
+          "auto_regenerate_dag": {
             "type": "boolean",
-            "title": "Autoregeneratedag"
+            "title": "Auto Regenerate Dag"
           },
-          "airflowLink": {
+          "airflow_link": {
             "anyOf": [
               {
                 "type": "string"
@@ -5250,9 +5261,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowlink"
+            "title": "Airflow Link"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -5261,7 +5272,7 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
           "timezone": {
             "anyOf": [
@@ -5285,7 +5296,7 @@
             ],
             "title": "Email"
           },
-          "emailOnFailure": {
+          "email_on_failure": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -5294,9 +5305,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonfailure"
+            "title": "Email On Failure"
           },
-          "emailOnRetries": {
+          "email_on_retries": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -5305,9 +5316,9 @@
                 "type": "null"
               }
             ],
-            "title": "Emailonretries"
+            "title": "Email On Retries"
           },
-          "slaWarningTime": {
+          "sla_warning_time": {
             "anyOf": [
               {
                 "type": "string"
@@ -5316,7 +5327,7 @@
                 "type": "null"
               }
             ],
-            "title": "Slawarningtime"
+            "title": "Sla Warning Time"
           },
           "concurrency": {
             "anyOf": [
@@ -5330,19 +5341,20 @@
             "title": "Concurrency"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "filterTable",
-          "scheduleInterval",
-          "autoRegenerateDag",
-          "airflowLink",
-          "operatorNotes",
+          "filter_table",
+          "schedule_interval",
+          "auto_regenerate_dag",
+          "airflow_link",
+          "operator_notes",
           "timezone",
           "email",
-          "emailOnFailure",
-          "emailOnRetries",
-          "slaWarningTime",
+          "email_on_failure",
+          "email_on_retries",
+          "sla_warning_time",
           "concurrency"
         ],
         "title": "AirflowImportDAGs"
@@ -5387,7 +5399,7 @@
             ],
             "title": "Connection"
           },
-          "airflowPool": {
+          "airflow_pool": {
             "anyOf": [
               {
                 "type": "string"
@@ -5396,9 +5408,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowpool"
+            "title": "Airflow Pool"
           },
-          "airflowPriority": {
+          "airflow_priority": {
             "anyOf": [
               {
                 "type": "integer"
@@ -5407,13 +5419,13 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowpriority"
+            "title": "Airflow Priority"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "type": "boolean",
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "taskDependencyDownstream": {
+          "task_dependency_downstream": {
             "anyOf": [
               {
                 "type": "string"
@@ -5422,9 +5434,9 @@
                 "type": "null"
               }
             ],
-            "title": "Taskdependencydownstream"
+            "title": "Task Dependency Downstream"
           },
-          "taskDependencyUpstream": {
+          "task_dependency_upstream": {
             "anyOf": [
               {
                 "type": "string"
@@ -5433,9 +5445,9 @@
                 "type": "null"
               }
             ],
-            "title": "Taskdependencyupstream"
+            "title": "Task Dependency Upstream"
           },
-          "taskConfig": {
+          "task_config": {
             "anyOf": [
               {
                 "type": "string"
@@ -5444,9 +5456,9 @@
                 "type": "null"
               }
             ],
-            "title": "Taskconfig"
+            "title": "Task Config"
           },
-          "sensorPokeInterval": {
+          "sensor_poke_interval": {
             "anyOf": [
               {
                 "type": "integer"
@@ -5455,9 +5467,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sensorpokeinterval"
+            "title": "Sensor Poke Interval"
           },
-          "sensorTimeoutMinutes": {
+          "sensor_timeout_minutes": {
             "anyOf": [
               {
                 "type": "integer"
@@ -5466,9 +5478,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sensortimeoutminutes"
+            "title": "Sensor Timeout Minutes"
           },
-          "sensorConnection": {
+          "sensor_connection": {
             "anyOf": [
               {
                 "type": "string"
@@ -5477,9 +5489,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sensorconnection"
+            "title": "Sensor Connection"
           },
-          "sensorSoftFail": {
+          "sensor_soft_fail": {
             "anyOf": [
               {
                 "type": "integer"
@@ -5488,9 +5500,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sensorsoftfail"
+            "title": "Sensor Soft Fail"
           },
-          "sudoUser": {
+          "sudo_user": {
             "anyOf": [
               {
                 "type": "string"
@@ -5499,15 +5511,16 @@
                 "type": "null"
               }
             ],
-            "title": "Sudouser"
+            "title": "Sudo User"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
           "type",
           "placement",
-          "includeInAirflow"
+          "include_in_airflow"
         ],
         "title": "AirflowTask"
       },
@@ -5551,7 +5564,7 @@
             ],
             "title": "Connection"
           },
-          "airflowPool": {
+          "airflow_pool": {
             "anyOf": [
               {
                 "type": "string"
@@ -5560,9 +5573,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowpool"
+            "title": "Airflow Pool"
           },
-          "airflowPriority": {
+          "airflow_priority": {
             "anyOf": [
               {
                 "type": "integer"
@@ -5571,13 +5584,13 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowpriority"
+            "title": "Airflow Priority"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "type": "boolean",
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "taskDependencyDownstream": {
+          "task_dependency_downstream": {
             "anyOf": [
               {
                 "type": "string"
@@ -5586,9 +5599,9 @@
                 "type": "null"
               }
             ],
-            "title": "Taskdependencydownstream"
+            "title": "Task Dependency Downstream"
           },
-          "taskDependencyUpstream": {
+          "task_dependency_upstream": {
             "anyOf": [
               {
                 "type": "string"
@@ -5597,9 +5610,9 @@
                 "type": "null"
               }
             ],
-            "title": "Taskdependencyupstream"
+            "title": "Task Dependency Upstream"
           },
-          "taskConfig": {
+          "task_config": {
             "anyOf": [
               {
                 "type": "string"
@@ -5608,9 +5621,9 @@
                 "type": "null"
               }
             ],
-            "title": "Taskconfig"
+            "title": "Task Config"
           },
-          "sensorPokeInterval": {
+          "sensor_poke_interval": {
             "anyOf": [
               {
                 "type": "integer"
@@ -5619,9 +5632,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sensorpokeinterval"
+            "title": "Sensor Poke Interval"
           },
-          "sensorTimeoutMinutes": {
+          "sensor_timeout_minutes": {
             "anyOf": [
               {
                 "type": "integer"
@@ -5630,9 +5643,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sensortimeoutminutes"
+            "title": "Sensor Timeout Minutes"
           },
-          "sensorConnection": {
+          "sensor_connection": {
             "anyOf": [
               {
                 "type": "string"
@@ -5641,9 +5654,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sensorconnection"
+            "title": "Sensor Connection"
           },
-          "sensorSoftFail": {
+          "sensor_soft_fail": {
             "anyOf": [
               {
                 "type": "integer"
@@ -5652,9 +5665,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sensorsoftfail"
+            "title": "Sensor Soft Fail"
           },
-          "sudoUser": {
+          "sudo_user": {
             "anyOf": [
               {
                 "type": "string"
@@ -5663,26 +5676,27 @@
                 "type": "null"
               }
             ],
-            "title": "Sudouser"
+            "title": "Sudo User"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
           "type",
           "placement",
           "connection",
-          "airflowPool",
-          "airflowPriority",
-          "includeInAirflow",
-          "taskDependencyDownstream",
-          "taskDependencyUpstream",
-          "taskConfig",
-          "sensorPokeInterval",
-          "sensorTimeoutMinutes",
-          "sensorConnection",
-          "sensorSoftFail",
-          "sudoUser"
+          "airflow_pool",
+          "airflow_priority",
+          "include_in_airflow",
+          "task_dependency_downstream",
+          "task_dependency_upstream",
+          "task_config",
+          "sensor_poke_interval",
+          "sensor_timeout_minutes",
+          "sensor_connection",
+          "sensor_soft_fail",
+          "sudo_user"
         ],
         "title": "AirflowTask"
       },
@@ -5763,6 +5777,7 @@
             "title": "New Password"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "new_password"
@@ -5816,6 +5831,7 @@
             "title": "Email"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "ChangeUser"
       },
@@ -6625,6 +6641,7 @@
             "title": "Timestamp With Timezone"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "Configuration"
       },
@@ -7434,6 +7451,7 @@
             "title": "Timestamp With Timezone"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "airflow_aws_instanceids",
@@ -7518,7 +7536,7 @@
             "type": "string",
             "title": "Name"
           },
-          "connectionString": {
+          "connection_string": {
             "anyOf": [
               {
                 "type": "string"
@@ -7527,9 +7545,9 @@
                 "type": "null"
               }
             ],
-            "title": "Connectionstring"
+            "title": "Connection String"
           },
-          "serverType": {
+          "server_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -7538,14 +7556,15 @@
                 "type": "null"
               }
             ],
-            "title": "Servertype"
+            "title": "Server Type"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "connectionString",
-          "serverType"
+          "connection_string",
+          "server_type"
         ],
         "title": "Connection"
       },
@@ -7555,11 +7574,11 @@
             "type": "string",
             "title": "Name"
           },
-          "connectionString": {
+          "connection_string": {
             "type": "string",
-            "title": "Connectionstring"
+            "title": "Connection String"
           },
-          "privateKeyPath": {
+          "private_key_path": {
             "anyOf": [
               {
                 "type": "string"
@@ -7568,9 +7587,9 @@
                 "type": "null"
               }
             ],
-            "title": "Privatekeypath"
+            "title": "Private Key Path"
           },
-          "publicKeyPath": {
+          "public_key_path": {
             "anyOf": [
               {
                 "type": "string"
@@ -7579,7 +7598,7 @@
                 "type": "null"
               }
             ],
-            "title": "Publickeypath"
+            "title": "Public Key Path"
           },
           "credentials": {
             "anyOf": [
@@ -7603,7 +7622,7 @@
             ],
             "title": "Source"
           },
-          "forceString": {
+          "force_string": {
             "anyOf": [
               {
                 "type": "integer"
@@ -7612,9 +7631,9 @@
                 "type": "null"
               }
             ],
-            "title": "Forcestring"
+            "title": "Force String"
           },
-          "maxSessions": {
+          "max_sessions": {
             "anyOf": [
               {
                 "type": "integer"
@@ -7623,9 +7642,9 @@
                 "type": "null"
               }
             ],
-            "title": "Maxsessions"
+            "title": "Max Sessions"
           },
-          "createDatalakeImport": {
+          "create_datalake_import": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -7634,9 +7653,9 @@
                 "type": "null"
               }
             ],
-            "title": "Createdatalakeimport"
+            "title": "Create Datalake Import"
           },
-          "timeWindowStart": {
+          "time_window_start": {
             "anyOf": [
               {
                 "type": "string"
@@ -7645,9 +7664,9 @@
                 "type": "null"
               }
             ],
-            "title": "Timewindowstart"
+            "title": "Time Window Start"
           },
-          "timeWindowStop": {
+          "time_window_stop": {
             "anyOf": [
               {
                 "type": "string"
@@ -7656,9 +7675,9 @@
                 "type": "null"
               }
             ],
-            "title": "Timewindowstop"
+            "title": "Time Window Stop"
           },
-          "timeWindowTimezone": {
+          "time_window_timezone": {
             "anyOf": [
               {
                 "type": "string"
@@ -7667,9 +7686,9 @@
                 "type": "null"
               }
             ],
-            "title": "Timewindowtimezone"
+            "title": "Time Window Timezone"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -7678,9 +7697,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "contactInformation": {
+          "contact_information": {
             "anyOf": [
               {
                 "type": "string"
@@ -7689,7 +7708,7 @@
                 "type": "null"
               }
             ],
-            "title": "Contactinformation"
+            "title": "Contact Information"
           },
           "description": {
             "anyOf": [
@@ -7724,7 +7743,7 @@
             ],
             "title": "Environment"
           },
-          "seedFile": {
+          "seed_file": {
             "anyOf": [
               {
                 "type": "string"
@@ -7733,9 +7752,9 @@
                 "type": "null"
               }
             ],
-            "title": "Seedfile"
+            "title": "Seed File"
           },
-          "createForeignKey": {
+          "create_foreign_key": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -7744,9 +7763,9 @@
                 "type": "null"
               }
             ],
-            "title": "Createforeignkey"
+            "title": "Create Foreign Key"
           },
-          "atlasDiscovery": {
+          "atlas_discovery": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -7755,9 +7774,9 @@
                 "type": "null"
               }
             ],
-            "title": "Atlasdiscovery"
+            "title": "Atlas Discovery"
           },
-          "atlasIncludeFilter": {
+          "atlas_include_filter": {
             "anyOf": [
               {
                 "type": "string"
@@ -7766,9 +7785,9 @@
                 "type": "null"
               }
             ],
-            "title": "Atlasincludefilter"
+            "title": "Atlas Include Filter"
           },
-          "atlasExcludeFilter": {
+          "atlas_exclude_filter": {
             "anyOf": [
               {
                 "type": "string"
@@ -7777,9 +7796,9 @@
                 "type": "null"
               }
             ],
-            "title": "Atlasexcludefilter"
+            "title": "Atlas Exclude Filter"
           },
-          "atlasLastDiscovery": {
+          "atlas_last_discovery": {
             "anyOf": [
               {
                 "type": "string"
@@ -7788,13 +7807,14 @@
                 "type": "null"
               }
             ],
-            "title": "Atlaslastdiscovery"
+            "title": "Atlas Last Discovery"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "connectionString"
+          "connection_string"
         ],
         "title": "ConnectionDetails"
       },
@@ -7804,11 +7824,11 @@
             "type": "string",
             "title": "Name"
           },
-          "connectionString": {
+          "connection_string": {
             "type": "string",
-            "title": "Connectionstring"
+            "title": "Connection String"
           },
-          "privateKeyPath": {
+          "private_key_path": {
             "anyOf": [
               {
                 "type": "string"
@@ -7817,9 +7837,9 @@
                 "type": "null"
               }
             ],
-            "title": "Privatekeypath"
+            "title": "Private Key Path"
           },
-          "publicKeyPath": {
+          "public_key_path": {
             "anyOf": [
               {
                 "type": "string"
@@ -7828,7 +7848,7 @@
                 "type": "null"
               }
             ],
-            "title": "Publickeypath"
+            "title": "Public Key Path"
           },
           "credentials": {
             "anyOf": [
@@ -7852,7 +7872,7 @@
             ],
             "title": "Source"
           },
-          "forceString": {
+          "force_string": {
             "anyOf": [
               {
                 "type": "integer"
@@ -7861,9 +7881,9 @@
                 "type": "null"
               }
             ],
-            "title": "Forcestring"
+            "title": "Force String"
           },
-          "maxSessions": {
+          "max_sessions": {
             "anyOf": [
               {
                 "type": "integer"
@@ -7872,9 +7892,9 @@
                 "type": "null"
               }
             ],
-            "title": "Maxsessions"
+            "title": "Max Sessions"
           },
-          "createDatalakeImport": {
+          "create_datalake_import": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -7883,9 +7903,9 @@
                 "type": "null"
               }
             ],
-            "title": "Createdatalakeimport"
+            "title": "Create Datalake Import"
           },
-          "timeWindowStart": {
+          "time_window_start": {
             "anyOf": [
               {
                 "type": "string"
@@ -7894,9 +7914,9 @@
                 "type": "null"
               }
             ],
-            "title": "Timewindowstart"
+            "title": "Time Window Start"
           },
-          "timeWindowStop": {
+          "time_window_stop": {
             "anyOf": [
               {
                 "type": "string"
@@ -7905,9 +7925,9 @@
                 "type": "null"
               }
             ],
-            "title": "Timewindowstop"
+            "title": "Time Window Stop"
           },
-          "timeWindowTimezone": {
+          "time_window_timezone": {
             "anyOf": [
               {
                 "type": "string"
@@ -7916,9 +7936,9 @@
                 "type": "null"
               }
             ],
-            "title": "Timewindowtimezone"
+            "title": "Time Window Timezone"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -7927,9 +7947,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "contactInformation": {
+          "contact_information": {
             "anyOf": [
               {
                 "type": "string"
@@ -7938,7 +7958,7 @@
                 "type": "null"
               }
             ],
-            "title": "Contactinformation"
+            "title": "Contact Information"
           },
           "description": {
             "anyOf": [
@@ -7973,7 +7993,7 @@
             ],
             "title": "Environment"
           },
-          "seedFile": {
+          "seed_file": {
             "anyOf": [
               {
                 "type": "string"
@@ -7982,9 +8002,9 @@
                 "type": "null"
               }
             ],
-            "title": "Seedfile"
+            "title": "Seed File"
           },
-          "createForeignKey": {
+          "create_foreign_key": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -7993,9 +8013,9 @@
                 "type": "null"
               }
             ],
-            "title": "Createforeignkey"
+            "title": "Create Foreign Key"
           },
-          "atlasDiscovery": {
+          "atlas_discovery": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -8004,9 +8024,9 @@
                 "type": "null"
               }
             ],
-            "title": "Atlasdiscovery"
+            "title": "Atlas Discovery"
           },
-          "atlasIncludeFilter": {
+          "atlas_include_filter": {
             "anyOf": [
               {
                 "type": "string"
@@ -8015,9 +8035,9 @@
                 "type": "null"
               }
             ],
-            "title": "Atlasincludefilter"
+            "title": "Atlas Include Filter"
           },
-          "atlasExcludeFilter": {
+          "atlas_exclude_filter": {
             "anyOf": [
               {
                 "type": "string"
@@ -8026,9 +8046,9 @@
                 "type": "null"
               }
             ],
-            "title": "Atlasexcludefilter"
+            "title": "Atlas Exclude Filter"
           },
-          "atlasLastDiscovery": {
+          "atlas_last_discovery": {
             "anyOf": [
               {
                 "type": "string"
@@ -8037,34 +8057,35 @@
                 "type": "null"
               }
             ],
-            "title": "Atlaslastdiscovery"
+            "title": "Atlas Last Discovery"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "connectionString",
-          "privateKeyPath",
-          "publicKeyPath",
+          "connection_string",
+          "private_key_path",
+          "public_key_path",
           "credentials",
           "source",
-          "forceString",
-          "maxSessions",
-          "createDatalakeImport",
-          "timeWindowStart",
-          "timeWindowStop",
-          "timeWindowTimezone",
-          "operatorNotes",
-          "contactInformation",
+          "force_string",
+          "max_sessions",
+          "create_datalake_import",
+          "time_window_start",
+          "time_window_stop",
+          "time_window_timezone",
+          "operator_notes",
+          "contact_information",
           "description",
           "owner",
           "environment",
-          "seedFile",
-          "createForeignKey",
-          "atlasDiscovery",
-          "atlasIncludeFilter",
-          "atlasExcludeFilter",
-          "atlasLastDiscovery"
+          "seed_file",
+          "create_foreign_key",
+          "atlas_discovery",
+          "atlas_include_filter",
+          "atlas_exclude_filter",
+          "atlas_last_discovery"
         ],
         "title": "ConnectionDetails"
       },
@@ -8081,7 +8102,7 @@
             ],
             "title": "Name"
           },
-          "connectionString": {
+          "connection_string": {
             "anyOf": [
               {
                 "type": "string"
@@ -8090,9 +8111,9 @@
                 "type": "null"
               }
             ],
-            "title": "Connectionstring"
+            "title": "Connection String"
           },
-          "timeWindowTimezone": {
+          "time_window_timezone": {
             "anyOf": [
               {
                 "type": "string"
@@ -8101,9 +8122,9 @@
                 "type": "null"
               }
             ],
-            "title": "Timewindowtimezone"
+            "title": "Time Window Timezone"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -8112,9 +8133,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "contactInformation": {
+          "contact_information": {
             "anyOf": [
               {
                 "type": "string"
@@ -8123,7 +8144,7 @@
                 "type": "null"
               }
             ],
-            "title": "Contactinformation"
+            "title": "Contact Information"
           },
           "description": {
             "anyOf": [
@@ -8148,6 +8169,7 @@
             "title": "Owner"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "ConnectionSearch"
       },
@@ -8158,6 +8180,7 @@
             "title": "Result"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "result"
@@ -8178,22 +8201,23 @@
             "type": "string",
             "title": "Connection"
           },
-          "targetSchema": {
+          "target_schema": {
             "type": "string",
-            "title": "Targetschema"
+            "title": "Target Schema"
           },
-          "targetTable": {
+          "target_table": {
             "type": "string",
-            "title": "Targettable"
+            "title": "Target Table"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
           "table",
           "connection",
-          "targetSchema",
-          "targetTable"
+          "target_schema",
+          "target_table"
         ],
         "title": "DiscoverExportTable"
       },
@@ -8203,11 +8227,11 @@
             "type": "string",
             "title": "Connection"
           },
-          "targetSchema": {
+          "target_schema": {
             "type": "string",
-            "title": "Targetschema"
+            "title": "Target Schema"
           },
-          "databaseFilter": {
+          "database_filter": {
             "anyOf": [
               {
                 "type": "string"
@@ -8216,9 +8240,9 @@
                 "type": "null"
               }
             ],
-            "title": "Databasefilter"
+            "title": "Database Filter"
           },
-          "tableFilter": {
+          "table_filter": {
             "anyOf": [
               {
                 "type": "string"
@@ -8227,17 +8251,17 @@
                 "type": "null"
               }
             ],
-            "title": "Tablefilter"
+            "title": "Table Filter"
           },
-          "addDBToTable": {
+          "add_db_to_table": {
             "type": "boolean",
-            "title": "Adddbtotable"
+            "title": "Add Db To Table"
           },
-          "addCounterToTable": {
+          "add_counter_to_table": {
             "type": "boolean",
-            "title": "Addcountertotable"
+            "title": "Add Counter To Table"
           },
-          "counterStart": {
+          "counter_start": {
             "anyOf": [
               {
                 "type": "integer"
@@ -8246,9 +8270,9 @@
                 "type": "null"
               }
             ],
-            "title": "Counterstart"
+            "title": "Counter Start"
           },
-          "addCustomText": {
+          "add_custom_text": {
             "anyOf": [
               {
                 "type": "string"
@@ -8257,19 +8281,20 @@
                 "type": "null"
               }
             ],
-            "title": "Addcustomtext"
+            "title": "Add Custom Text"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
-          "targetSchema",
-          "databaseFilter",
-          "tableFilter",
-          "addDBToTable",
-          "addCounterToTable",
-          "counterStart",
-          "addCustomText"
+          "target_schema",
+          "database_filter",
+          "table_filter",
+          "add_db_to_table",
+          "add_counter_to_table",
+          "counter_start",
+          "add_custom_text"
         ],
         "title": "DiscoverExportTableOptions"
       },
@@ -8287,22 +8312,23 @@
             "type": "string",
             "title": "Connection"
           },
-          "sourceSchema": {
+          "source_schema": {
             "type": "string",
-            "title": "Sourceschema"
+            "title": "Source Schema"
           },
-          "sourceTable": {
+          "source_table": {
             "type": "string",
-            "title": "Sourcetable"
+            "title": "Source Table"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
           "table",
           "connection",
-          "sourceSchema",
-          "sourceTable"
+          "source_schema",
+          "source_table"
         ],
         "title": "DiscoverImportTable"
       },
@@ -8316,7 +8342,7 @@
             "type": "string",
             "title": "Connection"
           },
-          "schemaFilter": {
+          "schema_filter": {
             "anyOf": [
               {
                 "type": "string"
@@ -8325,9 +8351,9 @@
                 "type": "null"
               }
             ],
-            "title": "Schemafilter"
+            "title": "Schema Filter"
           },
-          "tableFilter": {
+          "table_filter": {
             "anyOf": [
               {
                 "type": "string"
@@ -8336,17 +8362,17 @@
                 "type": "null"
               }
             ],
-            "title": "Tablefilter"
+            "title": "Table Filter"
           },
-          "addSchemaToTable": {
+          "add_schema_to_table": {
             "type": "boolean",
-            "title": "Addschematotable"
+            "title": "Add Schema To Table"
           },
-          "addCounterToTable": {
+          "add_counter_to_table": {
             "type": "boolean",
-            "title": "Addcountertotable"
+            "title": "Add Counter To Table"
           },
-          "counterStart": {
+          "counter_start": {
             "anyOf": [
               {
                 "type": "integer"
@@ -8355,9 +8381,9 @@
                 "type": "null"
               }
             ],
-            "title": "Counterstart"
+            "title": "Counter Start"
           },
-          "addCustomText": {
+          "add_custom_text": {
             "anyOf": [
               {
                 "type": "string"
@@ -8366,19 +8392,20 @@
                 "type": "null"
               }
             ],
-            "title": "Addcustomtext"
+            "title": "Add Custom Text"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
           "connection",
-          "schemaFilter",
-          "tableFilter",
-          "addSchemaToTable",
-          "addCounterToTable",
-          "counterStart",
-          "addCustomText"
+          "schema_filter",
+          "table_filter",
+          "add_schema_to_table",
+          "add_counter_to_table",
+          "counter_start",
+          "add_custom_text"
         ],
         "title": "DiscoverImportTableOptions"
       },
@@ -8397,6 +8424,7 @@
             "title": "Password"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
@@ -8415,7 +8443,7 @@
             "type": "integer",
             "title": "Tables"
           },
-          "lastExport": {
+          "last_export": {
             "anyOf": [
               {
                 "type": "string"
@@ -8424,9 +8452,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastexport"
+            "title": "Last Export"
           },
-          "lastRows": {
+          "last_rows": {
             "anyOf": [
               {
                 "type": "integer"
@@ -8435,15 +8463,16 @@
                 "type": "null"
               }
             ],
-            "title": "Lastrows"
+            "title": "Last Rows"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
           "tables",
-          "lastExport",
-          "lastRows"
+          "last_export",
+          "last_rows"
         ],
         "title": "ExportConnections"
       },
@@ -8453,13 +8482,13 @@
             "type": "string",
             "title": "Connection"
           },
-          "targetSchema": {
+          "target_schema": {
             "type": "string",
-            "title": "Targetschema"
+            "title": "Target Schema"
           },
-          "targetTable": {
+          "target_table": {
             "type": "string",
-            "title": "Targettable"
+            "title": "Target Table"
           },
           "database": {
             "type": "string",
@@ -8469,15 +8498,15 @@
             "type": "string",
             "title": "Table"
           },
-          "exportType": {
+          "export_type": {
             "type": "string",
-            "title": "Exporttype"
+            "title": "Export Type"
           },
-          "exportTool": {
+          "export_tool": {
             "type": "string",
-            "title": "Exporttool"
+            "title": "Export Tool"
           },
-          "lastUpdateFromHive": {
+          "last_update_from_hive": {
             "anyOf": [
               {
                 "type": "string"
@@ -8486,13 +8515,13 @@
                 "type": "null"
               }
             ],
-            "title": "Lastupdatefromhive"
+            "title": "Last Update From Hive"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "type": "boolean",
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -8501,27 +8530,28 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
-          "targetSchema",
-          "targetTable",
+          "target_schema",
+          "target_table",
           "database",
           "table",
-          "exportType",
-          "exportTool",
-          "lastUpdateFromHive",
-          "includeInAirflow",
-          "operatorNotes"
+          "export_type",
+          "export_tool",
+          "last_update_from_hive",
+          "include_in_airflow",
+          "operator_notes"
         ],
         "title": "ExportTable"
       },
       "ExportTableBulkUpdate": {
         "properties": {
-          "exportType": {
+          "export_type": {
             "anyOf": [
               {
                 "type": "string",
@@ -8534,9 +8564,9 @@
                 "type": "null"
               }
             ],
-            "title": "Exporttype"
+            "title": "Export Type"
           },
-          "exportTool": {
+          "export_tool": {
             "anyOf": [
               {
                 "type": "string",
@@ -8549,9 +8579,9 @@
                 "type": "null"
               }
             ],
-            "title": "Exporttool"
+            "title": "Export Tool"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -8560,9 +8590,9 @@
                 "type": "null"
               }
             ],
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -8571,33 +8601,34 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "exportTables": {
+          "export_tables": {
             "items": {
               "$ref": "#/components/schemas/ExportTablePK"
             },
             "type": "array",
-            "title": "Exporttables"
+            "title": "Export Tables"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "exportTables"
+          "export_tables"
         ],
         "title": "ExportTableBulkUpdate"
       },
       "ExportTableColumnsRead": {
         "properties": {
-          "columnName": {
+          "column_name": {
             "type": "string",
-            "title": "Columnname"
+            "title": "Column Name"
           },
-          "columnType": {
+          "column_type": {
             "type": "string",
-            "title": "Columntype"
+            "title": "Column Type"
           },
-          "columnOrder": {
+          "column_order": {
             "anyOf": [
               {
                 "type": "integer"
@@ -8606,9 +8637,9 @@
                 "type": "null"
               }
             ],
-            "title": "Columnorder"
+            "title": "Column Order"
           },
-          "targetColumnName": {
+          "target_column_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -8617,9 +8648,9 @@
                 "type": "null"
               }
             ],
-            "title": "Targetcolumnname"
+            "title": "Target Column Name"
           },
-          "targetColumnType": {
+          "target_column_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -8628,9 +8659,9 @@
                 "type": "null"
               }
             ],
-            "title": "Targetcolumntype"
+            "title": "Target Column Type"
           },
-          "lastUpdateFromHive": {
+          "last_update_from_hive": {
             "anyOf": [
               {
                 "type": "string"
@@ -8639,11 +8670,11 @@
                 "type": "null"
               }
             ],
-            "title": "Lastupdatefromhive"
+            "title": "Last Update From Hive"
           },
-          "includeInExport": {
+          "include_in_export": {
             "type": "boolean",
-            "title": "Includeinexport"
+            "title": "Include In Export"
           },
           "comment": {
             "anyOf": [
@@ -8656,7 +8687,7 @@
             ],
             "title": "Comment"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -8665,34 +8696,35 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "columnName",
-          "columnType",
-          "columnOrder",
-          "targetColumnName",
-          "targetColumnType",
-          "lastUpdateFromHive",
-          "includeInExport",
+          "column_name",
+          "column_type",
+          "column_order",
+          "target_column_name",
+          "target_column_type",
+          "last_update_from_hive",
+          "include_in_export",
           "comment",
-          "operatorNotes"
+          "operator_notes"
         ],
         "title": "ExportTableColumnsRead"
       },
       "ExportTableColumnsWrite": {
         "properties": {
-          "columnName": {
+          "column_name": {
             "type": "string",
-            "title": "Columnname"
+            "title": "Column Name"
           },
-          "columnType": {
+          "column_type": {
             "type": "string",
-            "title": "Columntype"
+            "title": "Column Type"
           },
-          "columnOrder": {
+          "column_order": {
             "anyOf": [
               {
                 "type": "integer"
@@ -8701,9 +8733,9 @@
                 "type": "null"
               }
             ],
-            "title": "Columnorder"
+            "title": "Column Order"
           },
-          "targetColumnName": {
+          "target_column_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -8712,9 +8744,9 @@
                 "type": "null"
               }
             ],
-            "title": "Targetcolumnname"
+            "title": "Target Column Name"
           },
-          "targetColumnType": {
+          "target_column_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -8723,9 +8755,9 @@
                 "type": "null"
               }
             ],
-            "title": "Targetcolumntype"
+            "title": "Target Column Type"
           },
-          "lastUpdateFromHive": {
+          "last_update_from_hive": {
             "anyOf": [
               {
                 "type": "string"
@@ -8734,11 +8766,11 @@
                 "type": "null"
               }
             ],
-            "title": "Lastupdatefromhive"
+            "title": "Last Update From Hive"
           },
-          "includeInExport": {
+          "include_in_export": {
             "type": "boolean",
-            "title": "Includeinexport"
+            "title": "Include In Export"
           },
           "comment": {
             "anyOf": [
@@ -8751,7 +8783,7 @@
             ],
             "title": "Comment"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -8760,14 +8792,15 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "columnName",
-          "columnType",
-          "includeInExport"
+          "column_name",
+          "column_type",
+          "include_in_export"
         ],
         "title": "ExportTableColumnsWrite"
       },
@@ -8777,21 +8810,21 @@
             "type": "string",
             "title": "Connection"
           },
-          "targetSchema": {
+          "target_schema": {
             "type": "string",
-            "title": "Targetschema"
+            "title": "Target Schema"
           },
-          "targetTable": {
+          "target_table": {
             "type": "string",
-            "title": "Targettable"
+            "title": "Target Table"
           },
-          "exportType": {
+          "export_type": {
             "type": "string",
-            "title": "Exporttype"
+            "title": "Export Type"
           },
-          "exportTool": {
+          "export_tool": {
             "type": "string",
-            "title": "Exporttool"
+            "title": "Export Tool"
           },
           "database": {
             "type": "string",
@@ -8801,7 +8834,7 @@
             "type": "string",
             "title": "Table"
           },
-          "lastUpdateFromHive": {
+          "last_update_from_hive": {
             "anyOf": [
               {
                 "type": "string"
@@ -8810,9 +8843,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastupdatefromhive"
+            "title": "Last Update From Hive"
           },
-          "sqlWhereAddition": {
+          "sql_where_addition": {
             "anyOf": [
               {
                 "type": "string"
@@ -8821,9 +8854,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqlwhereaddition"
+            "title": "Sql Where Addition"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -8832,9 +8865,9 @@
                 "type": "null"
               }
             ],
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "airflowPriority": {
+          "airflow_priority": {
             "anyOf": [
               {
                 "type": "integer"
@@ -8843,9 +8876,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowpriority"
+            "title": "Airflow Priority"
           },
-          "forceCreateTempTable": {
+          "force_create_temp_table": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -8854,9 +8887,9 @@
                 "type": "null"
               }
             ],
-            "title": "Forcecreatetemptable"
+            "title": "Force Create Temp Table"
           },
-          "validateExport": {
+          "validate_export": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -8865,9 +8898,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validateexport"
+            "title": "Validate Export"
           },
-          "validationMethod": {
+          "validation_method": {
             "anyOf": [
               {
                 "type": "string"
@@ -8876,9 +8909,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationmethod"
+            "title": "Validation Method"
           },
-          "validationCustomQueryHiveSQL": {
+          "validation_custom_query_hive_sql": {
             "anyOf": [
               {
                 "type": "string"
@@ -8887,9 +8920,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomqueryhivesql"
+            "title": "Validation Custom Query Hive Sql"
           },
-          "validationCustomQueryTargetSQL": {
+          "validation_custom_query_target_sql": {
             "anyOf": [
               {
                 "type": "string"
@@ -8898,9 +8931,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomquerytargetsql"
+            "title": "Validation Custom Query Target Sql"
           },
-          "uppercaseColumns": {
+          "uppercase_columns": {
             "anyOf": [
               {
                 "type": "integer"
@@ -8909,9 +8942,9 @@
                 "type": "null"
               }
             ],
-            "title": "Uppercasecolumns"
+            "title": "Uppercase Columns"
           },
-          "truncateTarget": {
+          "truncate_target": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -8920,9 +8953,9 @@
                 "type": "null"
               }
             ],
-            "title": "Truncatetarget"
+            "title": "Truncate Target"
           },
-          "sqlSessions": {
+          "sql_sessions": {
             "anyOf": [
               {
                 "type": "integer"
@@ -8931,9 +8964,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqlsessions"
+            "title": "Sql Sessions"
           },
-          "tableRowcount": {
+          "table_rowcount": {
             "anyOf": [
               {
                 "type": "integer"
@@ -8942,9 +8975,9 @@
                 "type": "null"
               }
             ],
-            "title": "Tablerowcount"
+            "title": "Table Rowcount"
           },
-          "targetRowcount": {
+          "target_rowcount": {
             "anyOf": [
               {
                 "type": "integer"
@@ -8953,9 +8986,9 @@
                 "type": "null"
               }
             ],
-            "title": "Targetrowcount"
+            "title": "Target Rowcount"
           },
-          "validationCustomQueryHiveValue": {
+          "validation_custom_query_hive_value": {
             "anyOf": [
               {
                 "type": "string"
@@ -8964,9 +8997,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomqueryhivevalue"
+            "title": "Validation Custom Query Hive Value"
           },
-          "validationCustomQueryTargetValue": {
+          "validation_custom_query_target_value": {
             "anyOf": [
               {
                 "type": "string"
@@ -8975,9 +9008,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomquerytargetvalue"
+            "title": "Validation Custom Query Target Value"
           },
-          "incrColumn": {
+          "incr_column": {
             "anyOf": [
               {
                 "type": "string"
@@ -8986,9 +9019,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrcolumn"
+            "title": "Incr Column"
           },
-          "incrValidationMethod": {
+          "incr_validation_method": {
             "anyOf": [
               {
                 "type": "string"
@@ -8997,9 +9030,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrvalidationmethod"
+            "title": "Incr Validation Method"
           },
-          "incrMinvalue": {
+          "incr_minvalue": {
             "anyOf": [
               {
                 "type": "string"
@@ -9008,9 +9041,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrminvalue"
+            "title": "Incr Minvalue"
           },
-          "incrMaxvalue": {
+          "incr_maxvalue": {
             "anyOf": [
               {
                 "type": "string"
@@ -9019,9 +9052,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrmaxvalue"
+            "title": "Incr Maxvalue"
           },
-          "incrMinvaluePending": {
+          "incr_minvalue_pending": {
             "anyOf": [
               {
                 "type": "string"
@@ -9030,9 +9063,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrminvaluepending"
+            "title": "Incr Minvalue Pending"
           },
-          "incrMaxvaluePending": {
+          "incr_maxvalue_pending": {
             "anyOf": [
               {
                 "type": "string"
@@ -9041,9 +9074,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrmaxvaluepending"
+            "title": "Incr Maxvalue Pending"
           },
-          "sqoopOptions": {
+          "sqoop_options": {
             "anyOf": [
               {
                 "type": "string"
@@ -9052,9 +9085,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqoopoptions"
+            "title": "Sqoop Options"
           },
-          "lastSize": {
+          "last_size": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9063,9 +9096,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastsize"
+            "title": "Last Size"
           },
-          "lastRows": {
+          "last_rows": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9074,9 +9107,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastrows"
+            "title": "Last Rows"
           },
-          "lastSqlSessions": {
+          "last_sql_sessions": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9085,9 +9118,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastsqlsessions"
+            "title": "Last Sql Sessions"
           },
-          "lastExecution": {
+          "last_execution": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9096,9 +9129,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastexecution"
+            "title": "Last Execution"
           },
-          "hiveContainerSize": {
+          "hive_container_size": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9107,9 +9140,9 @@
                 "type": "null"
               }
             ],
-            "title": "Hivecontainersize"
+            "title": "Hive Container Size"
           },
-          "createTargetTableSql": {
+          "create_target_table_sql": {
             "anyOf": [
               {
                 "type": "string"
@@ -9118,9 +9151,9 @@
                 "type": "null"
               }
             ],
-            "title": "Createtargettablesql"
+            "title": "Create Target Table Sql"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -9129,7 +9162,7 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
           "columns": {
             "items": {
@@ -9140,66 +9173,67 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
-          "targetSchema",
-          "targetTable",
-          "exportType",
-          "exportTool",
+          "target_schema",
+          "target_table",
+          "export_type",
+          "export_tool",
           "database",
           "table",
-          "lastUpdateFromHive",
-          "sqlWhereAddition",
-          "includeInAirflow",
-          "airflowPriority",
-          "forceCreateTempTable",
-          "validateExport",
-          "validationMethod",
-          "validationCustomQueryHiveSQL",
-          "validationCustomQueryTargetSQL",
-          "uppercaseColumns",
-          "truncateTarget",
-          "sqlSessions",
-          "tableRowcount",
-          "targetRowcount",
-          "validationCustomQueryHiveValue",
-          "validationCustomQueryTargetValue",
-          "incrColumn",
-          "incrValidationMethod",
-          "incrMinvalue",
-          "incrMaxvalue",
-          "incrMinvaluePending",
-          "incrMaxvaluePending",
-          "sqoopOptions",
-          "lastSize",
-          "lastRows",
-          "lastSqlSessions",
-          "lastExecution",
-          "hiveContainerSize",
-          "createTargetTableSql",
-          "operatorNotes",
+          "last_update_from_hive",
+          "sql_where_addition",
+          "include_in_airflow",
+          "airflow_priority",
+          "force_create_temp_table",
+          "validate_export",
+          "validation_method",
+          "validation_custom_query_hive_sql",
+          "validation_custom_query_target_sql",
+          "uppercase_columns",
+          "truncate_target",
+          "sql_sessions",
+          "table_rowcount",
+          "target_rowcount",
+          "validation_custom_query_hive_value",
+          "validation_custom_query_target_value",
+          "incr_column",
+          "incr_validation_method",
+          "incr_minvalue",
+          "incr_maxvalue",
+          "incr_minvalue_pending",
+          "incr_maxvalue_pending",
+          "sqoop_options",
+          "last_size",
+          "last_rows",
+          "last_sql_sessions",
+          "last_execution",
+          "hive_container_size",
+          "create_target_table_sql",
+          "operator_notes",
           "columns"
         ],
         "title": "ExportTableDetailsRead"
       },
       "ExportTableDetailsWrite": {
         "properties": {
-          "exportType": {
+          "export_type": {
             "type": "string",
             "enum": [
               "full",
               "incr"
             ],
-            "title": "Exporttype"
+            "title": "Export Type"
           },
-          "exportTool": {
+          "export_tool": {
             "type": "string",
             "enum": [
               "spark",
               "sqoop"
             ],
-            "title": "Exporttool"
+            "title": "Export Tool"
           },
           "database": {
             "type": "string",
@@ -9209,7 +9243,7 @@
             "type": "string",
             "title": "Table"
           },
-          "lastUpdateFromHive": {
+          "last_update_from_hive": {
             "anyOf": [
               {
                 "type": "string"
@@ -9218,9 +9252,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastupdatefromhive"
+            "title": "Last Update From Hive"
           },
-          "sqlWhereAddition": {
+          "sql_where_addition": {
             "anyOf": [
               {
                 "type": "string"
@@ -9229,9 +9263,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqlwhereaddition"
+            "title": "Sql Where Addition"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -9240,9 +9274,9 @@
                 "type": "null"
               }
             ],
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "airflowPriority": {
+          "airflow_priority": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9251,9 +9285,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowpriority"
+            "title": "Airflow Priority"
           },
-          "forceCreateTempTable": {
+          "force_create_temp_table": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -9262,9 +9296,9 @@
                 "type": "null"
               }
             ],
-            "title": "Forcecreatetemptable"
+            "title": "Force Create Temp Table"
           },
-          "validateExport": {
+          "validate_export": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -9273,9 +9307,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validateexport"
+            "title": "Validate Export"
           },
-          "validationMethod": {
+          "validation_method": {
             "anyOf": [
               {
                 "type": "string",
@@ -9288,9 +9322,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationmethod"
+            "title": "Validation Method"
           },
-          "validationCustomQueryHiveSQL": {
+          "validation_custom_query_hive_sql": {
             "anyOf": [
               {
                 "type": "string"
@@ -9299,9 +9333,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomqueryhivesql"
+            "title": "Validation Custom Query Hive Sql"
           },
-          "validationCustomQueryTargetSQL": {
+          "validation_custom_query_target_sql": {
             "anyOf": [
               {
                 "type": "string"
@@ -9310,9 +9344,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomquerytargetsql"
+            "title": "Validation Custom Query Target Sql"
           },
-          "uppercaseColumns": {
+          "uppercase_columns": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9321,9 +9355,9 @@
                 "type": "null"
               }
             ],
-            "title": "Uppercasecolumns"
+            "title": "Uppercase Columns"
           },
-          "truncateTarget": {
+          "truncate_target": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -9332,9 +9366,9 @@
                 "type": "null"
               }
             ],
-            "title": "Truncatetarget"
+            "title": "Truncate Target"
           },
-          "sqlSessions": {
+          "sql_sessions": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9343,9 +9377,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqlsessions"
+            "title": "Sql Sessions"
           },
-          "incrColumn": {
+          "incr_column": {
             "anyOf": [
               {
                 "type": "string"
@@ -9354,9 +9388,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrcolumn"
+            "title": "Incr Column"
           },
-          "incrValidationMethod": {
+          "incr_validation_method": {
             "anyOf": [
               {
                 "type": "string",
@@ -9369,9 +9403,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrvalidationmethod"
+            "title": "Incr Validation Method"
           },
-          "sqoopOptions": {
+          "sqoop_options": {
             "anyOf": [
               {
                 "type": "string"
@@ -9380,9 +9414,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqoopoptions"
+            "title": "Sqoop Options"
           },
-          "hiveContainerSize": {
+          "hive_container_size": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9391,9 +9425,9 @@
                 "type": "null"
               }
             ],
-            "title": "Hivecontainersize"
+            "title": "Hive Container Size"
           },
-          "createTargetTableSql": {
+          "create_target_table_sql": {
             "anyOf": [
               {
                 "type": "string"
@@ -9402,9 +9436,9 @@
                 "type": "null"
               }
             ],
-            "title": "Createtargettablesql"
+            "title": "Create Target Table Sql"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -9413,7 +9447,7 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
           "columns": {
             "items": {
@@ -9424,10 +9458,11 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "exportType",
-          "exportTool",
+          "export_type",
+          "export_tool",
           "database",
           "table"
         ],
@@ -9439,20 +9474,21 @@
             "type": "string",
             "title": "Connection"
           },
-          "targetSchema": {
+          "target_schema": {
             "type": "string",
-            "title": "Targetschema"
+            "title": "Target Schema"
           },
-          "targetTable": {
+          "target_table": {
             "type": "string",
-            "title": "Targettable"
+            "title": "Target Table"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
-          "targetSchema",
-          "targetTable"
+          "target_schema",
+          "target_table"
         ],
         "title": "ExportTablePK"
       },
@@ -9469,7 +9505,7 @@
             ],
             "title": "Connection"
           },
-          "targetSchema": {
+          "target_schema": {
             "anyOf": [
               {
                 "type": "string"
@@ -9478,9 +9514,9 @@
                 "type": "null"
               }
             ],
-            "title": "Targetschema"
+            "title": "Target Schema"
           },
-          "targetTable": {
+          "target_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -9489,7 +9525,7 @@
                 "type": "null"
               }
             ],
-            "title": "Targettable"
+            "title": "Target Table"
           },
           "database": {
             "anyOf": [
@@ -9513,7 +9549,7 @@
             ],
             "title": "Table"
           },
-          "exportType": {
+          "export_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -9522,9 +9558,9 @@
                 "type": "null"
               }
             ],
-            "title": "Exporttype"
+            "title": "Export Type"
           },
-          "exportTool": {
+          "export_tool": {
             "anyOf": [
               {
                 "type": "string"
@@ -9533,9 +9569,9 @@
                 "type": "null"
               }
             ],
-            "title": "Exporttool"
+            "title": "Export Tool"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -9544,9 +9580,9 @@
                 "type": "null"
               }
             ],
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -9555,15 +9591,16 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "ExportTableSearch"
       },
       "GenerateJDBCConnectionString": {
         "properties": {
-          "databaseType": {
+          "database_type": {
             "type": "string",
             "enum": [
               "DB2 AS400",
@@ -9579,7 +9616,7 @@
               "Informix",
               "SQL Anywhere"
             ],
-            "title": "Databasetype"
+            "title": "Database Type"
           },
           "version": {
             "type": "string",
@@ -9605,9 +9642,10 @@
             "title": "Database"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "databaseType",
+          "database_type",
           "version",
           "hostname",
           "database"
@@ -9616,14 +9654,15 @@
       },
       "GeneratedJDBCConnectionString": {
         "properties": {
-          "connectionString": {
+          "connection_string": {
             "type": "string",
-            "title": "Connectionstring"
+            "title": "Connection String"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "connectionString"
+          "connection_string"
         ],
         "title": "GeneratedJDBCConnectionString"
       },
@@ -9650,7 +9689,7 @@
             "type": "integer",
             "title": "Tables"
           },
-          "lastImport": {
+          "last_import": {
             "anyOf": [
               {
                 "type": "string"
@@ -9659,9 +9698,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastimport"
+            "title": "Last Import"
           },
-          "lastSize": {
+          "last_size": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9670,9 +9709,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastsize"
+            "title": "Last Size"
           },
-          "lastRows": {
+          "last_rows": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9681,16 +9720,17 @@
                 "type": "null"
               }
             ],
-            "title": "Lastrows"
+            "title": "Last Rows"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
           "tables",
-          "lastImport",
-          "lastSize",
-          "lastRows"
+          "last_import",
+          "last_size",
+          "last_rows"
         ],
         "title": "ImportDBs"
       },
@@ -9708,31 +9748,31 @@
             "type": "string",
             "title": "Connection"
           },
-          "sourceSchema": {
+          "source_schema": {
             "type": "string",
-            "title": "Sourceschema"
+            "title": "Source Schema"
           },
-          "sourceTable": {
+          "source_table": {
             "type": "string",
-            "title": "Sourcetable"
+            "title": "Source Table"
           },
-          "importPhaseType": {
+          "import_phase_type": {
             "type": "string",
-            "title": "Importphasetype"
+            "title": "Import Phase Type"
           },
-          "etlPhaseType": {
+          "etl_phase_type": {
             "type": "string",
-            "title": "Etlphasetype"
+            "title": "Etl Phase Type"
           },
-          "importTool": {
+          "import_tool": {
             "type": "string",
-            "title": "Importtool"
+            "title": "Import Tool"
           },
-          "etlEngine": {
+          "etl_engine": {
             "type": "string",
-            "title": "Etlengine"
+            "title": "Etl Engine"
           },
-          "lastUpdateFromSource": {
+          "last_update_from_source": {
             "anyOf": [
               {
                 "type": "string"
@@ -9741,13 +9781,13 @@
                 "type": "null"
               }
             ],
-            "title": "Lastupdatefromsource"
+            "title": "Last Update From Source"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "type": "boolean",
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -9756,23 +9796,24 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
           "table",
           "connection",
-          "sourceSchema",
-          "sourceTable",
-          "importPhaseType",
-          "etlPhaseType",
-          "importTool",
-          "etlEngine",
-          "lastUpdateFromSource",
-          "includeInAirflow",
-          "operatorNotes"
+          "source_schema",
+          "source_table",
+          "import_phase_type",
+          "etl_phase_type",
+          "import_tool",
+          "etl_engine",
+          "last_update_from_source",
+          "include_in_airflow",
+          "operator_notes"
         ],
         "title": "ImportTable"
       },
@@ -9789,7 +9830,7 @@
             ],
             "title": "Connection"
           },
-          "importPhaseType": {
+          "import_phase_type": {
             "anyOf": [
               {
                 "type": "string",
@@ -9804,9 +9845,9 @@
                 "type": "null"
               }
             ],
-            "title": "Importphasetype"
+            "title": "Import Phase Type"
           },
-          "etlPhaseType": {
+          "etl_phase_type": {
             "anyOf": [
               {
                 "type": "string",
@@ -9823,9 +9864,9 @@
                 "type": "null"
               }
             ],
-            "title": "Etlphasetype"
+            "title": "Etl Phase Type"
           },
-          "importTool": {
+          "import_tool": {
             "anyOf": [
               {
                 "type": "string",
@@ -9838,9 +9879,9 @@
                 "type": "null"
               }
             ],
-            "title": "Importtool"
+            "title": "Import Tool"
           },
-          "etlEngine": {
+          "etl_engine": {
             "anyOf": [
               {
                 "type": "string",
@@ -9853,9 +9894,9 @@
                 "type": "null"
               }
             ],
-            "title": "Etlengine"
+            "title": "Etl Engine"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -9864,9 +9905,9 @@
                 "type": "null"
               }
             ],
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -9875,45 +9916,46 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "importTables": {
+          "import_tables": {
             "items": {
               "$ref": "#/components/schemas/ImportTablePK"
             },
             "type": "array",
-            "title": "Importtables"
+            "title": "Import Tables"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "importTables"
+          "import_tables"
         ],
         "title": "ImportTableBulkUpdate"
       },
       "ImportTableColumnsRead": {
         "properties": {
-          "columnName": {
+          "column_name": {
             "type": "string",
-            "title": "Columnname"
+            "title": "Column Name"
           },
-          "columnOrder": {
+          "column_order": {
             "type": "integer",
-            "title": "Columnorder"
+            "title": "Column Order"
           },
-          "sourceColumnName": {
+          "source_column_name": {
             "type": "string",
-            "title": "Sourcecolumnname"
+            "title": "Source Column Name"
           },
-          "columnType": {
+          "column_type": {
             "type": "string",
-            "title": "Columntype"
+            "title": "Column Type"
           },
-          "sourceColumnType": {
+          "source_column_type": {
             "type": "string",
-            "title": "Sourcecolumntype"
+            "title": "Source Column Type"
           },
-          "sourceDatabaseType": {
+          "source_database_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -9922,9 +9964,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sourcedatabasetype"
+            "title": "Source Database Type"
           },
-          "columnNameOverride": {
+          "column_name_override": {
             "anyOf": [
               {
                 "type": "string"
@@ -9933,9 +9975,9 @@
                 "type": "null"
               }
             ],
-            "title": "Columnnameoverride"
+            "title": "Column Name Override"
           },
-          "columnTypeOverride": {
+          "column_type_override": {
             "anyOf": [
               {
                 "type": "string"
@@ -9944,9 +9986,9 @@
                 "type": "null"
               }
             ],
-            "title": "Columntypeoverride"
+            "title": "Column Type Override"
           },
-          "sqoopColumnType": {
+          "sqoop_column_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -9955,9 +9997,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqoopcolumntype"
+            "title": "Sqoop Column Type"
           },
-          "sqoopColumnTypeOverride": {
+          "sqoop_column_type_override": {
             "anyOf": [
               {
                 "type": "string"
@@ -9966,17 +10008,17 @@
                 "type": "null"
               }
             ],
-            "title": "Sqoopcolumntypeoverride"
+            "title": "Sqoop Column Type Override"
           },
-          "forceString": {
+          "force_string": {
             "type": "integer",
-            "title": "Forcestring"
+            "title": "Force String"
           },
-          "includeInImport": {
+          "include_in_import": {
             "type": "boolean",
-            "title": "Includeinimport"
+            "title": "Include In Import"
           },
-          "sourcePrimaryKey": {
+          "source_primary_key": {
             "anyOf": [
               {
                 "type": "integer"
@@ -9985,11 +10027,11 @@
                 "type": "null"
               }
             ],
-            "title": "Sourceprimarykey"
+            "title": "Source Primary Key"
           },
-          "lastUpdateFromSource": {
+          "last_update_from_source": {
             "type": "string",
-            "title": "Lastupdatefromsource"
+            "title": "Last Update From Source"
           },
           "comment": {
             "anyOf": [
@@ -10002,7 +10044,7 @@
             ],
             "title": "Comment"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -10011,58 +10053,59 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "anonymizationFunction": {
+          "anonymization_function": {
             "type": "string",
-            "title": "Anonymizationfunction"
+            "title": "Anonymization Function"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "columnName",
-          "columnOrder",
-          "sourceColumnName",
-          "columnType",
-          "sourceColumnType",
-          "sourceDatabaseType",
-          "columnNameOverride",
-          "columnTypeOverride",
-          "sqoopColumnType",
-          "sqoopColumnTypeOverride",
-          "forceString",
-          "includeInImport",
-          "sourcePrimaryKey",
-          "lastUpdateFromSource",
+          "column_name",
+          "column_order",
+          "source_column_name",
+          "column_type",
+          "source_column_type",
+          "source_database_type",
+          "column_name_override",
+          "column_type_override",
+          "sqoop_column_type",
+          "sqoop_column_type_override",
+          "force_string",
+          "include_in_import",
+          "source_primary_key",
+          "last_update_from_source",
           "comment",
-          "operatorNotes",
-          "anonymizationFunction"
+          "operator_notes",
+          "anonymization_function"
         ],
         "title": "ImportTableColumnsRead"
       },
       "ImportTableColumnsWrite": {
         "properties": {
-          "columnName": {
+          "column_name": {
             "type": "string",
-            "title": "Columnname"
+            "title": "Column Name"
           },
-          "columnOrder": {
+          "column_order": {
             "type": "integer",
-            "title": "Columnorder"
+            "title": "Column Order"
           },
-          "sourceColumnName": {
+          "source_column_name": {
             "type": "string",
-            "title": "Sourcecolumnname"
+            "title": "Source Column Name"
           },
-          "columnType": {
+          "column_type": {
             "type": "string",
-            "title": "Columntype"
+            "title": "Column Type"
           },
-          "sourceColumnType": {
+          "source_column_type": {
             "type": "string",
-            "title": "Sourcecolumntype"
+            "title": "Source Column Type"
           },
-          "sourceDatabaseType": {
+          "source_database_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -10071,9 +10114,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sourcedatabasetype"
+            "title": "Source Database Type"
           },
-          "columnNameOverride": {
+          "column_name_override": {
             "anyOf": [
               {
                 "type": "string"
@@ -10082,9 +10125,9 @@
                 "type": "null"
               }
             ],
-            "title": "Columnnameoverride"
+            "title": "Column Name Override"
           },
-          "columnTypeOverride": {
+          "column_type_override": {
             "anyOf": [
               {
                 "type": "string"
@@ -10093,9 +10136,9 @@
                 "type": "null"
               }
             ],
-            "title": "Columntypeoverride"
+            "title": "Column Type Override"
           },
-          "sqoopColumnType": {
+          "sqoop_column_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -10104,9 +10147,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqoopcolumntype"
+            "title": "Sqoop Column Type"
           },
-          "sqoopColumnTypeOverride": {
+          "sqoop_column_type_override": {
             "anyOf": [
               {
                 "type": "string"
@@ -10115,17 +10158,17 @@
                 "type": "null"
               }
             ],
-            "title": "Sqoopcolumntypeoverride"
+            "title": "Sqoop Column Type Override"
           },
-          "forceString": {
+          "force_string": {
             "type": "integer",
-            "title": "Forcestring"
+            "title": "Force String"
           },
-          "includeInImport": {
+          "include_in_import": {
             "type": "boolean",
-            "title": "Includeinimport"
+            "title": "Include In Import"
           },
-          "sourcePrimaryKey": {
+          "source_primary_key": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10134,11 +10177,11 @@
                 "type": "null"
               }
             ],
-            "title": "Sourceprimarykey"
+            "title": "Source Primary Key"
           },
-          "lastUpdateFromSource": {
+          "last_update_from_source": {
             "type": "string",
-            "title": "Lastupdatefromsource"
+            "title": "Last Update From Source"
           },
           "comment": {
             "anyOf": [
@@ -10151,7 +10194,7 @@
             ],
             "title": "Comment"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -10160,9 +10203,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "anonymizationFunction": {
+          "anonymization_function": {
             "type": "string",
             "enum": [
               "None",
@@ -10170,20 +10213,21 @@
               "Replace with star",
               "Show first 4 chars"
             ],
-            "title": "Anonymizationfunction"
+            "title": "Anonymization Function"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "columnName",
-          "columnOrder",
-          "sourceColumnName",
-          "columnType",
-          "sourceColumnType",
-          "forceString",
-          "includeInImport",
-          "lastUpdateFromSource",
-          "anonymizationFunction"
+          "column_name",
+          "column_order",
+          "source_column_name",
+          "column_type",
+          "source_column_type",
+          "force_string",
+          "include_in_import",
+          "last_update_from_source",
+          "anonymization_function"
         ],
         "title": "ImportTableColumnsWrite"
       },
@@ -10201,31 +10245,31 @@
             "type": "string",
             "title": "Connection"
           },
-          "sourceSchema": {
+          "source_schema": {
             "type": "string",
-            "title": "Sourceschema"
+            "title": "Source Schema"
           },
-          "sourceTable": {
+          "source_table": {
             "type": "string",
-            "title": "Sourcetable"
+            "title": "Source Table"
           },
-          "importPhaseType": {
+          "import_phase_type": {
             "type": "string",
-            "title": "Importphasetype"
+            "title": "Import Phase Type"
           },
-          "etlPhaseType": {
+          "etl_phase_type": {
             "type": "string",
-            "title": "Etlphasetype"
+            "title": "Etl Phase Type"
           },
-          "importTool": {
+          "import_tool": {
             "type": "string",
-            "title": "Importtool"
+            "title": "Import Tool"
           },
-          "etlEngine": {
+          "etl_engine": {
             "type": "string",
-            "title": "Etlengine"
+            "title": "Etl Engine"
           },
-          "lastUpdateFromSource": {
+          "last_update_from_source": {
             "anyOf": [
               {
                 "type": "string"
@@ -10234,9 +10278,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastupdatefromsource"
+            "title": "Last Update From Source"
           },
-          "sqlWhereAddition": {
+          "sql_where_addition": {
             "anyOf": [
               {
                 "type": "string"
@@ -10245,9 +10289,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqlwhereaddition"
+            "title": "Sql Where Addition"
           },
-          "nomergeIngestionSqlAddition": {
+          "nomerge_ingestion_sql_addition": {
             "anyOf": [
               {
                 "type": "string"
@@ -10256,13 +10300,13 @@
                 "type": "null"
               }
             ],
-            "title": "Nomergeingestionsqladdition"
+            "title": "Nomerge Ingestion Sql Addition"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "type": "boolean",
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "airflowPriority": {
+          "airflow_priority": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10271,25 +10315,25 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowpriority"
+            "title": "Airflow Priority"
           },
-          "validateImport": {
+          "validate_import": {
             "type": "boolean",
-            "title": "Validateimport"
+            "title": "Validate Import"
           },
-          "validationMethod": {
+          "validation_method": {
             "type": "string",
-            "title": "Validationmethod"
+            "title": "Validation Method"
           },
-          "validateSource": {
+          "validate_source": {
             "type": "string",
-            "title": "Validatesource"
+            "title": "Validate Source"
           },
-          "validateDiffAllowed": {
+          "validate_diff_allowed": {
             "type": "integer",
-            "title": "Validatediffallowed"
+            "title": "Validate Diff Allowed"
           },
-          "validationCustomQuerySourceSQL": {
+          "validation_custom_query_source_sql": {
             "anyOf": [
               {
                 "type": "string"
@@ -10298,9 +10342,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomquerysourcesql"
+            "title": "Validation Custom Query Source Sql"
           },
-          "validationCustomQueryHiveSQL": {
+          "validation_custom_query_hive_sql": {
             "anyOf": [
               {
                 "type": "string"
@@ -10309,21 +10353,21 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomqueryhivesql"
+            "title": "Validation Custom Query Hive Sql"
           },
-          "validationCustomQueryValidateImportTable": {
+          "validation_custom_query_validate_import_table": {
             "type": "boolean",
-            "title": "Validationcustomqueryvalidateimporttable"
+            "title": "Validation Custom Query Validate Import Table"
           },
-          "sqlSessions": {
+          "sql_sessions": {
             "type": "integer",
-            "title": "Sqlsessions"
+            "title": "Sql Sessions"
           },
-          "softDeleteDuringMerge": {
+          "soft_delete_during_merge": {
             "type": "boolean",
-            "title": "Softdeleteduringmerge"
+            "title": "Soft Delete During Merge"
           },
-          "sourceRowcount": {
+          "source_rowcount": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10332,9 +10376,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sourcerowcount"
+            "title": "Source Rowcount"
           },
-          "sourceRowcountIncr": {
+          "source_rowcount_incr": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10343,9 +10387,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sourcerowcountincr"
+            "title": "Source Rowcount Incr"
           },
-          "targetRowcount": {
+          "target_rowcount": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10354,9 +10398,9 @@
                 "type": "null"
               }
             ],
-            "title": "Targetrowcount"
+            "title": "Target Rowcount"
           },
-          "validationCustomQuerySourceValue": {
+          "validation_custom_query_source_value": {
             "anyOf": [
               {
                 "type": "string"
@@ -10365,9 +10409,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomquerysourcevalue"
+            "title": "Validation Custom Query Source Value"
           },
-          "validationCustomQueryHiveValue": {
+          "validation_custom_query_hive_value": {
             "anyOf": [
               {
                 "type": "string"
@@ -10376,13 +10420,13 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomqueryhivevalue"
+            "title": "Validation Custom Query Hive Value"
           },
-          "incrMode": {
+          "incr_mode": {
             "type": "string",
-            "title": "Incrmode"
+            "title": "Incr Mode"
           },
-          "incrColumn": {
+          "incr_column": {
             "anyOf": [
               {
                 "type": "string"
@@ -10391,13 +10435,13 @@
                 "type": "null"
               }
             ],
-            "title": "Incrcolumn"
+            "title": "Incr Column"
           },
-          "incrValidationMethod": {
+          "incr_validation_method": {
             "type": "string",
-            "title": "Incrvalidationmethod"
+            "title": "Incr Validation Method"
           },
-          "incrMinvalue": {
+          "incr_minvalue": {
             "anyOf": [
               {
                 "type": "string"
@@ -10406,9 +10450,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrminvalue"
+            "title": "Incr Minvalue"
           },
-          "incrMaxvalue": {
+          "incr_maxvalue": {
             "anyOf": [
               {
                 "type": "string"
@@ -10417,9 +10461,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrmaxvalue"
+            "title": "Incr Maxvalue"
           },
-          "incrMinvaluePending": {
+          "incr_minvalue_pending": {
             "anyOf": [
               {
                 "type": "string"
@@ -10428,9 +10472,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrminvaluepending"
+            "title": "Incr Minvalue Pending"
           },
-          "incrMaxvaluePending": {
+          "incr_maxvalue_pending": {
             "anyOf": [
               {
                 "type": "string"
@@ -10439,9 +10483,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrmaxvaluepending"
+            "title": "Incr Maxvalue Pending"
           },
-          "pkColumnOverride": {
+          "pk_column_override": {
             "anyOf": [
               {
                 "type": "string"
@@ -10450,9 +10494,9 @@
                 "type": "null"
               }
             ],
-            "title": "Pkcolumnoverride"
+            "title": "Pk Column Override"
           },
-          "pkColumnOverrideMergeonly": {
+          "pk_column_override_mergeonly": {
             "anyOf": [
               {
                 "type": "string"
@@ -10461,9 +10505,9 @@
                 "type": "null"
               }
             ],
-            "title": "Pkcolumnoverridemergeonly"
+            "title": "Pk Column Override Mergeonly"
           },
-          "hiveContainerSize": {
+          "hive_container_size": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10472,9 +10516,9 @@
                 "type": "null"
               }
             ],
-            "title": "Hivecontainersize"
+            "title": "Hive Container Size"
           },
-          "splitCount": {
+          "split_count": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10483,9 +10527,9 @@
                 "type": "null"
               }
             ],
-            "title": "Splitcount"
+            "title": "Split Count"
           },
-          "sparkExecutorMemory": {
+          "spark_executor_memory": {
             "anyOf": [
               {
                 "type": "string"
@@ -10494,9 +10538,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sparkexecutormemory"
+            "title": "Spark Executor Memory"
           },
-          "sparkExecutors": {
+          "spark_executors": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10505,9 +10549,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sparkexecutors"
+            "title": "Spark Executors"
           },
-          "splitByColumn": {
+          "split_by_column": {
             "anyOf": [
               {
                 "type": "string"
@@ -10516,9 +10560,9 @@
                 "type": "null"
               }
             ],
-            "title": "Splitbycolumn"
+            "title": "Split By Column"
           },
-          "sqoopCustomQuery": {
+          "sqoop_custom_query": {
             "anyOf": [
               {
                 "type": "string"
@@ -10527,9 +10571,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqoopcustomquery"
+            "title": "Sqoop Custom Query"
           },
-          "sqoopOptions": {
+          "sqoop_options": {
             "anyOf": [
               {
                 "type": "string"
@@ -10538,9 +10582,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqoopoptions"
+            "title": "Sqoop Options"
           },
-          "lastSize": {
+          "last_size": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10549,9 +10593,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastsize"
+            "title": "Last Size"
           },
-          "lastRows": {
+          "last_rows": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10560,9 +10604,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastrows"
+            "title": "Last Rows"
           },
-          "lastSqlSessions": {
+          "last_sql_sessions": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10571,9 +10615,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastsqlsessions"
+            "title": "Last Sql Sessions"
           },
-          "lastExecution": {
+          "last_execution": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10582,19 +10626,19 @@
                 "type": "null"
               }
             ],
-            "title": "Lastexecution"
+            "title": "Last Execution"
           },
-          "sqoopUseGeneratedSql": {
+          "sqoop_use_generated_sql": {
             "type": "boolean",
-            "title": "Sqoopusegeneratedsql"
+            "title": "Sqoop Use Generated Sql"
           },
-          "allowTextSplitter": {
+          "allow_text_splitter": {
             "type": "boolean",
-            "title": "Allowtextsplitter"
+            "title": "Allow Text Splitter"
           },
-          "forceString": {
+          "force_string": {
             "type": "integer",
-            "title": "Forcestring"
+            "title": "Force String"
           },
           "comment": {
             "anyOf": [
@@ -10607,7 +10651,7 @@
             ],
             "title": "Comment"
           },
-          "generatedHiveColumnDefinition": {
+          "generated_hive_column_definition": {
             "anyOf": [
               {
                 "type": "string"
@@ -10616,9 +10660,9 @@
                 "type": "null"
               }
             ],
-            "title": "Generatedhivecolumndefinition"
+            "title": "Generated Hive Column Definition"
           },
-          "generatedSqoopQuery": {
+          "generated_sqoop_query": {
             "anyOf": [
               {
                 "type": "string"
@@ -10627,9 +10671,9 @@
                 "type": "null"
               }
             ],
-            "title": "Generatedsqoopquery"
+            "title": "Generated Sqoop Query"
           },
-          "generatedSqoopOptions": {
+          "generated_sqoop_options": {
             "anyOf": [
               {
                 "type": "string"
@@ -10638,9 +10682,9 @@
                 "type": "null"
               }
             ],
-            "title": "Generatedsqoopoptions"
+            "title": "Generated Sqoop Options"
           },
-          "generatedPkColumns": {
+          "generated_pk_columns": {
             "anyOf": [
               {
                 "type": "string"
@@ -10649,9 +10693,9 @@
                 "type": "null"
               }
             ],
-            "title": "Generatedpkcolumns"
+            "title": "Generated Pk Columns"
           },
-          "datalakeSource": {
+          "datalake_source": {
             "anyOf": [
               {
                 "type": "string"
@@ -10660,9 +10704,9 @@
                 "type": "null"
               }
             ],
-            "title": "Datalakesource"
+            "title": "Datalake Source"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -10671,9 +10715,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "copyFinished": {
+          "copy_finished": {
             "anyOf": [
               {
                 "type": "string"
@@ -10682,21 +10726,21 @@
                 "type": "null"
               }
             ],
-            "title": "Copyfinished"
+            "title": "Copy Finished"
           },
-          "copySlave": {
+          "copy_slave": {
             "type": "boolean",
-            "title": "Copyslave"
+            "title": "Copy Slave"
           },
-          "createForeignKeys": {
+          "create_foreign_keys": {
             "type": "integer",
-            "title": "Createforeignkeys"
+            "title": "Create Foreign Keys"
           },
-          "invalidateImpala": {
+          "invalidate_impala": {
             "type": "integer",
-            "title": "Invalidateimpala"
+            "title": "Invalidate Impala"
           },
-          "customMaxQuery": {
+          "custom_max_query": {
             "anyOf": [
               {
                 "type": "string"
@@ -10705,13 +10749,13 @@
                 "type": "null"
               }
             ],
-            "title": "Custommaxquery"
+            "title": "Custom Max Query"
           },
-          "mergeCompactionMethod": {
+          "merge_compaction_method": {
             "type": "string",
-            "title": "Mergecompactionmethod"
+            "title": "Merge Compaction Method"
           },
-          "sourceTableType": {
+          "source_table_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -10720,9 +10764,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sourcetabletype"
+            "title": "Source Table Type"
           },
-          "importDatabase": {
+          "import_database": {
             "anyOf": [
               {
                 "type": "string"
@@ -10731,9 +10775,9 @@
                 "type": "null"
               }
             ],
-            "title": "Importdatabase"
+            "title": "Import Database"
           },
-          "importTable": {
+          "import_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -10742,9 +10786,9 @@
                 "type": "null"
               }
             ],
-            "title": "Importtable"
+            "title": "Import Table"
           },
-          "historyDatabase": {
+          "history_database": {
             "anyOf": [
               {
                 "type": "string"
@@ -10753,9 +10797,9 @@
                 "type": "null"
               }
             ],
-            "title": "Historydatabase"
+            "title": "History Database"
           },
-          "historyTable": {
+          "history_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -10764,7 +10808,7 @@
                 "type": "null"
               }
             ],
-            "title": "Historytable"
+            "title": "History Table"
           },
           "columns": {
             "items": {
@@ -10775,77 +10819,78 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
           "table",
           "connection",
-          "sourceSchema",
-          "sourceTable",
-          "importPhaseType",
-          "etlPhaseType",
-          "importTool",
-          "etlEngine",
-          "lastUpdateFromSource",
-          "sqlWhereAddition",
-          "nomergeIngestionSqlAddition",
-          "includeInAirflow",
-          "airflowPriority",
-          "validateImport",
-          "validationMethod",
-          "validateSource",
-          "validateDiffAllowed",
-          "validationCustomQuerySourceSQL",
-          "validationCustomQueryHiveSQL",
-          "validationCustomQueryValidateImportTable",
-          "sqlSessions",
-          "softDeleteDuringMerge",
-          "sourceRowcount",
-          "sourceRowcountIncr",
-          "targetRowcount",
-          "validationCustomQuerySourceValue",
-          "validationCustomQueryHiveValue",
-          "incrMode",
-          "incrColumn",
-          "incrValidationMethod",
-          "incrMinvalue",
-          "incrMaxvalue",
-          "incrMinvaluePending",
-          "incrMaxvaluePending",
-          "pkColumnOverride",
-          "pkColumnOverrideMergeonly",
-          "hiveContainerSize",
-          "splitCount",
-          "sparkExecutorMemory",
-          "sparkExecutors",
-          "splitByColumn",
-          "sqoopCustomQuery",
-          "sqoopOptions",
-          "lastSize",
-          "lastRows",
-          "lastSqlSessions",
-          "lastExecution",
-          "sqoopUseGeneratedSql",
-          "allowTextSplitter",
-          "forceString",
+          "source_schema",
+          "source_table",
+          "import_phase_type",
+          "etl_phase_type",
+          "import_tool",
+          "etl_engine",
+          "last_update_from_source",
+          "sql_where_addition",
+          "nomerge_ingestion_sql_addition",
+          "include_in_airflow",
+          "airflow_priority",
+          "validate_import",
+          "validation_method",
+          "validate_source",
+          "validate_diff_allowed",
+          "validation_custom_query_source_sql",
+          "validation_custom_query_hive_sql",
+          "validation_custom_query_validate_import_table",
+          "sql_sessions",
+          "soft_delete_during_merge",
+          "source_rowcount",
+          "source_rowcount_incr",
+          "target_rowcount",
+          "validation_custom_query_source_value",
+          "validation_custom_query_hive_value",
+          "incr_mode",
+          "incr_column",
+          "incr_validation_method",
+          "incr_minvalue",
+          "incr_maxvalue",
+          "incr_minvalue_pending",
+          "incr_maxvalue_pending",
+          "pk_column_override",
+          "pk_column_override_mergeonly",
+          "hive_container_size",
+          "split_count",
+          "spark_executor_memory",
+          "spark_executors",
+          "split_by_column",
+          "sqoop_custom_query",
+          "sqoop_options",
+          "last_size",
+          "last_rows",
+          "last_sql_sessions",
+          "last_execution",
+          "sqoop_use_generated_sql",
+          "allow_text_splitter",
+          "force_string",
           "comment",
-          "generatedHiveColumnDefinition",
-          "generatedSqoopQuery",
-          "generatedSqoopOptions",
-          "generatedPkColumns",
-          "datalakeSource",
-          "operatorNotes",
-          "copyFinished",
-          "copySlave",
-          "createForeignKeys",
-          "invalidateImpala",
-          "customMaxQuery",
-          "mergeCompactionMethod",
-          "sourceTableType",
-          "importDatabase",
-          "importTable",
-          "historyDatabase",
-          "historyTable",
+          "generated_hive_column_definition",
+          "generated_sqoop_query",
+          "generated_sqoop_options",
+          "generated_pk_columns",
+          "datalake_source",
+          "operator_notes",
+          "copy_finished",
+          "copy_slave",
+          "create_foreign_keys",
+          "invalidate_impala",
+          "custom_max_query",
+          "merge_compaction_method",
+          "source_table_type",
+          "import_database",
+          "import_table",
+          "history_database",
+          "history_table",
           "columns"
         ],
         "title": "ImportTableDetailsRead"
@@ -10856,15 +10901,15 @@
             "type": "string",
             "title": "Connection"
           },
-          "sourceSchema": {
+          "source_schema": {
             "type": "string",
-            "title": "Sourceschema"
+            "title": "Source Schema"
           },
-          "sourceTable": {
+          "source_table": {
             "type": "string",
-            "title": "Sourcetable"
+            "title": "Source Table"
           },
-          "importPhaseType": {
+          "import_phase_type": {
             "type": "string",
             "enum": [
               "full",
@@ -10872,9 +10917,9 @@
               "oracle_flashback",
               "mssql_change_tracking"
             ],
-            "title": "Importphasetype"
+            "title": "Import Phase Type"
           },
-          "etlPhaseType": {
+          "etl_phase_type": {
             "type": "string",
             "enum": [
               "truncate_insert",
@@ -10884,25 +10929,25 @@
               "none",
               "external"
             ],
-            "title": "Etlphasetype"
+            "title": "Etl Phase Type"
           },
-          "importTool": {
+          "import_tool": {
             "type": "string",
             "enum": [
               "spark",
               "sqoop"
             ],
-            "title": "Importtool"
+            "title": "Import Tool"
           },
-          "etlEngine": {
+          "etl_engine": {
             "type": "string",
             "enum": [
               "hive",
               "spark"
             ],
-            "title": "Etlengine"
+            "title": "Etl Engine"
           },
-          "lastUpdateFromSource": {
+          "last_update_from_source": {
             "anyOf": [
               {
                 "type": "string"
@@ -10911,9 +10956,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lastupdatefromsource"
+            "title": "Last Update From Source"
           },
-          "sqlWhereAddition": {
+          "sql_where_addition": {
             "anyOf": [
               {
                 "type": "string"
@@ -10922,9 +10967,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqlwhereaddition"
+            "title": "Sql Where Addition"
           },
-          "nomergeIngestionSqlAddition": {
+          "nomerge_ingestion_sql_addition": {
             "anyOf": [
               {
                 "type": "string"
@@ -10933,9 +10978,9 @@
                 "type": "null"
               }
             ],
-            "title": "Nomergeingestionsqladdition"
+            "title": "Nomerge Ingestion Sql Addition"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -10944,9 +10989,9 @@
                 "type": "null"
               }
             ],
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "airflowPriority": {
+          "airflow_priority": {
             "anyOf": [
               {
                 "type": "integer"
@@ -10955,9 +11000,9 @@
                 "type": "null"
               }
             ],
-            "title": "Airflowpriority"
+            "title": "Airflow Priority"
           },
-          "validateImport": {
+          "validate_import": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -10966,9 +11011,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validateimport"
+            "title": "Validate Import"
           },
-          "validationMethod": {
+          "validation_method": {
             "anyOf": [
               {
                 "type": "string",
@@ -10981,9 +11026,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationmethod"
+            "title": "Validation Method"
           },
-          "validateSource": {
+          "validate_source": {
             "anyOf": [
               {
                 "type": "string",
@@ -10996,9 +11041,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validatesource"
+            "title": "Validate Source"
           },
-          "validateDiffAllowed": {
+          "validate_diff_allowed": {
             "anyOf": [
               {
                 "type": "integer"
@@ -11007,9 +11052,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validatediffallowed"
+            "title": "Validate Diff Allowed"
           },
-          "validationCustomQuerySourceSQL": {
+          "validation_custom_query_source_sql": {
             "anyOf": [
               {
                 "type": "string"
@@ -11018,9 +11063,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomquerysourcesql"
+            "title": "Validation Custom Query Source Sql"
           },
-          "validationCustomQueryHiveSQL": {
+          "validation_custom_query_hive_sql": {
             "anyOf": [
               {
                 "type": "string"
@@ -11029,9 +11074,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomqueryhivesql"
+            "title": "Validation Custom Query Hive Sql"
           },
-          "validationCustomQueryValidateImportTable": {
+          "validation_custom_query_validate_import_table": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -11040,9 +11085,9 @@
                 "type": "null"
               }
             ],
-            "title": "Validationcustomqueryvalidateimporttable"
+            "title": "Validation Custom Query Validate Import Table"
           },
-          "sqlSessions": {
+          "sql_sessions": {
             "anyOf": [
               {
                 "type": "integer"
@@ -11051,9 +11096,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqlsessions"
+            "title": "Sql Sessions"
           },
-          "softDeleteDuringMerge": {
+          "soft_delete_during_merge": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -11062,9 +11107,9 @@
                 "type": "null"
               }
             ],
-            "title": "Softdeleteduringmerge"
+            "title": "Soft Delete During Merge"
           },
-          "incrMode": {
+          "incr_mode": {
             "anyOf": [
               {
                 "type": "string",
@@ -11077,9 +11122,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrmode"
+            "title": "Incr Mode"
           },
-          "incrColumn": {
+          "incr_column": {
             "anyOf": [
               {
                 "type": "string"
@@ -11088,9 +11133,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrcolumn"
+            "title": "Incr Column"
           },
-          "incrValidationMethod": {
+          "incr_validation_method": {
             "anyOf": [
               {
                 "type": "string",
@@ -11103,9 +11148,9 @@
                 "type": "null"
               }
             ],
-            "title": "Incrvalidationmethod"
+            "title": "Incr Validation Method"
           },
-          "pkColumnOverride": {
+          "pk_column_override": {
             "anyOf": [
               {
                 "type": "string"
@@ -11114,9 +11159,9 @@
                 "type": "null"
               }
             ],
-            "title": "Pkcolumnoverride"
+            "title": "Pk Column Override"
           },
-          "pkColumnOverrideMergeonly": {
+          "pk_column_override_mergeonly": {
             "anyOf": [
               {
                 "type": "string"
@@ -11125,9 +11170,9 @@
                 "type": "null"
               }
             ],
-            "title": "Pkcolumnoverridemergeonly"
+            "title": "Pk Column Override Mergeonly"
           },
-          "hiveContainerSize": {
+          "hive_container_size": {
             "anyOf": [
               {
                 "type": "integer"
@@ -11136,9 +11181,9 @@
                 "type": "null"
               }
             ],
-            "title": "Hivecontainersize"
+            "title": "Hive Container Size"
           },
-          "splitCount": {
+          "split_count": {
             "anyOf": [
               {
                 "type": "integer"
@@ -11147,9 +11192,9 @@
                 "type": "null"
               }
             ],
-            "title": "Splitcount"
+            "title": "Split Count"
           },
-          "sparkExecutorMemory": {
+          "spark_executor_memory": {
             "anyOf": [
               {
                 "type": "string"
@@ -11158,9 +11203,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sparkexecutormemory"
+            "title": "Spark Executor Memory"
           },
-          "sparkExecutors": {
+          "spark_executors": {
             "anyOf": [
               {
                 "type": "integer"
@@ -11169,9 +11214,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sparkexecutors"
+            "title": "Spark Executors"
           },
-          "splitByColumn": {
+          "split_by_column": {
             "anyOf": [
               {
                 "type": "string"
@@ -11180,9 +11225,9 @@
                 "type": "null"
               }
             ],
-            "title": "Splitbycolumn"
+            "title": "Split By Column"
           },
-          "sqoopCustomQuery": {
+          "sqoop_custom_query": {
             "anyOf": [
               {
                 "type": "string"
@@ -11191,9 +11236,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqoopcustomquery"
+            "title": "Sqoop Custom Query"
           },
-          "sqoopOptions": {
+          "sqoop_options": {
             "anyOf": [
               {
                 "type": "string"
@@ -11202,9 +11247,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqoopoptions"
+            "title": "Sqoop Options"
           },
-          "sqoopUseGeneratedSql": {
+          "sqoop_use_generated_sql": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -11213,9 +11258,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sqoopusegeneratedsql"
+            "title": "Sqoop Use Generated Sql"
           },
-          "allowTextSplitter": {
+          "allow_text_splitter": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -11224,9 +11269,9 @@
                 "type": "null"
               }
             ],
-            "title": "Allowtextsplitter"
+            "title": "Allow Text Splitter"
           },
-          "forceString": {
+          "force_string": {
             "anyOf": [
               {
                 "type": "integer"
@@ -11235,7 +11280,7 @@
                 "type": "null"
               }
             ],
-            "title": "Forcestring"
+            "title": "Force String"
           },
           "comment": {
             "anyOf": [
@@ -11248,7 +11293,7 @@
             ],
             "title": "Comment"
           },
-          "datalakeSource": {
+          "datalake_source": {
             "anyOf": [
               {
                 "type": "string"
@@ -11257,9 +11302,9 @@
                 "type": "null"
               }
             ],
-            "title": "Datalakesource"
+            "title": "Datalake Source"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -11268,9 +11313,9 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           },
-          "copySlave": {
+          "copy_slave": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -11279,9 +11324,9 @@
                 "type": "null"
               }
             ],
-            "title": "Copyslave"
+            "title": "Copy Slave"
           },
-          "createForeignKeys": {
+          "create_foreign_keys": {
             "anyOf": [
               {
                 "type": "integer"
@@ -11290,9 +11335,9 @@
                 "type": "null"
               }
             ],
-            "title": "Createforeignkeys"
+            "title": "Create Foreign Keys"
           },
-          "invalidateImpala": {
+          "invalidate_impala": {
             "anyOf": [
               {
                 "type": "integer"
@@ -11301,9 +11346,9 @@
                 "type": "null"
               }
             ],
-            "title": "Invalidateimpala"
+            "title": "Invalidate Impala"
           },
-          "customMaxQuery": {
+          "custom_max_query": {
             "anyOf": [
               {
                 "type": "string"
@@ -11312,9 +11357,9 @@
                 "type": "null"
               }
             ],
-            "title": "Custommaxquery"
+            "title": "Custom Max Query"
           },
-          "mergeCompactionMethod": {
+          "merge_compaction_method": {
             "anyOf": [
               {
                 "type": "string",
@@ -11331,9 +11376,9 @@
                 "type": "null"
               }
             ],
-            "title": "Mergecompactionmethod"
+            "title": "Merge Compaction Method"
           },
-          "sourceTableType": {
+          "source_table_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -11342,9 +11387,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sourcetabletype"
+            "title": "Source Table Type"
           },
-          "importDatabase": {
+          "import_database": {
             "anyOf": [
               {
                 "type": "string"
@@ -11353,9 +11398,9 @@
                 "type": "null"
               }
             ],
-            "title": "Importdatabase"
+            "title": "Import Database"
           },
-          "importTable": {
+          "import_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -11364,9 +11409,9 @@
                 "type": "null"
               }
             ],
-            "title": "Importtable"
+            "title": "Import Table"
           },
-          "historyDatabase": {
+          "history_database": {
             "anyOf": [
               {
                 "type": "string"
@@ -11375,9 +11420,9 @@
                 "type": "null"
               }
             ],
-            "title": "Historydatabase"
+            "title": "History Database"
           },
-          "historyTable": {
+          "history_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -11386,7 +11431,7 @@
                 "type": "null"
               }
             ],
-            "title": "Historytable"
+            "title": "History Table"
           },
           "columns": {
             "items": {
@@ -11397,15 +11442,16 @@
             "default": []
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "connection",
-          "sourceSchema",
-          "sourceTable",
-          "importPhaseType",
-          "etlPhaseType",
-          "importTool",
-          "etlEngine"
+          "source_schema",
+          "source_table",
+          "import_phase_type",
+          "etl_phase_type",
+          "import_tool",
+          "etl_engine"
         ],
         "title": "ImportTableDetailsWrite"
       },
@@ -11420,6 +11466,7 @@
             "title": "Table"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "database",
@@ -11462,7 +11509,7 @@
             ],
             "title": "Connection"
           },
-          "sourceSchema": {
+          "source_schema": {
             "anyOf": [
               {
                 "type": "string"
@@ -11471,9 +11518,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sourceschema"
+            "title": "Source Schema"
           },
-          "sourceTable": {
+          "source_table": {
             "anyOf": [
               {
                 "type": "string"
@@ -11482,9 +11529,9 @@
                 "type": "null"
               }
             ],
-            "title": "Sourcetable"
+            "title": "Source Table"
           },
-          "importPhaseType": {
+          "import_phase_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -11493,9 +11540,9 @@
                 "type": "null"
               }
             ],
-            "title": "Importphasetype"
+            "title": "Import Phase Type"
           },
-          "etlPhaseType": {
+          "etl_phase_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -11504,9 +11551,9 @@
                 "type": "null"
               }
             ],
-            "title": "Etlphasetype"
+            "title": "Etl Phase Type"
           },
-          "importTool": {
+          "import_tool": {
             "anyOf": [
               {
                 "type": "string"
@@ -11515,9 +11562,9 @@
                 "type": "null"
               }
             ],
-            "title": "Importtool"
+            "title": "Import Tool"
           },
-          "etlEngine": {
+          "etl_engine": {
             "anyOf": [
               {
                 "type": "string"
@@ -11526,9 +11573,9 @@
                 "type": "null"
               }
             ],
-            "title": "Etlengine"
+            "title": "Etl Engine"
           },
-          "includeInAirflow": {
+          "include_in_airflow": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -11537,9 +11584,9 @@
                 "type": "null"
               }
             ],
-            "title": "Includeinairflow"
+            "title": "Include In Airflow"
           },
-          "operatorNotes": {
+          "operator_notes": {
             "anyOf": [
               {
                 "type": "string"
@@ -11548,15 +11595,16 @@
                 "type": "null"
               }
             ],
-            "title": "Operatornotes"
+            "title": "Operator Notes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "ImportTableSearch"
       },
       "JDBCDriver": {
         "properties": {
-          "databaseType": {
+          "database_type": {
             "type": "string",
             "enum": [
               "DB2 AS400",
@@ -11572,7 +11620,7 @@
               "Informix",
               "SQL Anywhere"
             ],
-            "title": "Databasetype"
+            "title": "Database Type"
           },
           "version": {
             "type": "string",
@@ -11587,9 +11635,10 @@
             "title": "Classpath"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "databaseType",
+          "database_type",
           "version",
           "driver",
           "classpath"
@@ -11607,6 +11656,7 @@
             "title": "Version"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -11625,6 +11675,7 @@
             "title": "Token Type"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "access_token",
@@ -11680,6 +11731,7 @@
             "title": "Email"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "username",
@@ -11736,6 +11788,7 @@
             "title": "Email"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "username",

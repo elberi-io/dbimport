@@ -34,13 +34,13 @@ import {
 export type FilterMapping = { [key: string]: string }
 
 export const nameDisplayMappings: { [key: string]: FilterMapping } = {
-  importPhaseType: {
+  import_phase_type: {
     [ImportType.Full]: 'Full',
     [ImportType.Incremental]: 'Incremental',
     [ImportType.OracleFlashback]: 'Oracle Flashback',
     [ImportType.MSSQLChangeTracking]: 'MSSQL Change Tracking'
   },
-  etlPhaseType: {
+  etl_phase_type: {
     [EtlType.TruncateAndInsert]: 'Truncate and Insert',
     [EtlType.InsertOnly]: 'Insert only',
     [EtlType.Merge]: 'Merge',
@@ -48,31 +48,31 @@ export const nameDisplayMappings: { [key: string]: FilterMapping } = {
     [EtlType.External]: 'Only create external table',
     [EtlType.None]: 'None'
   },
-  importTool: {
+  import_tool: {
     [ImportTool.Spark]: 'Spark',
     [ImportTool.Sqoop]: 'Sqoop'
   },
-  etlEngine: {
+  etl_engine: {
     [EtlEngine.Hive]: 'Hive',
     [EtlEngine.Spark]: 'Spark'
   },
-  validationMethod: {
+  validation_method: {
     [ValidationMethod.CustomQuery]: 'Custom Query',
     [ValidationMethod.RowCount]: 'Row Count'
   },
-  validateSource: {
+  validate_source: {
     [ValidateSource.Query]: 'Query before import',
     [ValidateSource.Sqoop]: 'Imported rows'
   },
-  incrMode: {
+  incr_mode: {
     [IncrMode.Append]: 'Append',
     [IncrMode.LastModified]: 'Last modified'
   },
-  incrValidationMethod: {
+  incr_validation_method: {
     [IncrValidationMethod.Full]: 'Full',
     [IncrValidationMethod.Incremental]: 'Incremental'
   },
-  mergeCompactionMethod: {
+  merge_compaction_method: {
     [MergeCompactionMethod.Default]: 'Default',
     [MergeCompactionMethod.None]: 'None',
     [MergeCompactionMethod.Minor]: 'Minor Compaction',
@@ -80,7 +80,7 @@ export const nameDisplayMappings: { [key: string]: FilterMapping } = {
     [MergeCompactionMethod.Major]: 'Major Compaction',
     [MergeCompactionMethod.MajorAndWait]: 'Major Compaction and Wait'
   },
-  anonymizationFunction: {
+  anonymization_function: {
     [AnonymizationFunction.None]: 'None',
     [AnonymizationFunction.Hash]: 'Hash',
     [AnonymizationFunction.ReplaceWithStar]: 'Replace with star',
@@ -89,11 +89,11 @@ export const nameDisplayMappings: { [key: string]: FilterMapping } = {
 
   // Export
 
-  exportType: {
+  export_type: {
     [ExportType.Full]: 'Full',
     [ExportType.Incremental]: 'Incremental'
   },
-  exportTool: {
+  export_tool: {
     [ImportTool.Spark]: 'Spark',
     [ImportTool.Sqoop]: 'Sqoop'
   },
@@ -140,70 +140,70 @@ export const labelToUITableKey: { [label: string]: keyof UITableWithoutEnum } =
     Database: 'database',
     Table: 'table',
     Connection: 'connection',
-    'Source Schema': 'sourceSchema',
-    'Source Table': 'sourceTable',
-    'Import Type': 'importPhaseType',
-    'ETL Type': 'etlPhaseType',
-    'Import Tool': 'importTool',
-    'ETL Engine': 'etlEngine',
-    'Last update from source': 'lastUpdateFromSource',
-    'Source Table Type': 'sourceTableType',
-    'Import Database': 'importDatabase',
-    'Import Table': 'importTable',
-    'History Database': 'historyDatabase',
-    'History Table': 'historyTable',
-    'Allow Text Splitter': 'allowTextSplitter',
-    'Force String': 'forceString',
-    'Split by Column': 'splitByColumn',
-    'Sqoop Options': 'sqoopOptions',
-    'SQL WHERE Addition': 'sqlWhereAddition',
-    'Scoop Custom Query': 'sqoopCustomQuery',
-    'Custom Max Query': 'customMaxQuery',
-    'Sqoop use Generated SQL': 'sqoopUseGeneratedSql',
-    'No Merge Ingestion SQL Addition': 'nomergeIngestionSqlAddition',
-    'Last Size': 'lastSize',
-    'Last Rows': 'lastRows',
-    'Last number of SQL Sessions': 'lastSqlSessions',
-    'Generated Hive Column Definition': 'generatedHiveColumnDefinition',
-    'Generated Sqoop Query': 'generatedSqoopQuery',
-    'Generated Sqoop Options': 'generatedSqoopOptions',
-    'Generated Primary Key Columns': 'generatedPkColumns',
-    'Incremental Min Value': 'incrMinvalue',
-    'Incremental Max Value': 'incrMaxvalue',
-    'Pending Min Value': 'incrMinvaluePending',
-    'Pending Max Value': 'incrMaxvaluePending',
-    'Incremental Mode': 'incrMode',
-    'Incremental Column': 'incrColumn',
-    'Incremental Validation Method': 'incrValidationMethod',
-    'Create Foreign Keys': 'createForeignKeys',
-    'Primary Key Override': 'pkColumnOverride',
-    'Primary Key Override (Merge only)': 'pkColumnOverrideMergeonly',
-    'Invalidate Impala': 'invalidateImpala',
-    'Soft Delete during Merge': 'softDeleteDuringMerge',
-    'Merge Compaction Method': 'mergeCompactionMethod',
-    'Datalake Source': 'datalakeSource',
-    'SQL Sessions': 'sqlSessions',
-    'Hive Split Count': 'splitCount',
-    'Hive Tez Container size (MB)': 'hiveContainerSize',
-    'Spark Executor Memory': 'sparkExecutorMemory',
-    'Spark Executors': 'sparkExecutors',
-    'Validate Import': 'validateImport',
-    'Validation Method': 'validationMethod',
-    'Validate Source': 'validateSource',
-    'Allowed Validation Difference': 'validateDiffAllowed',
-    'Custom Query Source SQL': 'validationCustomQuerySourceSQL',
-    'Custom Query Hive SQL': 'validationCustomQueryHiveSQL',
-    'Source Row Count': 'sourceRowcount',
-    'Source Row Count Incremental': 'sourceRowcountIncr',
-    'Target Row Count': 'targetRowcount',
-    'Validate Import Table': 'validationCustomQueryValidateImportTable',
-    'Custom Query Source Value': 'validationCustomQuerySourceValue',
-    'Custom Query Hive Value': 'validationCustomQueryHiveValue',
-    'Airflow Priority': 'airflowPriority',
-    'Include in Airflow': 'includeInAirflow',
-    'Operator notes': 'operatorNotes',
-    'Copy Finished': 'copyFinished',
-    'Copy Slave': 'copySlave'
+    'Source Schema': 'source_schema',
+    'Source Table': 'source_table',
+    'Import Type': 'import_phase_type',
+    'ETL Type': 'etl_phase_type',
+    'Import Tool': 'import_tool',
+    'ETL Engine': 'etl_engine',
+    'Last update from source': 'last_update_from_source',
+    'Source Table Type': 'source_table_type',
+    'Import Database': 'import_database',
+    'Import Table': 'import_table',
+    'History Database': 'history_database',
+    'History Table': 'history_table',
+    'Allow Text Splitter': 'allow_text_splitter',
+    'Force String': 'force_string',
+    'Split by Column': 'split_by_column',
+    'Sqoop Options': 'sqoop_options',
+    'SQL WHERE Addition': 'sql_where_addition',
+    'Scoop Custom Query': 'sqoop_custom_query',
+    'Custom Max Query': 'custom_max_query',
+    'Sqoop use Generated SQL': 'sqoop_use_generated_sql',
+    'No Merge Ingestion SQL Addition': 'nomerge_ingestion_sql_addition',
+    'Last Size': 'last_size',
+    'Last Rows': 'last_rows',
+    'Last number of SQL Sessions': 'last_sql_sessions',
+    'Generated Hive Column Definition': 'generated_hive_column_definition',
+    'Generated Sqoop Query': 'generated_sqoop_query',
+    'Generated Sqoop Options': 'generated_sqoop_options',
+    'Generated Primary Key Columns': 'generated_pk_columns',
+    'Incremental Min Value': 'incr_minvalue',
+    'Incremental Max Value': 'incr_maxvalue',
+    'Pending Min Value': 'incr_minvalue_pending',
+    'Pending Max Value': 'incr_maxvalue_pending',
+    'Incremental Mode': 'incr_mode',
+    'Incremental Column': 'incr_column',
+    'Incremental Validation Method': 'incr_validation_method',
+    'Create Foreign Keys': 'create_foreign_keys',
+    'Primary Key Override': 'pk_column_override',
+    'Primary Key Override (Merge only)': 'pk_column_override_mergeonly',
+    'Invalidate Impala': 'invalidate_impala',
+    'Soft Delete during Merge': 'soft_delete_during_merge',
+    'Merge Compaction Method': 'merge_compaction_method',
+    'Datalake Source': 'datalake_source',
+    'SQL Sessions': 'sql_sessions',
+    'Hive Split Count': 'split_count',
+    'Hive Tez Container size (MB)': 'hive_container_size',
+    'Spark Executor Memory': 'spark_executor_memory',
+    'Spark Executors': 'spark_executors',
+    'Validate Import': 'validate_import',
+    'Validation Method': 'validation_method',
+    'Validate Source': 'validate_source',
+    'Allowed Validation Difference': 'validate_diff_allowed',
+    'Custom Query Source SQL': 'validation_custom_query_source_sql',
+    'Custom Query Hive SQL': 'validation_custom_query_hive_sql',
+    'Source Row Count': 'source_rowcount',
+    'Source Row Count Incremental': 'source_rowcount_incr',
+    'Target Row Count': 'target_rowcount',
+    'Validate Import Table': 'validation_custom_query_validate_import_table',
+    'Custom Query Source Value': 'validation_custom_query_source_value',
+    'Custom Query Hive Value': 'validation_custom_query_hive_value',
+    'Airflow Priority': 'airflow_priority',
+    'Include in Airflow': 'include_in_airflow',
+    'Operator notes': 'operator_notes',
+    'Copy Finished': 'copy_finished',
+    'Copy Slave': 'copy_slave'
   }
 
 export function getKeyFromLabel(
@@ -215,42 +215,42 @@ export function getKeyFromLabel(
 export const labelToUIExportTableKey: { [label: string]: keyof UIExportTable } =
   {
     Connection: 'connection',
-    'Target Schema': 'targetSchema',
-    'Target Table': 'targetTable',
-    'Export Type': 'exportType',
-    'Export Tool': 'exportTool',
+    'Target Schema': 'target_schema',
+    'Target Table': 'target_table',
+    'Export Type': 'export_type',
+    'Export Tool': 'export_tool',
     Database: 'database',
     Table: 'table',
-    'Last update from Hive': 'lastUpdateFromHive',
-    'SQL WHERE Addition': 'sqlWhereAddition',
-    'Include in Airflow': 'includeInAirflow',
-    'Airflow Priority': 'airflowPriority',
-    'Force Create Temp Table': 'forceCreateTempTable',
-    'Validate Export': 'validateExport',
-    'Validation Method': 'validationMethod',
-    'Custom Query Hive SQL': 'validationCustomQueryHiveSQL',
-    'Validation Custom Query Target SQL': 'validationCustomQueryTargetSQL',
-    'Uppercase Columns': 'uppercaseColumns',
-    'Truncate Target': 'truncateTarget',
-    'SQL Sessions': 'sqlSessions',
-    'Table Row Count': 'tableRowcount',
-    'Target Row Count': 'targetRowcount',
-    'Custom Query Hive Value': 'validationCustomQueryHiveValue',
-    'Validation Custom Query Target Value': 'validationCustomQueryTargetValue',
-    'Incremental Column': 'incrColumn',
-    'Incremental Validation Method': 'incrValidationMethod',
-    'Incremental Min Value': 'incrMinvalue',
-    'Incremental Max Value': 'incrMaxvalue',
-    'Pending Min Value': 'incrMinvaluePending',
-    'Pending Max Value': 'incrMaxvaluePending',
-    'Sqoop Options': 'sqoopOptions',
-    'Last Size': 'lastSize',
-    'Last Rows': 'lastRows',
-    'Last number of SQL Sessions': 'lastSqlSessions',
-    'Last Execution': 'lastExecution',
-    'Hive Tez Container size (MB)': 'hiveContainerSize',
-    'Create Target Table Sql': 'createTargetTableSql',
-    'Operator notes': 'operatorNotes'
+    'Last update from Hive': 'last_update_from_hive',
+    'SQL WHERE Addition': 'sql_where_addition',
+    'Include in Airflow': 'include_in_airflow',
+    'Airflow Priority': 'airflow_priority',
+    'Force Create Temp Table': 'force_create_temp_table',
+    'Validate Export': 'validate_export',
+    'Validation Method': 'validation_method',
+    'Custom Query Hive SQL': 'validation_custom_query_hive_sql',
+    'Validation Custom Query Target SQL': 'validation_custom_query_target_sql',
+    'Uppercase Columns': 'uppercase_columns',
+    'Truncate Target': 'truncate_target',
+    'SQL Sessions': 'sql_sessions',
+    'Table Row Count': 'table_rowcount',
+    'Target Row Count': 'target_rowcount',
+    'Custom Query Hive Value': 'validation_custom_query_hive_value',
+    'Validation Custom Query Target Value': 'validation_custom_query_target_value',
+    'Incremental Column': 'incr_column',
+    'Incremental Validation Method': 'incr_validation_method',
+    'Incremental Min Value': 'incr_minvalue',
+    'Incremental Max Value': 'incr_maxvalue',
+    'Pending Min Value': 'incr_minvalue_pending',
+    'Pending Max Value': 'incr_maxvalue_pending',
+    'Sqoop Options': 'sqoop_options',
+    'Last Size': 'last_size',
+    'Last Rows': 'last_rows',
+    'Last number of SQL Sessions': 'last_sql_sessions',
+    'Last Execution': 'last_execution',
+    'Hive Tez Container size (MB)': 'hive_container_size',
+    'Create Target Table Sql': 'create_target_table_sql',
+    'Operator notes': 'operator_notes'
   }
 
 export function getKeyFromExportLabel(
@@ -260,23 +260,23 @@ export function getKeyFromExportLabel(
 }
 
 export const labelToColumnKey: { [label: string]: keyof Columns } = {
-  'Column Name': 'columnName',
-  'Column Order': 'columnOrder',
-  'Source Column Name': 'sourceColumnName',
-  'Column Type': 'columnType',
-  'Source Column Type': 'sourceColumnType',
-  'Source Database Type': 'sourceDatabaseType',
-  'Column Name Override': 'columnNameOverride',
-  'Column Type Override': 'columnTypeOverride',
-  'Sqoop Column Type': 'sqoopColumnType',
-  'Sqoop Column Type Override': 'sqoopColumnTypeOverride',
-  'Force String': 'forceString',
-  'Include in Import': 'includeInImport',
-  'Source Primary Key': 'sourcePrimaryKey',
-  'Last update from source': 'lastUpdateFromSource',
+  'Column Name': 'column_name',
+  'Column Order': 'column_order',
+  'Source Column Name': 'source_column_name',
+  'Column Type': 'column_type',
+  'Source Column Type': 'source_column_type',
+  'Source Database Type': 'source_database_type',
+  'Column Name Override': 'column_name_override',
+  'Column Type Override': 'column_type_override',
+  'Sqoop Column Type': 'sqoop_column_type',
+  'Sqoop Column Type Override': 'sqoop_column_type_override',
+  'Force String': 'force_string',
+  'Include in Import': 'include_in_import',
+  'Source Primary Key': 'source_primary_key',
+  'Last update from source': 'last_update_from_source',
   Comment: 'comment',
-  'Operator notes': 'operatorNotes',
-  'Anonymization Function': 'anonymizationFunction'
+  'Operator notes': 'operator_notes',
+  'Anonymization Function': 'anonymization_function'
 }
 
 export function getKeyFromColumnLabel(
@@ -383,13 +383,13 @@ export const keyNameReverseMappings: {
   [category: string]: { [key: string]: string }
 } = {
   // Import
-  importType: {
+  import_phase_type: {
     Full: ImportType.Full,
     Incremental: ImportType.Incremental,
     'Oracle Flashback': ImportType.OracleFlashback,
     'MSSQL Change Tracking': ImportType.MSSQLChangeTracking
   },
-  etlType: {
+  etl_phase_type: {
     'Truncate and Insert': EtlType.TruncateAndInsert,
     'Insert only': EtlType.InsertOnly,
     Merge: EtlType.Merge,
@@ -397,20 +397,20 @@ export const keyNameReverseMappings: {
     'Only create external table': EtlType.External,
     None: EtlType.None
   },
-  importTool: {
+  import_tool: {
     Spark: ImportTool.Spark,
     Sqoop: ImportTool.Sqoop
   },
-  etlEngine: {
+  etl_engine: {
     Hive: EtlEngine.Hive,
     Spark: EtlEngine.Spark
   },
   // Export
-  exportType: {
+  export_type: {
     Full: ExportType.Full,
     Incremental: ExportType.Incremental
   },
-  exportTool: {
+  export_tool: {
     Spark: ExportTool.Spark,
     Sqoop: ExportTool.Sqoop
   }
@@ -557,28 +557,28 @@ export const reverseMapEnumValue = (
 
 export const labelToConnectionKey: { [label: string]: keyof Connection } = {
   Name: 'name',
-  'Connection string': 'connectionString',
-  'Private Key Path': 'privateKeyPath',
-  'Public Key Path': 'publicKeyPath',
+  'Connection string': 'connection_string',
+  'Private Key Path': 'private_key_path',
+  'Public Key Path': 'public_key_path',
   Credentials: 'credentials',
   Source: 'source',
-  'Force String': 'forceString',
-  'Max Sessions': 'maxSessions',
-  'Create Datalake Import': 'createDatalakeImport',
-  'Time Window Start': 'timeWindowStart',
-  'Time Window Stop': 'timeWindowStop',
-  'Time Window Timezone': 'timeWindowTimezone',
-  'Operator notes': 'operatorNotes',
-  'Contact information': 'contactInformation',
+  'Force String': 'force_string',
+  'Max Sessions': 'max_sessions',
+  'Create Datalake Import': 'create_datalake_import',
+  'Time Window Start': 'time_window_start',
+  'Time Window Stop': 'time_window_stop',
+  'Time Window Timezone': 'time_window_timezone',
+  'Operator notes': 'operator_notes',
+  'Contact information': 'contact_information',
   Description: 'description',
   Owner: 'owner',
   Environment: 'environment',
-  'Seed File': 'seedFile',
-  'Create Foreign Key': 'createForeignKey',
-  'Atlas Discovery': 'atlasDiscovery',
-  'Atlas Include Filter': 'atlasIncludeFilter',
-  'Atlas Exclude Filter': 'atlasExcludeFilter',
-  'Atlas Last Discovery': 'atlasLastDiscovery'
+  'Seed File': 'seed_file',
+  'Create Foreign Key': 'create_foreign_key',
+  'Atlas Discovery': 'atlas_discovery',
+  'Atlas Include Filter': 'atlas_include_filter',
+  'Atlas Exclude Filter': 'atlas_exclude_filter',
+  'Atlas Last Discovery': 'atlas_last_discovery'
 }
 
 export function getKeyFromConnectionLabel(
@@ -593,75 +593,75 @@ export const labelToImportAirflowKey: {
   [label: string]: keyof ImportAirflowDAG
 } = {
   'DAG Name': 'name',
-  'Schedule Interval': 'scheduleInterval',
+  'Schedule Interval': 'schedule_interval',
   Retries: 'retries',
-  'Operator notes': 'operatorNotes',
-  'Application Notes': 'applicationNotes',
-  'Auto Regenerate DAG': 'autoRegenerateDag',
-  'Airflow Notes': 'airflowNotes',
-  'Sudo User': 'sudoUser',
+  'Operator notes': 'operator_notes',
+  'Application Notes': 'application_notes',
+  'Auto Regenerate DAG': 'auto_regenerate_dag',
+  'Airflow Notes': 'airflow_notes',
+  'Sudo User': 'sudo_user',
   Timezone: 'timezone',
   Email: 'email',
-  'Email on Failure': 'emailOnFailure',
-  'Email on Retries': 'emailOnRetries',
+  'Email on Failure': 'email_on_failure',
+  'Email on Retries': 'email_on_retries',
   Tags: 'tags',
-  'Sla Warning Time': 'slaWarningTime',
-  'Retry Exponential Backoff': 'retryExponentialBackoff',
+  'Sla Warning Time': 'sla_warning_time',
+  'Retry Exponential Backoff': 'retry_exponential_backoff',
   Concurrency: 'concurrency',
 
-  'Filter Table': 'filterTable',
-  'Finish all Import stages first': 'finishAllStage1First',
-  'Run Import and ETL separate': 'runImportAndEtlSeparate',
-  'Retries Stage 1': 'retriesStage1',
-  'Retries Stage 2': 'retriesStage2',
-  'Pool Stage 1': 'poolStage1',
-  'Pool Stage 2': 'poolStage2',
-  'Run Only Metadata Import': 'metadataImport'
+  'Filter Table': 'filter_table',
+  'Finish all Import stages first': 'finish_all_stage1_first',
+  'Run Import and ETL separate': 'run_import_and_etl_separate',
+  'Retries Stage 1': 'retries_stage1',
+  'Retries Stage 2': 'retries_stage2',
+  'Pool Stage 1': 'pool_stage1',
+  'Pool Stage 2': 'pool_stage2',
+  'Run Only Metadata Import': 'metadata_import'
 }
 
 export const labelToExportAirflowKey: {
   [label: string]: keyof ExportAirflowDAG
 } = {
   'DAG Name': 'name',
-  'Schedule Interval': 'scheduleInterval',
+  'Schedule Interval': 'schedule_interval',
   Retries: 'retries',
-  'Operator notes': 'operatorNotes',
-  'Application Notes': 'applicationNotes',
-  'Auto Regenerate DAG': 'autoRegenerateDag',
-  'Airflow Notes': 'airflowNotes',
-  'Sudo User': 'sudoUser',
+  'Operator notes': 'operator_notes',
+  'Application Notes': 'application_notes',
+  'Auto Regenerate DAG': 'auto_regenerate_dag',
+  'Airflow Notes': 'airflow_notes',
+  'Sudo User': 'sudo_user',
   Timezone: 'timezone',
   Email: 'email',
-  'Email on Failure': 'emailOnFailure',
-  'Email on Retries': 'emailOnRetries',
+  'Email on Failure': 'email_on_failure',
+  'Email on Retries': 'email_on_retries',
   Tags: 'tags',
-  'Sla Warning Time': 'slaWarningTime',
-  'Retry Exponential Backoff': 'retryExponentialBackoff',
+  'Sla Warning Time': 'sla_warning_time',
+  'Retry Exponential Backoff': 'retry_exponential_backoff',
   Concurrency: 'concurrency',
 
-  'Filter Connection': 'filterConnection',
-  'Filter Target Schema': 'filterTargetSchema',
-  'Filter Target Table': 'filterTargetTable'
+  'Filter Connection': 'filter_connection',
+  'Filter Target Schema': 'filter_target_schema',
+  'Filter Target Table': 'filter_target_table'
 }
 
 export const labelToCustomAirflowKey: {
   [label: string]: keyof CustomAirflowDAG
 } = {
   'DAG Name': 'name',
-  'Schedule Interval': 'scheduleInterval',
+  'Schedule Interval': 'schedule_interval',
   Retries: 'retries',
-  'Operator notes': 'operatorNotes',
-  'Application Notes': 'applicationNotes',
-  'Auto Regenerate DAG': 'autoRegenerateDag',
-  'Airflow Notes': 'airflowNotes',
-  'Sudo User': 'sudoUser',
+  'Operator notes': 'operator_notes',
+  'Application Notes': 'application_notes',
+  'Auto Regenerate DAG': 'auto_regenerate_dag',
+  'Airflow Notes': 'airflow_notes',
+  'Sudo User': 'sudo_user',
   Timezone: 'timezone',
   Email: 'email',
-  'Email on Failure': 'emailOnFailure',
-  'Email on Retries': 'emailOnRetries',
+  'Email on Failure': 'email_on_failure',
+  'Email on Retries': 'email_on_retries',
   Tags: 'tags',
-  'Sla Warning Time': 'slaWarningTime',
-  'Retry Exponential Backoff': 'retryExponentialBackoff',
+  'Sla Warning Time': 'sla_warning_time',
+  'Retry Exponential Backoff': 'retry_exponential_backoff',
   Concurrency: 'concurrency'
 }
 

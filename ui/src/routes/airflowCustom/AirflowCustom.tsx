@@ -36,7 +36,7 @@ import { clearRowSelectionAtom } from '../../atoms/atoms'
 // const checkboxFilters = [
 //   {
 //     title: 'Auto Regenerate DAG',
-//     accessor: 'autoRegenerateDag',
+//     accessor: 'auto_regenerate_dag',
 //     values: ['True', 'False']
 //   }
 // ]
@@ -48,7 +48,7 @@ function AirflowCustom() {
   const navigate = useNavigate()
   const query = new URLSearchParams(location.search)
 
-  const validParams = ['name', 'scheduleInterval', 'autoRegenerateDag']
+  const validParams = ['name', 'schedule_interval', 'auto_regenerate_dag']
   const allSearchParams = Array.from(query.keys())
 
   useEffect(() => {
@@ -62,8 +62,8 @@ function AirflowCustom() {
   }, [allSearchParams, navigate])
 
   const name = query.get('name') || null
-  const scheduleInterval = query.get('scheduleInterval') || null
-  const autoRegenerateDag = query.get('autoRegenerateDag') || null
+  const scheduleInterval = query.get('schedule_interval') || null
+  const autoRegenerateDag = query.get('auto_regenerate_dag') || null
 
   const { data: dags, isLoading } = useCustomAirflows()
 
@@ -93,9 +93,9 @@ function AirflowCustom() {
   const columns: Column<AirflowsCustomData>[] = useMemo(
     () => [
       { header: 'DAG Name', accessor: 'name' },
-      { header: 'Schedule Interval', accessor: 'scheduleInterval' },
-      { header: 'Auto Regenerate DAG', accessor: 'autoRegenerateDag' },
-      { header: 'Links', isLink: 'airflowLink' },
+      { header: 'Schedule Interval', accessor: 'schedule_interval' },
+      { header: 'Auto Regenerate DAG', accessor: 'auto_regenerate_dag' },
+      { header: 'Links', isLink: 'airflow_link' },
       { header: 'Actions', isAction: 'generateDagAndRename' }
     ],
     []
@@ -176,10 +176,10 @@ function AirflowCustom() {
       const matchesName = wildcardMatch(name, row.name)
       const matchesScheduleInterval = wildcardMatch(
         scheduleInterval,
-        row.scheduleInterval
+        row.schedule_interval
       )
       const matchesAutoRegenerateDag = autoRegenerateDag
-        ? row.autoRegenerateDagDisplay === autoRegenerateDag
+        ? row.auto_regenerate_dag_display === autoRegenerateDag
         : true
 
       return matchesName && matchesScheduleInterval && matchesAutoRegenerateDag
@@ -204,10 +204,10 @@ function AirflowCustom() {
 
     const bulkUpdateJson: BulkUpdateAirflowDAG = {
       ...bulkChanges,
-      scheduleInterval:
-        bulkChanges.scheduleInterval === null
+      schedule_interval:
+        bulkChanges.schedule_interval === null
           ? ''
-          : (bulkChanges.scheduleInterval as string | null),
+          : (bulkChanges.schedule_interval as string | null),
       dags: airflowDagPks
     }
 

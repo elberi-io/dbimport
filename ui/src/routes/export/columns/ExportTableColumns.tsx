@@ -42,15 +42,15 @@ function ExportTableColumns() {
 
   const columns: Column<ExportColumns>[] = useMemo(
     () => [
-      { header: 'Column Name', accessor: 'columnName' },
-      { header: 'Column Order', accessor: 'columnOrder' },
-      { header: 'Column Type', accessor: 'columnType' },
-      { header: 'Target Column Name', accessor: 'targetColumnName' },
-      { header: 'Target Column Type', accessor: 'targetColumnType' },
-      { header: 'Last update from Hive', accessor: 'lastUpdateFromHive' },
-      { header: 'Include in Export', accessor: 'includeInExport' },
+      { header: 'Column Name', accessor: 'column_name' },
+      { header: 'Column Order', accessor: 'column_order' },
+      { header: 'Column Type', accessor: 'column_type' },
+      { header: 'Target Column Name', accessor: 'target_column_name' },
+      { header: 'Target Column Type', accessor: 'target_column_type' },
+      { header: 'Last update from Hive', accessor: 'last_update_from_hive' },
+      { header: 'Include in Export', accessor: 'include_in_export' },
       { header: 'Comment', accessor: 'comment' },
-      { header: 'Operator notes', accessor: 'operatorNotes' }
+      { header: 'Operator notes', accessor: 'operator_notes' }
     ],
     []
   )

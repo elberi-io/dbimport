@@ -31,12 +31,12 @@ function AirflowSearchFilterDags({
   const query = new URLSearchParams(location.search)
 
   const name = query.get('name') || null
-  const scheduleInterval = query.get('scheduleInterval') || null
-  const autoRegenerateDag = query.get('autoRegenerateDag') || null
+  const scheduleInterval = query.get('schedule_interval') || null
+  const autoRegenerateDag = query.get('auto_regenerate_dag') || null
 
   const [autoRegenerateDagFilter, setAutoRegenerateDagFilter] = useState({
     label: 'Auto Regenerate DAG',
-    keyLabel: 'autoRegenerateDag',
+    keyLabel: 'auto_regenerate_dag',
     value: autoRegenerateDag,
     items: ['True', 'False']
   })
@@ -49,8 +49,8 @@ function AirflowSearchFilterDags({
 
   const [formValues, setFormValues] = useState<UiAirflowsSearchFilter>({
     name: name ? name : null,
-    scheduleInterval: scheduleInterval ? scheduleInterval : null,
-    autoRegenerateDag: autoRegenerateDag ? autoRegenerateDag : null
+    schedule_interval: scheduleInterval ? scheduleInterval : null,
+    auto_regenerate_dag: autoRegenerateDag ? autoRegenerateDag : null
   })
 
   useFocusTrap(
@@ -62,7 +62,7 @@ function AirflowSearchFilterDags({
   useEffect(() => {
     setAutoRegenerateDagFilter((prevFilter) => ({
       ...prevFilter,
-      value: formValues.autoRegenerateDag
+      value: formValues.auto_regenerate_dag
     }))
   }, [formValues])
 
@@ -145,7 +145,7 @@ function AirflowSearchFilterDags({
   ) => {
     if (!keyLabel) return
 
-    if (keyLabel === 'autoRegenerateDag') {
+    if (keyLabel === 'auto_regenerate_dag') {
       const value = typeof item === 'string' ? item : null
 
       setAutoRegenerateDagFilter((prev) => ({
@@ -155,7 +155,7 @@ function AirflowSearchFilterDags({
 
       setFormValues((prev) => ({
         ...prev,
-        autoRegenerateDag: item as string | null
+        auto_regenerate_dag: item as string | null
       }))
     } else {
       setFormValues((prev) => ({
@@ -241,14 +241,14 @@ function AirflowSearchFilterDags({
                   <input
                     id="searchFilterScheduleInterval"
                     type="text"
-                    value={formValues.scheduleInterval || ''}
+                    value={formValues.schedule_interval || ''}
                     onChange={(event) =>
                       setFormValues((prev) => ({
                         ...prev,
-                        scheduleInterval: event.target.value
+                        schedule_interval: event.target.value
                       }))
                     }
-                    onBlur={handleTrimOnBlur('scheduleInterval')}
+                    onBlur={handleTrimOnBlur('schedule_interval')}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') {
                         event.preventDefault() // Prevents Enter from triggering form submission

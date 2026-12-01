@@ -800,8 +800,8 @@ class Operation(metaclass=Singleton):
                 result_dict["database"] = hive_db
                 result_dict["table"] = row["hiveTable"].lower()
                 result_dict["connection"] = dbalias
-                result_dict["sourceSchema"] = row["schema"]
-                result_dict["sourceTable"] = row["table"]
+                result_dict["source_schema"] = row["schema"]
+                result_dict["source_table"] = row["table"]
                 table_list.append(result_dict)
 
             json_result = json.dumps(table_list)

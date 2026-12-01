@@ -116,7 +116,7 @@ export const useSearchConnections = (
 
 const getConnections = async (onlyNames?: boolean) => {
   const path =
-    onlyNames === true ? '/connection?listOnlyName=true' : '/connection'
+    onlyNames === true ? '/connection?list_only_name=true' : '/connection'
   const response = await axiosInstance.get(path)
   return response.data
 }
@@ -207,22 +207,22 @@ export const useSearchImportTables = (
         await getSearchImportTables(filters!) // We are sure that filters is not null here because of the enabled flag
       const enumMappedData = data.map(
         (row: {
-          etlPhaseType: string
-          importPhaseType: string
-          importTool: string
-          etlEngine: string
+          etl_phase_type: string
+          import_phase_type: string
+          import_tool: string
+          etl_engine: string
         }) => ({
           ...row,
-          etlPhaseTypeDisplay: mapDisplayValue(
-            'etlPhaseType',
-            row.etlPhaseType
+          etl_phase_type_display: mapDisplayValue(
+            'etl_phase_type',
+            row.etl_phase_type
           ),
-          importPhaseTypeDisplay: mapDisplayValue(
-            'importPhaseType',
-            row.importPhaseType
+          import_phase_type_display: mapDisplayValue(
+            'import_phase_type',
+            row.import_phase_type
           ),
-          importToolDisplay: mapDisplayValue('importTool', row.importTool),
-          etlEngineDisplay: mapDisplayValue('etlEngine', row.etlEngine)
+          import_tool_display: mapDisplayValue('import_tool', row.import_tool),
+          etl_engine_display: mapDisplayValue('etl_engine', row.etl_engine)
         })
       )
 
@@ -282,28 +282,28 @@ export const fetchTableData = async (
 
   const dataWithEnumTypes: UITable = {
     ...data,
-    importPhaseType: mapEnumValue(
-      data.importPhaseType,
+    import_phase_type: mapEnumValue(
+      data.import_phase_type,
       Object.values(ImportType)
     ),
-    etlPhaseType: mapEnumValue(data.etlPhaseType, Object.values(EtlType)),
-    importTool: mapEnumValue(data.importTool, Object.values(ImportTool)),
-    etlEngine: mapEnumValue(data.etlEngine, Object.values(EtlEngine)),
-    validationMethod: mapEnumValue(
-      data.validationMethod,
+    etl_phase_type: mapEnumValue(data.etl_phase_type, Object.values(EtlType)),
+    import_tool: mapEnumValue(data.import_tool, Object.values(ImportTool)),
+    etl_engine: mapEnumValue(data.etl_engine, Object.values(EtlEngine)),
+    validation_method: mapEnumValue(
+      data.validation_method,
       Object.values(ValidationMethod)
     ),
-    validateSource: mapEnumValue(
-      data.validateSource,
+    validate_source: mapEnumValue(
+      data.validate_source,
       Object.values(ValidateSource)
     ),
-    incrMode: mapEnumValue(data.incrMode, Object.values(IncrMode)),
-    incrValidationMethod: mapEnumValue(
-      data.incrValidationMethod,
+    incr_mode: mapEnumValue(data.incr_mode, Object.values(IncrMode)),
+    incr_validation_method: mapEnumValue(
+      data.incr_validation_method,
       Object.values(IncrValidationMethod)
     ),
-    mergeCompactionMethod: mapEnumValue(
-      data.mergeCompactionMethod,
+    merge_compaction_method: mapEnumValue(
+      data.merge_compaction_method,
       Object.values(MergeCompactionMethod)
     )
   }
@@ -383,8 +383,8 @@ export const useSearchExportTables = (
             'export',
             'validation',
             filters?.connection,
-            filters?.targetTable,
-            filters?.targetSchema
+            filters?.target_table,
+            filters?.target_schema
           ]
         : ['export', 'search', filters],
     queryFn: async () => {
@@ -393,13 +393,13 @@ export const useSearchExportTables = (
 
       const enumMappedData = data.map((row) => ({
         ...row,
-        exportTypeDisplay: mapDisplayValue(
-          'exportType',
-          row.exportType as string
+        export_type_display: mapDisplayValue(
+          'export_type',
+          row.export_type as string
         ),
-        exportToolDisplay: mapDisplayValue(
-          'exportTool',
-          row.exportTool as string
+        export_tool_display: mapDisplayValue(
+          'export_tool',
+          row.export_tool as string
         )
       }))
 
@@ -447,19 +447,19 @@ export const fetchExportTableData = async (
 
   const dataWithEnumTypes: UIExportTable = {
     ...data,
-    exportType: mapEnumValue(data.exportType, Object.values(ExportType)),
-    exportTool: mapEnumValue(data.exportTool, Object.values(ExportTool)),
-    validationMethod:
-      typeof data.validationMethod === 'string'
+    export_type: mapEnumValue(data.export_type, Object.values(ExportType)),
+    export_tool: mapEnumValue(data.export_tool, Object.values(ExportTool)),
+    validation_method:
+      typeof data.validation_method === 'string'
         ? mapEnumValue(
-            data.validationMethod,
+            data.validation_method,
             Object.values(ExportValidationMethod)
           )
         : null,
-    incrValidationMethod:
-      typeof data.incrValidationMethod === 'string'
+    incr_validation_method:
+      typeof data.incr_validation_method === 'string'
         ? mapEnumValue(
-            data.incrValidationMethod,
+            data.incr_validation_method,
             Object.values(ExportIncrValidationMethod)
           )
         : null
@@ -568,10 +568,10 @@ export const useAllAirflows = (): UseQueryResult<AirflowsData[], Error> => {
 //         | AirflowsImportData[]
 //         | AirflowsExportData[]
 //         | AirflowsCustomData[] = await getAirflows(type!) // We are sure that type is not null here because of the enabled flag
-//       const mappedData = data.map((row: { autoRegenerateDag: boolean }) => ({
+//       const mappedData = data.map((row: { auto_regenerate_dag: boolean }) => ({
 //         ...row,
-//         autoRegenerateDagDisplay:
-//           row.autoRegenerateDag === true ? 'True' : 'False'
+//         auto_regenerate_dag_display:
+//           row.auto_regenerate_dag === true ? 'True' : 'False'
 //       }))
 
 //       return mappedData
@@ -595,10 +595,10 @@ export const useImportAirflows = (): UseQueryResult<
     queryKey: ['airflows', 'import'],
     queryFn: async () => {
       const data: AirflowsImportData[] = await getImportAirflows()
-      const mappedData = data.map((row: { autoRegenerateDag: boolean }) => ({
+      const mappedData = data.map((row: { auto_regenerate_dag: boolean }) => ({
         ...row,
-        autoRegenerateDagDisplay:
-          row.autoRegenerateDag === true ? 'True' : 'False'
+        auto_regenerate_dag_display:
+          row.auto_regenerate_dag === true ? 'True' : 'False'
       }))
 
       return mappedData
@@ -623,10 +623,10 @@ export const useExportAirflows = (): UseQueryResult<
     queryKey: ['airflows', 'export'],
     queryFn: async () => {
       const data: AirflowsExportData[] = await getExportAirflows()
-      const mappedData = data.map((row: { autoRegenerateDag: boolean }) => ({
+      const mappedData = data.map((row: { auto_regenerate_dag: boolean }) => ({
         ...row,
-        autoRegenerateDagDisplay:
-          row.autoRegenerateDag === true ? 'True' : 'False'
+        auto_regenerate_dag_display:
+          row.auto_regenerate_dag === true ? 'True' : 'False'
       }))
 
       return mappedData
@@ -651,10 +651,10 @@ export const useCustomAirflows = (): UseQueryResult<
     queryKey: ['airflows', 'custom'],
     queryFn: async () => {
       const data: AirflowsCustomData[] = await getCustomAirflows()
-      const mappedData = data.map((row: { autoRegenerateDag: boolean }) => ({
+      const mappedData = data.map((row: { auto_regenerate_dag: boolean }) => ({
         ...row,
-        autoRegenerateDagDisplay:
-          row.autoRegenerateDag === true ? 'True' : 'False'
+        auto_regenerate_dag_display:
+          row.auto_regenerate_dag === true ? 'True' : 'False'
       }))
 
       return mappedData
@@ -711,7 +711,7 @@ export const useGetStatusAndVersion = (): UseQueryResult<
 // CONFIGURATION
 
 const getGlobalConfig = async () => {
-  const response = await axiosInstance.get('/config/getConfig')
+  const response = await axiosInstance.get('/config/get_config')
   return response.data
 }
 
@@ -724,7 +724,7 @@ export const useGlobalConfig = (): UseQueryResult<ConfigGlobal, Error> => {
 }
 
 const getJDBCdrivers = async () => {
-  const response = await axiosInstance.get('/config/getJDBCdrivers')
+  const response = await axiosInstance.get('/config/get_jdbc_drivers')
   return response.data
 }
 

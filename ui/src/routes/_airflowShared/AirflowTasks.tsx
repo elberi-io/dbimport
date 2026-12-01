@@ -74,35 +74,35 @@ function AirflowTasks({ type }: { type: 'import' | 'export' | 'custom' }) {
       { header: 'Type', accessor: 'type' },
       { header: 'Placement', accessor: 'placement' },
       { header: 'Connection', accessor: 'connection' },
-      { header: 'Airflow Pool', accessor: 'airflowPool' },
-      { header: 'Airflow Priority', accessor: 'airflowPriority' },
+      { header: 'Airflow Pool', accessor: 'airflow_pool' },
+      { header: 'Airflow Priority', accessor: 'airflow_priority' },
       {
         header: 'Include in Airflow',
-        accessor: 'includeInAirflow'
+        accessor: 'include_in_airflow'
       },
       {
         header: 'Task Dependency Downstream',
-        accessor: 'taskDependencyDownstream'
+        accessor: 'task_dependency_downstream'
       },
       {
         header: 'Task Dependency Upstream',
-        accessor: 'taskDependencyUpstream'
+        accessor: 'task_dependency_upstream'
       },
-      { header: 'Task Config', accessor: 'taskConfig' },
+      { header: 'Task Config', accessor: 'task_config' },
       {
         header: 'Sensor Poke Interval',
-        accessor: 'sensorPokeInterval'
+        accessor: 'sensor_poke_interval'
       },
       {
         header: 'Sensor Timeout Minutes',
-        accessor: 'sensorTimeoutMinutes'
+        accessor: 'sensor_timeout_minutes'
       },
       {
         header: 'Sensor Connection',
-        accessor: 'sensorConnection'
+        accessor: 'sensor_connection'
       },
-      { header: 'Sensor Soft Fail', accessor: 'sensorSoftFail' },
-      { header: 'Sudo User', accessor: 'sudoUser' },
+      { header: 'Sensor Soft Fail', accessor: 'sensor_soft_fail' },
+      { header: 'Sudo User', accessor: 'sudo_user' },
       { header: 'Actions', isAction: 'copyAndDelete' }
     ],
     []

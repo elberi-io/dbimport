@@ -53,8 +53,12 @@ AirflowTaskPlacement = Literal["before main", "after main", "in main"]
 
 class RestModel(BaseModel):
     # The server always sends fields with a default, so the response
-    # schema marks them as required.
-    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+    # schema marks them as required. Unknown fields are rejected, so a
+    # client with a misspelt or old field name gets 422 instead of a save
+    # that resets the field to its default (ADR-0009).
+    model_config = ConfigDict(
+        json_schema_serialization_defaults_required=True, extra="forbid"
+    )
 
 
 class Token(RestModel):
@@ -95,9 +99,9 @@ class Status(RestModel):
 class ImportDBs(RestModel):
     name: str
     tables: int
-    lastImport: str | None = None
-    lastSize: int | None = None
-    lastRows: int | None = None
+    last_import: str | None = None
+    last_size: int | None = None
+    last_rows: int | None = None
 
 
 # class testConnectionResponse(BaseModel):
@@ -106,44 +110,44 @@ class ImportDBs(RestModel):
 
 class ConnectionSearch(RestModel):
     name: str | None = None
-    connectionString: str | None = None
-    timeWindowTimezone: str | None = None
-    operatorNotes: str | None = None
-    contactInformation: str | None = None
+    connection_string: str | None = None
+    time_window_timezone: str | None = None
+    operator_notes: str | None = None
+    contact_information: str | None = None
     description: str | None = None
     owner: str | None = None
 
 
 class Connection(RestModel):
     name: str
-    connectionString: str | None = None
-    serverType: str | None = None
+    connection_string: str | None = None
+    server_type: str | None = None
 
 
 class ConnectionDetails(RestModel):
     name: str
-    connectionString: str
-    privateKeyPath: str | None = None
-    publicKeyPath: str | None = None
+    connection_string: str
+    private_key_path: str | None = None
+    public_key_path: str | None = None
     credentials: str | None = None
     source: str | None = None
-    forceString: int | None = None
-    maxSessions: int | None = None
-    createDatalakeImport: bool | None = None
-    timeWindowStart: str | None = None
-    timeWindowStop: str | None = None
-    timeWindowTimezone: str | None = None
-    operatorNotes: str | None = None
-    contactInformation: str | None = None
+    force_string: int | None = None
+    max_sessions: int | None = None
+    create_datalake_import: bool | None = None
+    time_window_start: str | None = None
+    time_window_stop: str | None = None
+    time_window_timezone: str | None = None
+    operator_notes: str | None = None
+    contact_information: str | None = None
     description: str | None = None
     owner: str | None = None
     environment: str | None = None
-    seedFile: str | None = None
-    createForeignKey: bool | None = None
-    atlasDiscovery: bool | None = None
-    atlasIncludeFilter: str | None = None
-    atlasExcludeFilter: str | None = None
-    atlasLastDiscovery: str | None = None
+    seed_file: str | None = None
+    create_foreign_key: bool | None = None
+    atlas_discovery: bool | None = None
+    atlas_include_filter: str | None = None
+    atlas_exclude_filter: str | None = None
+    atlas_last_discovery: str | None = None
 
 
 # class encryptCredentialResult(BaseModel):
@@ -157,7 +161,7 @@ class EncryptCredential(RestModel):
 
 
 class GenerateJDBCConnectionString(RestModel):
-    databaseType: DatabaseType
+    database_type: DatabaseType
     version: str
     hostname: str
     port: int | None = None
@@ -165,11 +169,11 @@ class GenerateJDBCConnectionString(RestModel):
 
 
 class GeneratedJDBCConnectionString(RestModel):
-    connectionString: str
+    connection_string: str
 
 
 class JDBCDriver(RestModel):
-    databaseType: DatabaseType
+    database_type: DatabaseType
     version: str
     driver: str
     classpath: str
@@ -194,150 +198,150 @@ class DiscoverImportTable(RestModel):
     database: str
     table: str
     connection: str
-    sourceSchema: str
-    sourceTable: str
+    source_schema: str
+    source_table: str
 
 
 class DiscoverImportTableOptions(RestModel):
     database: str
     connection: str
-    schemaFilter: str | None
-    tableFilter: str | None
-    addSchemaToTable: bool
-    addCounterToTable: bool
-    counterStart: int | None
-    addCustomText: str | None
+    schema_filter: str | None
+    table_filter: str | None
+    add_schema_to_table: bool
+    add_counter_to_table: bool
+    counter_start: int | None
+    add_custom_text: str | None
 
 
 class ImportTable(RestModel):
     database: str
     table: str
     connection: str
-    sourceSchema: str
-    sourceTable: str
-    importPhaseType: str
-    etlPhaseType: str
-    importTool: str
-    etlEngine: str
-    lastUpdateFromSource: str | None = None
-    includeInAirflow: bool
-    operatorNotes: str | None = None
+    source_schema: str
+    source_table: str
+    import_phase_type: str
+    etl_phase_type: str
+    import_tool: str
+    etl_engine: str
+    last_update_from_source: str | None = None
+    include_in_airflow: bool
+    operator_notes: str | None = None
 
 
 class ImportTableColumnsRead(RestModel):
     # 	database: str
     # 	table: str
-    columnName: str
-    columnOrder: int
-    sourceColumnName: str
-    columnType: str
-    sourceColumnType: str
-    sourceDatabaseType: str | None = None
-    columnNameOverride: str | None = None
-    columnTypeOverride: str | None = None
-    sqoopColumnType: str | None = None
-    sqoopColumnTypeOverride: str | None = None
-    forceString: int
-    includeInImport: bool
-    sourcePrimaryKey: int | None = None
-    lastUpdateFromSource: str
+    column_name: str
+    column_order: int
+    source_column_name: str
+    column_type: str
+    source_column_type: str
+    source_database_type: str | None = None
+    column_name_override: str | None = None
+    column_type_override: str | None = None
+    sqoop_column_type: str | None = None
+    sqoop_column_type_override: str | None = None
+    force_string: int
+    include_in_import: bool
+    source_primary_key: int | None = None
+    last_update_from_source: str
     comment: str | None = None
-    operatorNotes: str | None = None
-    anonymizationFunction: str
+    operator_notes: str | None = None
+    anonymization_function: str
 
 
 class ImportTableColumnsWrite(RestModel):
     # 	database: str
     # 	table: str
-    columnName: str
-    columnOrder: int
-    sourceColumnName: str
-    columnType: str
-    sourceColumnType: str
-    sourceDatabaseType: str | None = None
-    columnNameOverride: str | None = None
-    columnTypeOverride: str | None = None
-    sqoopColumnType: str | None = None
-    sqoopColumnTypeOverride: str | None = None
-    forceString: int
-    includeInImport: bool
-    sourcePrimaryKey: int | None = None
-    lastUpdateFromSource: str
+    column_name: str
+    column_order: int
+    source_column_name: str
+    column_type: str
+    source_column_type: str
+    source_database_type: str | None = None
+    column_name_override: str | None = None
+    column_type_override: str | None = None
+    sqoop_column_type: str | None = None
+    sqoop_column_type_override: str | None = None
+    force_string: int
+    include_in_import: bool
+    source_primary_key: int | None = None
+    last_update_from_source: str
     comment: str | None = None
-    operatorNotes: str | None = None
-    anonymizationFunction: AnonymizationFunction
+    operator_notes: str | None = None
+    anonymization_function: AnonymizationFunction
 
 
 class ImportTableDetailsRead(RestModel):
     database: str
     table: str
     connection: str
-    sourceSchema: str
-    sourceTable: str
-    importPhaseType: str
-    etlPhaseType: str
-    importTool: str
-    etlEngine: str
-    lastUpdateFromSource: str | None = None
-    sqlWhereAddition: str | None = None
-    nomergeIngestionSqlAddition: str | None = None
-    includeInAirflow: bool
-    airflowPriority: int | None = None
-    validateImport: bool
-    validationMethod: str
-    validateSource: str
-    validateDiffAllowed: int
-    validationCustomQuerySourceSQL: str | None = None
-    validationCustomQueryHiveSQL: str | None = None
-    validationCustomQueryValidateImportTable: bool
-    sqlSessions: int
-    softDeleteDuringMerge: bool
-    sourceRowcount: int | None = None
-    sourceRowcountIncr: int | None = None
-    targetRowcount: int | None = None
-    validationCustomQuerySourceValue: str | None = None
-    validationCustomQueryHiveValue: str | None = None
-    incrMode: str
-    incrColumn: str | None = None
-    incrValidationMethod: str
-    incrMinvalue: str | None = None
-    incrMaxvalue: str | None = None
-    incrMinvaluePending: str | None = None
-    incrMaxvaluePending: str | None = None
-    pkColumnOverride: str | None = None
-    pkColumnOverrideMergeonly: str | None = None
-    hiveContainerSize: int | None = None
-    splitCount: int | None = None
-    sparkExecutorMemory: str | None = None
-    sparkExecutors: int | None = None
-    splitByColumn: str | None = None
-    sqoopCustomQuery: str | None = None
-    sqoopOptions: str | None = None
-    lastSize: int | None = None
-    lastRows: int | None = None
-    lastSqlSessions: int | None = None
-    lastExecution: int | None = None
-    sqoopUseGeneratedSql: bool
-    allowTextSplitter: bool
-    forceString: int
+    source_schema: str
+    source_table: str
+    import_phase_type: str
+    etl_phase_type: str
+    import_tool: str
+    etl_engine: str
+    last_update_from_source: str | None = None
+    sql_where_addition: str | None = None
+    nomerge_ingestion_sql_addition: str | None = None
+    include_in_airflow: bool
+    airflow_priority: int | None = None
+    validate_import: bool
+    validation_method: str
+    validate_source: str
+    validate_diff_allowed: int
+    validation_custom_query_source_sql: str | None = None
+    validation_custom_query_hive_sql: str | None = None
+    validation_custom_query_validate_import_table: bool
+    sql_sessions: int
+    soft_delete_during_merge: bool
+    source_rowcount: int | None = None
+    source_rowcount_incr: int | None = None
+    target_rowcount: int | None = None
+    validation_custom_query_source_value: str | None = None
+    validation_custom_query_hive_value: str | None = None
+    incr_mode: str
+    incr_column: str | None = None
+    incr_validation_method: str
+    incr_minvalue: str | None = None
+    incr_maxvalue: str | None = None
+    incr_minvalue_pending: str | None = None
+    incr_maxvalue_pending: str | None = None
+    pk_column_override: str | None = None
+    pk_column_override_mergeonly: str | None = None
+    hive_container_size: int | None = None
+    split_count: int | None = None
+    spark_executor_memory: str | None = None
+    spark_executors: int | None = None
+    split_by_column: str | None = None
+    sqoop_custom_query: str | None = None
+    sqoop_options: str | None = None
+    last_size: int | None = None
+    last_rows: int | None = None
+    last_sql_sessions: int | None = None
+    last_execution: int | None = None
+    sqoop_use_generated_sql: bool
+    allow_text_splitter: bool
+    force_string: int
     comment: str | None = None
-    generatedHiveColumnDefinition: str | None = None
-    generatedSqoopQuery: str | None = None
-    generatedSqoopOptions: str | None = None
-    generatedPkColumns: str | None = None
-    datalakeSource: str | None = None
-    operatorNotes: str | None = None
-    copyFinished: str | None = None
-    copySlave: bool
-    createForeignKeys: int
-    invalidateImpala: int
-    customMaxQuery: str | None = None
-    mergeCompactionMethod: str
-    sourceTableType: str | None = None
-    importDatabase: str | None = None
-    importTable: str | None = None
-    historyDatabase: str | None = None
-    historyTable: str | None = None
+    generated_hive_column_definition: str | None = None
+    generated_sqoop_query: str | None = None
+    generated_sqoop_options: str | None = None
+    generated_pk_columns: str | None = None
+    datalake_source: str | None = None
+    operator_notes: str | None = None
+    copy_finished: str | None = None
+    copy_slave: bool
+    create_foreign_keys: int
+    invalidate_impala: int
+    custom_max_query: str | None = None
+    merge_compaction_method: str
+    source_table_type: str | None = None
+    import_database: str | None = None
+    import_table: str | None = None
+    history_database: str | None = None
+    history_table: str | None = None
     columns: list[ImportTableColumnsRead] = []
 
 
@@ -345,54 +349,54 @@ class ImportTableDetailsWrite(RestModel):
     # 	database: str
     # 	table: str
     connection: str
-    sourceSchema: str
-    sourceTable: str
-    importPhaseType: ImportPhaseType
-    etlPhaseType: EtlPhaseType
-    importTool: ImportTool
-    etlEngine: EtlEngine
-    lastUpdateFromSource: str | None = None
-    sqlWhereAddition: str | None = None
-    nomergeIngestionSqlAddition: str | None = None
-    includeInAirflow: bool | None = None
-    airflowPriority: int | None = None
-    validateImport: bool | None = None
-    validationMethod: ImportValidationMethod | None = None
-    validateSource: ValidateSource | None = None
-    validateDiffAllowed: int | None = None
-    validationCustomQuerySourceSQL: str | None = None
-    validationCustomQueryHiveSQL: str | None = None
-    validationCustomQueryValidateImportTable: bool | None = None
-    sqlSessions: int | None = None
-    softDeleteDuringMerge: bool | None = None
-    incrMode: IncrMode | None = None
-    incrColumn: str | None = None
-    incrValidationMethod: ImportIncrValidationMethod | None = None
-    pkColumnOverride: str | None = None
-    pkColumnOverrideMergeonly: str | None = None
-    hiveContainerSize: int | None = None
-    splitCount: int | None = None
-    sparkExecutorMemory: str | None = None
-    sparkExecutors: int | None = None
-    splitByColumn: str | None = None
-    sqoopCustomQuery: str | None = None
-    sqoopOptions: str | None = None
-    sqoopUseGeneratedSql: bool | None = None
-    allowTextSplitter: bool | None = None
-    forceString: int | None = None
+    source_schema: str
+    source_table: str
+    import_phase_type: ImportPhaseType
+    etl_phase_type: EtlPhaseType
+    import_tool: ImportTool
+    etl_engine: EtlEngine
+    last_update_from_source: str | None = None
+    sql_where_addition: str | None = None
+    nomerge_ingestion_sql_addition: str | None = None
+    include_in_airflow: bool | None = None
+    airflow_priority: int | None = None
+    validate_import: bool | None = None
+    validation_method: ImportValidationMethod | None = None
+    validate_source: ValidateSource | None = None
+    validate_diff_allowed: int | None = None
+    validation_custom_query_source_sql: str | None = None
+    validation_custom_query_hive_sql: str | None = None
+    validation_custom_query_validate_import_table: bool | None = None
+    sql_sessions: int | None = None
+    soft_delete_during_merge: bool | None = None
+    incr_mode: IncrMode | None = None
+    incr_column: str | None = None
+    incr_validation_method: ImportIncrValidationMethod | None = None
+    pk_column_override: str | None = None
+    pk_column_override_mergeonly: str | None = None
+    hive_container_size: int | None = None
+    split_count: int | None = None
+    spark_executor_memory: str | None = None
+    spark_executors: int | None = None
+    split_by_column: str | None = None
+    sqoop_custom_query: str | None = None
+    sqoop_options: str | None = None
+    sqoop_use_generated_sql: bool | None = None
+    allow_text_splitter: bool | None = None
+    force_string: int | None = None
     comment: str | None = None
-    datalakeSource: str | None = None
-    operatorNotes: str | None = None
-    copySlave: bool | None = None
-    createForeignKeys: int | None = None
-    invalidateImpala: int | None = None
-    customMaxQuery: str | None = None
-    mergeCompactionMethod: MergeCompactionMethod | None = None
-    sourceTableType: str | None = None
-    importDatabase: str | None = None
-    importTable: str | None = None
-    historyDatabase: str | None = None
-    historyTable: str | None = None
+    datalake_source: str | None = None
+    operator_notes: str | None = None
+    copy_slave: bool | None = None
+    create_foreign_keys: int | None = None
+    invalidate_impala: int | None = None
+    custom_max_query: str | None = None
+    merge_compaction_method: MergeCompactionMethod | None = None
+    source_table_type: str | None = None
+    import_database: str | None = None
+    import_table: str | None = None
+    history_database: str | None = None
+    history_table: str | None = None
     columns: list[ImportTableColumnsWrite] = []
 
 
@@ -400,14 +404,14 @@ class ImportTableSearch(RestModel):
     database: str | None = None
     table: str | None = None
     connection: str | None = None
-    sourceSchema: str | None = None
-    sourceTable: str | None = None
-    importPhaseType: str | None = None
-    etlPhaseType: str | None = None
-    importTool: str | None = None
-    etlEngine: str | None = None
-    includeInAirflow: bool | None = None
-    operatorNotes: str | None = None
+    source_schema: str | None = None
+    source_table: str | None = None
+    import_phase_type: str | None = None
+    etl_phase_type: str | None = None
+    import_tool: str | None = None
+    etl_engine: str | None = None
+    include_in_airflow: bool | None = None
+    operator_notes: str | None = None
 
 
 class ImportTablePK(RestModel):
@@ -417,13 +421,13 @@ class ImportTablePK(RestModel):
 
 class ImportTableBulkUpdate(RestModel):
     connection: str | None = None
-    importPhaseType: ImportPhaseType | None = None
-    etlPhaseType: EtlPhaseType | None = None
-    importTool: ImportTool | None = None
-    etlEngine: EtlEngine | None = None
-    includeInAirflow: bool | None = None
-    operatorNotes: str | None = None
-    importTables: list[ImportTablePK]
+    import_phase_type: ImportPhaseType | None = None
+    etl_phase_type: EtlPhaseType | None = None
+    import_tool: ImportTool | None = None
+    etl_engine: EtlEngine | None = None
+    include_in_airflow: bool | None = None
+    operator_notes: str | None = None
+    import_tables: list[ImportTablePK]
 
 
 class DefaultResultResponse(RestModel):
@@ -433,240 +437,240 @@ class DefaultResultResponse(RestModel):
 class ExportConnections(RestModel):
     name: str
     tables: int
-    lastExport: str | None = None
-    lastRows: int | None = None
+    last_export: str | None = None
+    last_rows: int | None = None
 
 
 class ExportTableSearch(RestModel):
     connection: str | None = None
-    targetSchema: str | None = None
-    targetTable: str | None = None
+    target_schema: str | None = None
+    target_table: str | None = None
     database: str | None = None
     table: str | None = None
-    exportType: str | None = None
-    exportTool: str | None = None
-    includeInAirflow: bool | None = None
-    operatorNotes: str | None = None
+    export_type: str | None = None
+    export_tool: str | None = None
+    include_in_airflow: bool | None = None
+    operator_notes: str | None = None
 
 
 class DiscoverExportTable(RestModel):
     database: str
     table: str
     connection: str
-    targetSchema: str
-    targetTable: str
+    target_schema: str
+    target_table: str
 
 
 class DiscoverExportTableOptions(RestModel):
     connection: str
-    targetSchema: str
-    databaseFilter: str | None
-    tableFilter: str | None
-    addDBToTable: bool
-    addCounterToTable: bool
-    counterStart: int | None
-    addCustomText: str | None
+    target_schema: str
+    database_filter: str | None
+    table_filter: str | None
+    add_db_to_table: bool
+    add_counter_to_table: bool
+    counter_start: int | None
+    add_custom_text: str | None
 
 
 class ExportTable(RestModel):
     connection: str
-    targetSchema: str
-    targetTable: str
+    target_schema: str
+    target_table: str
     database: str
     table: str
-    exportType: str
-    exportTool: str
-    lastUpdateFromHive: str | None = None
-    includeInAirflow: bool
-    operatorNotes: str | None = None
+    export_type: str
+    export_tool: str
+    last_update_from_hive: str | None = None
+    include_in_airflow: bool
+    operator_notes: str | None = None
 
 
 class ExportTableColumnsRead(RestModel):
     # 	connection: str
-    # 	targetSchema: str
-    # 	targetTable: str
-    columnName: str
-    columnType: str
-    columnOrder: int | None = None
-    targetColumnName: str | None = None
-    targetColumnType: str | None = None
-    lastUpdateFromHive: str | None = None
-    includeInExport: bool
+    # 	target_schema: str
+    # 	target_table: str
+    column_name: str
+    column_type: str
+    column_order: int | None = None
+    target_column_name: str | None = None
+    target_column_type: str | None = None
+    last_update_from_hive: str | None = None
+    include_in_export: bool
     comment: str | None = None
-    operatorNotes: str | None = None
+    operator_notes: str | None = None
 
 
 class ExportTableColumnsWrite(RestModel):
     # 	connection: str
-    # 	targetSchema: str
-    # 	targetTable: str
-    columnName: str
-    columnType: str
-    columnOrder: int | None = None
-    targetColumnName: str | None = None
-    targetColumnType: str | None = None
-    lastUpdateFromHive: str | None = None
-    includeInExport: bool
+    # 	target_schema: str
+    # 	target_table: str
+    column_name: str
+    column_type: str
+    column_order: int | None = None
+    target_column_name: str | None = None
+    target_column_type: str | None = None
+    last_update_from_hive: str | None = None
+    include_in_export: bool
     comment: str | None = None
-    operatorNotes: str | None = None
+    operator_notes: str | None = None
 
 
 class ExportTableDetailsRead(RestModel):
     connection: str
-    targetSchema: str
-    targetTable: str
-    exportType: str
-    exportTool: str
+    target_schema: str
+    target_table: str
+    export_type: str
+    export_tool: str
     database: str
     table: str
-    lastUpdateFromHive: str | None = None
-    sqlWhereAddition: str | None = None
-    includeInAirflow: bool | None = None
-    airflowPriority: int | None = None
-    forceCreateTempTable: bool | None = None
-    validateExport: bool | None = None
-    validationMethod: str | None = None
-    validationCustomQueryHiveSQL: str | None = None
-    validationCustomQueryTargetSQL: str | None = None
-    uppercaseColumns: int | None = None
-    truncateTarget: bool | None = None
-    sqlSessions: int | None = None
-    tableRowcount: int | None = None
-    targetRowcount: int | None = None
-    validationCustomQueryHiveValue: str | None = None
-    validationCustomQueryTargetValue: str | None = None
-    incrColumn: str | None = None
-    incrValidationMethod: str | None = None
-    incrMinvalue: str | None = None
-    incrMaxvalue: str | None = None
-    incrMinvaluePending: str | None = None
-    incrMaxvaluePending: str | None = None
-    sqoopOptions: str | None = None
-    lastSize: int | None = None
-    lastRows: int | None = None
-    lastSqlSessions: int | None = None
-    lastExecution: int | None = None
-    hiveContainerSize: int | None = None
-    createTargetTableSql: str | None = None
-    operatorNotes: str | None = None
+    last_update_from_hive: str | None = None
+    sql_where_addition: str | None = None
+    include_in_airflow: bool | None = None
+    airflow_priority: int | None = None
+    force_create_temp_table: bool | None = None
+    validate_export: bool | None = None
+    validation_method: str | None = None
+    validation_custom_query_hive_sql: str | None = None
+    validation_custom_query_target_sql: str | None = None
+    uppercase_columns: int | None = None
+    truncate_target: bool | None = None
+    sql_sessions: int | None = None
+    table_rowcount: int | None = None
+    target_rowcount: int | None = None
+    validation_custom_query_hive_value: str | None = None
+    validation_custom_query_target_value: str | None = None
+    incr_column: str | None = None
+    incr_validation_method: str | None = None
+    incr_minvalue: str | None = None
+    incr_maxvalue: str | None = None
+    incr_minvalue_pending: str | None = None
+    incr_maxvalue_pending: str | None = None
+    sqoop_options: str | None = None
+    last_size: int | None = None
+    last_rows: int | None = None
+    last_sql_sessions: int | None = None
+    last_execution: int | None = None
+    hive_container_size: int | None = None
+    create_target_table_sql: str | None = None
+    operator_notes: str | None = None
     columns: list[ExportTableColumnsRead] = []
 
 
 class ExportTableDetailsWrite(RestModel):
     # 	connection: str
-    # 	targetSchema: str
-    # 	targetTable: str
-    exportType: ExportType
-    exportTool: ExportTool
+    # 	target_schema: str
+    # 	target_table: str
+    export_type: ExportType
+    export_tool: ExportTool
     database: str
     table: str
-    lastUpdateFromHive: str | None = None
-    sqlWhereAddition: str | None = None
-    includeInAirflow: bool | None = None
-    airflowPriority: int | None = None
-    forceCreateTempTable: bool | None = None
-    validateExport: bool | None = None
-    validationMethod: ExportValidationMethod | None = None
-    validationCustomQueryHiveSQL: str | None = None
-    validationCustomQueryTargetSQL: str | None = None
-    uppercaseColumns: int | None = None
-    truncateTarget: bool | None = None
-    sqlSessions: int | None = None
-    # 	tableRowcount: int | None = None
-    # 	targetRowcount: int | None = None
-    # 	validationCustomQueryHiveValue: str | None = None
-    # 	validationCustomQueryTargetValue: str | None = None
-    incrColumn: str | None = None
-    incrValidationMethod: ExportIncrValidationMethod | None = None
-    # 	incrMinvalue: str | None = None
-    # 	incrMaxvalue: str | None = None
-    # 	incrMinvaluePending: str | None = None
-    # 	incrMaxvaluePending: str | None = None
-    sqoopOptions: str | None = None
-    # 	lastSize: int | None = None
-    # 	lastRows: int | None = None
-    # 	lastSqlSessions: int | None = None
-    # 	lastExecution: int | None = None
-    hiveContainerSize: int | None = None
-    createTargetTableSql: str | None = None
-    operatorNotes: str | None = None
+    last_update_from_hive: str | None = None
+    sql_where_addition: str | None = None
+    include_in_airflow: bool | None = None
+    airflow_priority: int | None = None
+    force_create_temp_table: bool | None = None
+    validate_export: bool | None = None
+    validation_method: ExportValidationMethod | None = None
+    validation_custom_query_hive_sql: str | None = None
+    validation_custom_query_target_sql: str | None = None
+    uppercase_columns: int | None = None
+    truncate_target: bool | None = None
+    sql_sessions: int | None = None
+    # 	table_rowcount: int | None = None
+    # 	target_rowcount: int | None = None
+    # 	validation_custom_query_hive_value: str | None = None
+    # 	validation_custom_query_target_value: str | None = None
+    incr_column: str | None = None
+    incr_validation_method: ExportIncrValidationMethod | None = None
+    # 	incr_minvalue: str | None = None
+    # 	incr_maxvalue: str | None = None
+    # 	incr_minvalue_pending: str | None = None
+    # 	incr_maxvalue_pending: str | None = None
+    sqoop_options: str | None = None
+    # 	last_size: int | None = None
+    # 	last_rows: int | None = None
+    # 	last_sql_sessions: int | None = None
+    # 	last_execution: int | None = None
+    hive_container_size: int | None = None
+    create_target_table_sql: str | None = None
+    operator_notes: str | None = None
     columns: list[ExportTableColumnsWrite] = []
 
 
 class ExportTablePK(RestModel):
     connection: str
-    targetSchema: str
-    targetTable: str
+    target_schema: str
+    target_table: str
 
 
 class ExportTableBulkUpdate(RestModel):
-    exportType: ExportType | None = None
-    exportTool: ExportTool | None = None
-    includeInAirflow: bool | None = None
-    operatorNotes: str | None = None
-    exportTables: list[ExportTablePK]
+    export_type: ExportType | None = None
+    export_tool: ExportTool | None = None
+    include_in_airflow: bool | None = None
+    operator_notes: str | None = None
+    export_tables: list[ExportTablePK]
 
 
 class AirflowAllDAGs(RestModel):
     name: str
     type: str
-    scheduleInterval: str | None = None
-    autoRegenerateDag: bool
+    schedule_interval: str | None = None
+    auto_regenerate_dag: bool
 
 
-# 	operatorNotes: str | None = None
-# 	applicationNotes: str | None = None
+# 	operator_notes: str | None = None
+# 	application_notes: str | None = None
 
 
 class AirflowImportDAGs(RestModel):
     name: str
-    filterTable: str | None = None
-    scheduleInterval: str | None = None
-    autoRegenerateDag: bool
-    airflowLink: str | None = None
-    # 	operatorNotes: str | None = None
-    # 	applicationNotes: str | None = None
-    operatorNotes: str | None = None
+    filter_table: str | None = None
+    schedule_interval: str | None = None
+    auto_regenerate_dag: bool
+    airflow_link: str | None = None
+    # 	operator_notes: str | None = None
+    # 	application_notes: str | None = None
+    operator_notes: str | None = None
     timezone: str | None = None
     email: str | None = None
-    emailOnFailure: bool | None = None
-    emailOnRetries: bool | None = None
-    slaWarningTime: str | None = None
+    email_on_failure: bool | None = None
+    email_on_retries: bool | None = None
+    sla_warning_time: str | None = None
     concurrency: int | None = None
 
 
 class AirflowExportDAGs(RestModel):
     name: str
-    filterConnection: str | None = None
-    filterTargetSchema: str | None = None
-    filterTargetTable: str | None = None
-    scheduleInterval: str | None = None
-    autoRegenerateDag: bool
-    airflowLink: str | None = None
-    # 	operatorNotes: str | None = None
-    # 	applicationNotes: str | None = None
-    operatorNotes: str | None = None
+    filter_connection: str | None = None
+    filter_target_schema: str | None = None
+    filter_target_table: str | None = None
+    schedule_interval: str | None = None
+    auto_regenerate_dag: bool
+    airflow_link: str | None = None
+    # 	operator_notes: str | None = None
+    # 	application_notes: str | None = None
+    operator_notes: str | None = None
     timezone: str | None = None
     email: str | None = None
-    emailOnFailure: bool | None = None
-    emailOnRetries: bool | None = None
-    slaWarningTime: str | None = None
+    email_on_failure: bool | None = None
+    email_on_retries: bool | None = None
+    sla_warning_time: str | None = None
     concurrency: int | None = None
 
 
 class AirflowCustomDAGs(RestModel):
     name: str
-    scheduleInterval: str | None = None
-    autoRegenerateDag: bool
-    airflowLink: str | None = None
-    # 	operatorNotes: str | None = None
-    # 	applicationNotes: str | None = None
-    operatorNotes: str | None = None
+    schedule_interval: str | None = None
+    auto_regenerate_dag: bool
+    airflow_link: str | None = None
+    # 	operator_notes: str | None = None
+    # 	application_notes: str | None = None
+    operator_notes: str | None = None
     timezone: str | None = None
     email: str | None = None
-    emailOnFailure: bool | None = None
-    emailOnRetries: bool | None = None
-    slaWarningTime: str | None = None
+    email_on_failure: bool | None = None
+    email_on_retries: bool | None = None
+    sla_warning_time: str | None = None
     concurrency: int | None = None
 
 
@@ -675,90 +679,90 @@ class AirflowTask(RestModel):
     type: AirflowTaskType
     placement: AirflowTaskPlacement
     connection: str | None = None
-    airflowPool: str | None = None
-    airflowPriority: int | None = None
-    includeInAirflow: bool
-    taskDependencyDownstream: str | None = None
-    taskDependencyUpstream: str | None = None
-    taskConfig: str | None = None
-    sensorPokeInterval: int | None = None
-    sensorTimeoutMinutes: int | None = None
-    sensorConnection: str | None = None
-    sensorSoftFail: int | None = None
-    sudoUser: str | None = None
+    airflow_pool: str | None = None
+    airflow_priority: int | None = None
+    include_in_airflow: bool
+    task_dependency_downstream: str | None = None
+    task_dependency_upstream: str | None = None
+    task_config: str | None = None
+    sensor_poke_interval: int | None = None
+    sensor_timeout_minutes: int | None = None
+    sensor_connection: str | None = None
+    sensor_soft_fail: int | None = None
+    sudo_user: str | None = None
 
 
 class AirflowCustomDAG(RestModel):
     name: str
-    scheduleInterval: str | None = None
+    schedule_interval: str | None = None
     retries: int | None = None
-    operatorNotes: str | None = None
-    applicationNotes: str | None = None
-    airflowNotes: str | None = None
-    autoRegenerateDag: bool | None = None
-    sudoUser: str | None = None
+    operator_notes: str | None = None
+    application_notes: str | None = None
+    airflow_notes: str | None = None
+    auto_regenerate_dag: bool | None = None
+    sudo_user: str | None = None
     timezone: str | None = None
     email: str | None = None
-    emailOnFailure: bool | None = None
-    emailOnRetries: bool | None = None
+    email_on_failure: bool | None = None
+    email_on_retries: bool | None = None
     tags: str | None = None
-    slaWarningTime: str | None = None
-    retryExponentialBackoff: int | None = None
+    sla_warning_time: str | None = None
+    retry_exponential_backoff: int | None = None
     concurrency: int | None = None
-    airflowLink: str | None = None
+    airflow_link: str | None = None
     tasks: list[AirflowTask] = []
 
 
 class AirflowExportDAG(RestModel):
     name: str
-    scheduleInterval: str | None = None
-    filterConnection: str | None = None
-    filterTargetSchema: str | None = None
-    filterTargetTable: str | None = None
+    schedule_interval: str | None = None
+    filter_connection: str | None = None
+    filter_target_schema: str | None = None
+    filter_target_table: str | None = None
     retries: int | None = None
-    operatorNotes: str | None = None
-    applicationNotes: str | None = None
-    autoRegenerateDag: bool | None = None
-    airflowNotes: str | None = None
-    sudoUser: str | None = None
+    operator_notes: str | None = None
+    application_notes: str | None = None
+    auto_regenerate_dag: bool | None = None
+    airflow_notes: str | None = None
+    sudo_user: str | None = None
     timezone: str | None = None
     email: str | None = None
-    emailOnFailure: bool | None = None
-    emailOnRetries: bool | None = None
+    email_on_failure: bool | None = None
+    email_on_retries: bool | None = None
     tags: str | None = None
-    slaWarningTime: str | None = None
-    retryExponentialBackoff: int | None = None
+    sla_warning_time: str | None = None
+    retry_exponential_backoff: int | None = None
     concurrency: int | None = None
-    airflowLink: str | None = None
+    airflow_link: str | None = None
     tasks: list[AirflowTask] = []
 
 
 class AirflowImportDAG(RestModel):
     name: str
-    scheduleInterval: str | None = None
-    filterTable: str | None = None
-    finishAllStage1First: bool | None = None
-    runImportAndEtlSeparate: bool | None = None
+    schedule_interval: str | None = None
+    filter_table: str | None = None
+    finish_all_stage1_first: bool | None = None
+    run_import_and_etl_separate: bool | None = None
     retries: int | None = None
-    retriesStage1: int | None = None
-    retriesStage2: int | None = None
-    poolStage1: str | None = None
-    poolStage2: str | None = None
-    operatorNotes: str | None = None
-    applicationNotes: str | None = None
-    autoRegenerateDag: bool | None = None
-    airflowNotes: str | None = None
-    sudoUser: str | None = None
-    metadataImport: bool | None = None
+    retries_stage1: int | None = None
+    retries_stage2: int | None = None
+    pool_stage1: str | None = None
+    pool_stage2: str | None = None
+    operator_notes: str | None = None
+    application_notes: str | None = None
+    auto_regenerate_dag: bool | None = None
+    airflow_notes: str | None = None
+    sudo_user: str | None = None
+    metadata_import: bool | None = None
     timezone: str | None = None
     email: str | None = None
-    emailOnFailure: bool | None = None
-    emailOnRetries: bool | None = None
+    email_on_failure: bool | None = None
+    email_on_retries: bool | None = None
     tags: str | None = None
-    slaWarningTime: str | None = None
-    retryExponentialBackoff: bool | None = None
+    sla_warning_time: str | None = None
+    retry_exponential_backoff: bool | None = None
     concurrency: int | None = None
-    airflowLink: str | None = None
+    airflow_link: str | None = None
     tasks: list[AirflowTask] = []
 
 
@@ -767,14 +771,14 @@ class AirflowDAGPK(RestModel):
 
 
 class AirflowDAGBulkUpdate(RestModel):
-    scheduleInterval: str | None = None
-    autoRegenerateDag: bool | None = None
-    operatorNotes: str | None = None
-    sudoUser: str | None = None
+    schedule_interval: str | None = None
+    auto_regenerate_dag: bool | None = None
+    operator_notes: str | None = None
+    sudo_user: str | None = None
     timezone: str | None = None
     email: str | None = None
-    emailOnFailure: bool | None = None
-    emailOnRetries: bool | None = None
-    slaWarningTime: str | None = None
+    email_on_failure: bool | None = None
+    email_on_retries: bool | None = None
+    sla_warning_time: str | None = None
     concurrency: int | None = None
     dags: list[AirflowDAGPK]

@@ -58,8 +58,8 @@ function ConnectionActions({ connections }: ConnectionActionsProps) {
 
     const filterKeys: (keyof UiConnectionSearchFilter)[] = [
       'name',
-      'connectionString',
-      'serverType'
+      'connection_string',
+      'server_type'
     ]
 
     filterKeys.forEach((key) => {

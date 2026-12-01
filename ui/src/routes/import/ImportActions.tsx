@@ -100,12 +100,12 @@ function ImportActions({ tables, filters }: ImportActionsProps) {
       ['connection', 'connection'],
       ['database', 'database'],
       ['table', 'table'],
-      ['includeInAirflow', 'includeInAirflow'],
-      ['lastUpdateFromSource', 'lastUpdateFromSource'],
-      ['importPhaseType', 'importType'],
-      ['importTool', 'importTool'],
-      ['etlPhaseType', 'etlType'],
-      ['etlEngine', 'etlEngine']
+      ['include_in_airflow', 'include_in_airflow'],
+      ['last_update_from_source', 'last_update_from_source'],
+      ['import_phase_type', 'import_phase_type'],
+      ['import_tool', 'import_tool'],
+      ['etl_phase_type', 'etl_phase_type'],
+      ['etl_engine', 'etl_engine']
     ]
 
     filterKeys.forEach(([key, paramName]) => {

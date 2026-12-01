@@ -1,6 +1,7 @@
 """Basic behaviour of the REST API in dbimport.server.rest_server."""
 
 import importlib
+import subprocess
 import sys
 from collections.abc import Iterator
 from datetime import datetime, timedelta
@@ -11,6 +12,7 @@ import sqlalchemy as sa
 from fastapi.testclient import TestClient
 
 from dbimport.common import constants
+from dbimport.server.data_models import ImportTableDetailsWrite
 from tests.clock import STORED_NOW
 from tests.configdb import insert_row
 
@@ -160,7 +162,7 @@ def test_login_with_unknown_user_returns_401(rest_server: ModuleType) -> None:
 def test_get_config_does_not_return_the_secret_key(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
-    response = client.get("/config/getConfig", headers=auth_headers)
+    response = client.get("/config/get_config", headers=auth_headers)
 
     assert response.status_code == 200
     assert "restserver_secret_key" not in response.json()
@@ -169,7 +171,7 @@ def test_get_config_does_not_return_the_secret_key(
 def test_get_config_hides_the_admin_keys_from_other_users(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
-    response = client.get("/config/getConfig", headers=auth_headers)
+    response = client.get("/config/get_config", headers=auth_headers)
 
     assert [response.json()[key] for key in ADMIN_KEYS] == [None, None, None]
     assert response.json()["timezone"] == "UTC"
@@ -182,7 +184,7 @@ def test_get_config_ignores_rows_of_unknown_keys(
         db_connection, "configuration", configKey="sqoop_max_mappers", valueInt=4
     )
 
-    response = client.get("/config/getConfig", headers=auth_headers)
+    response = client.get("/config/get_config", headers=auth_headers)
 
     assert response.status_code == 200
     assert "sqoop_max_mappers" not in response.json()
@@ -205,7 +207,7 @@ def test_update_config_invalid_or_admin_only_change_is_rejected(
     change: dict[str, object],
     status_code: int,
 ) -> None:
-    response = client.post("/config/updateConfig", json=change, headers=auth_headers)
+    response = client.post("/config/update_config", json=change, headers=auth_headers)
 
     assert response.status_code == status_code
 
@@ -214,7 +216,7 @@ def test_update_config_stores_the_new_values(
     client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
 ) -> None:
     response = client.post(
-        "/config/updateConfig",
+        "/config/update_config",
         json={"rest_timeout": 9, "airflow_disable": True, "timezone": "UTC+1"},
         headers=auth_headers,
     )
@@ -243,7 +245,7 @@ def test_update_config_leaves_the_other_keys_unchanged(
     before = db_connection.execute(query).all()
 
     response = client.post(
-        "/config/updateConfig",
+        "/config/update_config",
         json={"rest_timeout": 9, "timezone": "UTC+1"},
         headers=auth_headers,
     )
@@ -258,14 +260,14 @@ def test_import_table_update_stores_the_changed_settings(
     insert_row(db_connection, "jdbc_connections", dbalias="src_conn", jdbc_url="x")
     table = {
         "connection": "src_conn",
-        "sourceSchema": "src",
-        "sourceTable": "orders",
-        "importPhaseType": "full",
-        "etlPhaseType": "truncate_insert",
-        "importTool": "spark",
-        "etlEngine": "spark",
+        "source_schema": "src",
+        "source_table": "orders",
+        "import_phase_type": "full",
+        "etl_phase_type": "truncate_insert",
+        "import_tool": "spark",
+        "etl_engine": "spark",
     }
-    changes = {"validationMethod": "customQuery", "mergeCompactionMethod": "major"}
+    changes = {"validation_method": "customQuery", "merge_compaction_method": "major"}
 
     created = client.post(
         "/import/table/salesdb/orders", json=table, headers=auth_headers
@@ -289,12 +291,12 @@ def test_export_table_update_stores_the_changed_settings(
 ) -> None:
     insert_row(db_connection, "jdbc_connections", dbalias="tgt_conn", jdbc_url="x")
     table = {
-        "exportType": "full",
-        "exportTool": "spark",
+        "export_type": "full",
+        "export_tool": "spark",
         "database": "salesdb",
         "table": "orders",
     }
-    changes = {"validationMethod": "customQuery", "forceCreateTempTable": True}
+    changes = {"validation_method": "customQuery", "force_create_temp_table": True}
 
     created = client.post(
         "/export/table/tgt_conn/tgt/orders", json=table, headers=auth_headers
@@ -340,7 +342,7 @@ def test_create_user_stores_the_given_or_empty_details(
     stored: tuple[str, str, str],
 ) -> None:
     response = client.post(
-        "/users/createUser",
+        "/users/create_user",
         json={"username": "newuser", "password": "pw", "disabled": False} | details,
         headers=admin_headers,
     )
@@ -387,7 +389,7 @@ def test_create_user_that_exists_returns_409(
     client: TestClient, admin_headers: dict[str, str], user: None
 ) -> None:
     response = client.post(
-        "/users/createUser",
+        "/users/create_user",
         json={"username": USERNAME, "password": "pw", "disabled": False},
         headers=admin_headers,
     )
@@ -399,7 +401,7 @@ def test_create_user_as_other_user_returns_403(
     client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
 ) -> None:
     response = client.post(
-        "/users/createUser",
+        "/users/create_user",
         json={"username": "newuser", "password": "pw", "disabled": False},
         headers=auth_headers,
     )
@@ -508,7 +510,7 @@ def test_update_user_as_admin_can_disable_another_user(
     ("method", "path", "body"),
     [
         ("POST", "/users/other/update", {"fullname": "x"}),
-        ("POST", "/users/other/changePassword", {"new_password": "x"}),
+        ("POST", "/users/other/change_password", {"new_password": "x"}),
         ("DELETE", "/users/other/delete", {}),
     ],
 )
@@ -533,7 +535,7 @@ def test_change_of_another_user_as_other_user_returns_403(
     ("method", "path", "body"),
     [
         ("POST", "/users/nobody/update", {"fullname": "x"}),
-        ("POST", "/users/nobody/changePassword", {"new_password": "x"}),
+        ("POST", "/users/nobody/change_password", {"new_password": "x"}),
         ("DELETE", "/users/nobody/delete", {}),
     ],
 )
@@ -560,7 +562,7 @@ def test_change_own_password_with_the_current_password_replaces_it(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
     response = client.post(
-        f"/users/{USERNAME}/changePassword",
+        f"/users/{USERNAME}/change_password",
         json={"old_password": PASSWORD, "new_password": "new secret"},
         headers=auth_headers,
     )
@@ -574,7 +576,7 @@ def test_change_own_password_with_a_wrong_current_password_returns_403(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
     response = client.post(
-        f"/users/{USERNAME}/changePassword",
+        f"/users/{USERNAME}/change_password",
         json={"old_password": "wrong", "new_password": "new secret"},
         headers=auth_headers,
     )
@@ -587,7 +589,7 @@ def test_change_password_as_admin_needs_no_current_password(
     client: TestClient, admin_headers: dict[str, str], user: None
 ) -> None:
     response = client.post(
-        f"/users/{USERNAME}/changePassword",
+        f"/users/{USERNAME}/change_password",
         json={"new_password": "set by admin"},
         headers=admin_headers,
     )
@@ -629,12 +631,12 @@ def test_delete_of_the_admin_user_returns_403(
 def test_get_jdbc_drivers_lists_the_drivers_in_database_type_order(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
-    response = client.get("/config/getJDBCdrivers", headers=auth_headers)
+    response = client.get("/config/get_jdbc_drivers", headers=auth_headers)
 
     assert response.status_code == 200
     drivers = response.json()
     # database_type is an ENUM: the database sorts by the order of its values.
-    assert [driver["databaseType"] for driver in drivers] == [
+    assert [driver["database_type"] for driver in drivers] == [
         "DB2 AS400",
         "DB2 UDB",
         "MySQL",
@@ -649,7 +651,7 @@ def test_get_jdbc_drivers_lists_the_drivers_in_database_type_order(
         "SQL Anywhere",
     ]
     assert {
-        "databaseType": "PostgreSQL",
+        "database_type": "PostgreSQL",
         "version": "default",
         "driver": "org.postgresql.Driver",
         "classpath": "add path to JAR file",
@@ -666,14 +668,14 @@ def test_update_jdbc_driver_stores_driver_and_classpath(
     client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
 ) -> None:
     driver = {
-        "databaseType": "PostgreSQL",
+        "database_type": "PostgreSQL",
         "version": "default",
         "driver": "org.example.Driver",
         "classpath": "/opt/jdbc/postgresql.jar",
     }
 
     response = client.post(
-        "/config/updateJDBCdriver", json=driver, headers=auth_headers
+        "/config/update_jdbc_driver", json=driver, headers=auth_headers
     )
 
     assert response.status_code == 200
@@ -687,14 +689,14 @@ def test_update_jdbc_driver_of_unknown_version_returns_400(
     client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
 ) -> None:
     driver = {
-        "databaseType": "PostgreSQL",
+        "database_type": "PostgreSQL",
         "version": "no_such_version",
         "driver": "org.example.Driver",
         "classpath": "/opt/jdbc/postgresql.jar",
     }
 
     response = client.post(
-        "/config/updateJDBCdriver", json=driver, headers=auth_headers
+        "/config/update_jdbc_driver", json=driver, headers=auth_headers
     )
 
     assert response.status_code == 400
@@ -710,14 +712,14 @@ def test_update_jdbc_driver_with_its_current_values_returns_200(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
     driver = {
-        "databaseType": "PostgreSQL",
+        "database_type": "PostgreSQL",
         "version": "default",
         "driver": "org.postgresql.Driver",
         "classpath": "add path to JAR file",
     }
 
     response = client.post(
-        "/config/updateJDBCdriver", json=driver, headers=auth_headers
+        "/config/update_jdbc_driver", json=driver, headers=auth_headers
     )
 
     assert response.status_code == 200
@@ -748,9 +750,9 @@ def test_get_all_connections_lists_names_urls_and_server_types_by_name(
     assert response.status_code == 200
     assert response.headers["content-rows"] == "3"
     assert response.json() == [
-        {"name": "hr_other", "connectionString": "x", "serverType": None},
-        {"name": "sales_mysql", "connectionString": MYSQL_URL, "serverType": "MySQL"},
-        {"name": "sales_other", "connectionString": "x", "serverType": None},
+        {"name": "hr_other", "connection_string": "x", "server_type": None},
+        {"name": "sales_mysql", "connection_string": MYSQL_URL, "server_type": "MySQL"},
+        {"name": "sales_other", "connection_string": "x", "server_type": None},
     ]
 
 
@@ -759,7 +761,7 @@ def test_get_all_connections_with_list_only_name_leaves_out_the_details(
 ) -> None:
     _add_connections(db_connection)
 
-    response = client.get("/connection?listOnlyName=true", headers=auth_headers)
+    response = client.get("/connection?list_only_name=true", headers=auth_headers)
 
     assert response.json() == [
         {"name": "hr_other"},
@@ -806,9 +808,9 @@ def test_update_connection_creates_a_connection_with_defaults(
 ) -> None:
     connection = {
         "name": "new_conn",
-        "connectionString": MYSQL_URL,
+        "connection_string": MYSQL_URL,
         "owner": "team",
-        "timeWindowStart": "08:00:00",
+        "time_window_start": "08:00:00",
     }
 
     response = client.post("/connection", json=connection, headers=auth_headers)
@@ -838,7 +840,7 @@ def test_update_connection_replaces_every_column_of_an_existing_connection(
         description="old",
         force_string=1,
     )
-    connection = {"name": "new_conn", "connectionString": MYSQL_URL}
+    connection = {"name": "new_conn", "connection_string": MYSQL_URL}
 
     response = client.post("/connection", json=connection, headers=auth_headers)
 
@@ -860,14 +862,14 @@ def test_update_connection_with_invalid_time_returns_400_and_stores_nothing(
 ) -> None:
     connection = {
         "name": "new_conn",
-        "connectionString": MYSQL_URL,
-        "timeWindowStart": "8:00",
+        "connection_string": MYSQL_URL,
+        "time_window_start": "8:00",
     }
 
     response = client.post("/connection", json=connection, headers=auth_headers)
 
     assert response.status_code == 400
-    assert response.json() == "Invalid value for timeWindowStart"
+    assert response.json() == "Invalid value for time_window_start"
     assert (
         db_connection.execute(
             sa.text("SELECT COUNT(*) FROM jdbc_connections")
@@ -905,28 +907,28 @@ def test_get_connection_returns_its_details(
     assert response.status_code == 200
     assert response.json() == {
         "name": "sales_mysql",
-        "connectionString": MYSQL_URL,
-        "privateKeyPath": None,
-        "publicKeyPath": None,
+        "connection_string": MYSQL_URL,
+        "private_key_path": None,
+        "public_key_path": None,
         "credentials": "encrypted",
         "source": "sales",
-        "forceString": 0,
-        "maxSessions": 4,
-        "createDatalakeImport": True,
-        "timeWindowStart": "22:00:00",
-        "timeWindowStop": "02:30:00",
-        "timeWindowTimezone": "UTC",
-        "operatorNotes": "notes",
-        "contactInformation": "contact",
+        "force_string": 0,
+        "max_sessions": 4,
+        "create_datalake_import": True,
+        "time_window_start": "22:00:00",
+        "time_window_stop": "02:30:00",
+        "time_window_timezone": "UTC",
+        "operator_notes": "notes",
+        "contact_information": "contact",
         "description": "description",
         "owner": "team",
         "environment": "Production",
-        "seedFile": "/opt/seed",
-        "createForeignKey": True,
-        "atlasDiscovery": True,
-        "atlasIncludeFilter": "sales.*",
-        "atlasExcludeFilter": None,
-        "atlasLastDiscovery": "2026-01-15T09:00:00+00:00",
+        "seed_file": "/opt/seed",
+        "create_foreign_key": True,
+        "atlas_discovery": True,
+        "atlas_include_filter": "sales.*",
+        "atlas_exclude_filter": None,
+        "atlas_last_discovery": "2026-01-15T09:00:00+00:00",
     }
 
 
@@ -1045,6 +1047,43 @@ def _tables(conn: sa.Connection) -> list[tuple[str, str]]:
     return [(row[0], row[1]) for row in conn.execute(sa.text(query))]
 
 
+def test_import_discover_search_passes_the_naming_options_as_manage_flags(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    commands: list[list[str]] = []
+
+    def run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        commands.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout=b"[]")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    body = {
+        "database": "salesdb",
+        "connection": "src_conn",
+        "schema_filter": None,
+        "table_filter": None,
+        "add_schema_to_table": True,
+        "add_counter_to_table": True,
+        "counter_start": 5,
+        "add_custom_text": "x",
+    }
+
+    response = client.post("/import/discover/search", json=body, headers=auth_headers)
+
+    assert response.status_code == 200
+    assert [arg for arg in commands[0] if arg.startswith("--")] == [
+        "--addImportTable",
+        "--addSchemaToTable",
+        "--addCounterToTable",
+        "--counterStart",
+        "--addCustomText",
+        "--quiet",
+        "--jsonOutput",
+    ]
+
+
 def test_get_all_import_databases_summarises_each_database(
     client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
 ) -> None:
@@ -1070,13 +1109,19 @@ def test_get_all_import_databases_summarises_each_database(
 
     assert response.status_code == 200
     assert sorted(response.json(), key=lambda db: db["name"]) == [
-        {"name": "hrdb", "tables": 1, "lastImport": "", "lastSize": 0, "lastRows": 0},
+        {
+            "name": "hrdb",
+            "tables": 1,
+            "last_import": "",
+            "last_size": 0,
+            "last_rows": 0,
+        },
         {
             "name": "salesdb",
             "tables": 2,
-            "lastImport": "2026-01-16T09:00:00+00:00",
-            "lastSize": 150,
-            "lastRows": 15,
+            "last_import": "2026-01-16T09:00:00+00:00",
+            "last_size": 150,
+            "last_rows": 15,
         },
     ]
     assert response.headers["content-rows"] == "2"
@@ -1101,22 +1146,22 @@ def _add_search_tables(conn: sa.Connection) -> None:
         ({"database": "salesdb"}, [("salesdb", "lines"), ("salesdb", "orders")]),
         ({"database": "sales*"}, [("salesdb", "lines"), ("salesdb", "orders")]),
         ({"table": "%e%"}, [("salesdb", "lines"), ("salesdb", "orders")]),
-        ({"importPhaseType": "incr"}, [("salesdb", "lines")]),
+        ({"import_phase_type": "incr"}, [("salesdb", "lines")]),
         ({"connection": "hr_conn", "table": "*"}, [("hrdb", "staff")]),
-        ({"includeInAirflow": False}, [("hrdb", "staff")]),
+        ({"include_in_airflow": False}, [("hrdb", "staff")]),
         (
             {
                 "database": "hrdb",
                 "table": "staff",
                 "connection": "hr_conn",
-                "sourceSchema": "src",
-                "sourceTable": "staff",
-                "importPhaseType": "full",
-                "etlPhaseType": "truncate_insert",
-                "importTool": "spark",
-                "etlEngine": "hive",
-                "includeInAirflow": False,
-                "operatorNotes": "hr*",
+                "source_schema": "src",
+                "source_table": "staff",
+                "import_phase_type": "full",
+                "etl_phase_type": "truncate_insert",
+                "import_tool": "spark",
+                "etl_engine": "hive",
+                "include_in_airflow": False,
+                "operator_notes": "hr*",
             },
             [("hrdb", "staff")],
         ),
@@ -1163,15 +1208,15 @@ def test_search_import_tables_returns_the_list_fields(
             "database": "salesdb",
             "table": "orders",
             "connection": "src_conn",
-            "sourceSchema": "src",
-            "sourceTable": "orders",
-            "importPhaseType": "full",
-            "etlPhaseType": "truncate_insert",
-            "importTool": "sqoop",
-            "etlEngine": "spark",
-            "lastUpdateFromSource": "2026-01-15T09:00:00+00:00",
-            "includeInAirflow": True,
-            "operatorNotes": "notes",
+            "source_schema": "src",
+            "source_table": "orders",
+            "import_phase_type": "full",
+            "etl_phase_type": "truncate_insert",
+            "import_tool": "sqoop",
+            "etl_engine": "spark",
+            "last_update_from_source": "2026-01-15T09:00:00+00:00",
+            "include_in_airflow": True,
+            "operator_notes": "notes",
         }
     ]
 
@@ -1249,72 +1294,72 @@ DETAILS = {
     "database": "salesdb",
     "table": "orders",
     "connection": "src_conn",
-    "sourceSchema": "src",
-    "sourceTable": "orders",
-    "importPhaseType": "incr",
-    "etlPhaseType": "merge",
-    "importTool": "sqoop",
-    "etlEngine": "spark",
-    "lastUpdateFromSource": "2026-01-15T09:00:00+00:00",
-    "sqlWhereAddition": "a = 1",
-    "nomergeIngestionSqlAddition": "b = 2",
-    "includeInAirflow": False,
-    "airflowPriority": 5,
-    "validateImport": False,
-    "validationMethod": "customQuery",
-    "validateSource": "sqoop",
-    "validateDiffAllowed": 7,
-    "validationCustomQuerySourceSQL": "select 1",
-    "validationCustomQueryHiveSQL": "select 2",
-    "validationCustomQueryValidateImportTable": False,
-    "sqlSessions": 3,
-    "softDeleteDuringMerge": True,
-    "sourceRowcount": 10,
-    "sourceRowcountIncr": 2,
-    "targetRowcount": 9,
-    "validationCustomQuerySourceValue": "[1]",
-    "validationCustomQueryHiveValue": "[2]",
-    "incrMode": "append",
-    "incrColumn": "id",
-    "incrValidationMethod": "incr",
-    "incrMinvalue": "1",
-    "incrMaxvalue": "5",
-    "incrMinvaluePending": "5",
-    "incrMaxvaluePending": "9",
-    "pkColumnOverride": "id",
-    "pkColumnOverrideMergeonly": "id2",
-    "hiveContainerSize": 2048,
-    "splitCount": 4,
-    "sparkExecutorMemory": "2g",
-    "sparkExecutors": 3,
-    "splitByColumn": "id",
-    "sqoopCustomQuery": "select x",
-    "sqoopOptions": "--opt",
-    "lastSize": 1000,
-    "lastRows": 10,
-    "lastSqlSessions": 2,
-    "lastExecution": 1700000000,
-    "sqoopUseGeneratedSql": False,
-    "allowTextSplitter": True,
-    "forceString": 1,
+    "source_schema": "src",
+    "source_table": "orders",
+    "import_phase_type": "incr",
+    "etl_phase_type": "merge",
+    "import_tool": "sqoop",
+    "etl_engine": "spark",
+    "last_update_from_source": "2026-01-15T09:00:00+00:00",
+    "sql_where_addition": "a = 1",
+    "nomerge_ingestion_sql_addition": "b = 2",
+    "include_in_airflow": False,
+    "airflow_priority": 5,
+    "validate_import": False,
+    "validation_method": "customQuery",
+    "validate_source": "sqoop",
+    "validate_diff_allowed": 7,
+    "validation_custom_query_source_sql": "select 1",
+    "validation_custom_query_hive_sql": "select 2",
+    "validation_custom_query_validate_import_table": False,
+    "sql_sessions": 3,
+    "soft_delete_during_merge": True,
+    "source_rowcount": 10,
+    "source_rowcount_incr": 2,
+    "target_rowcount": 9,
+    "validation_custom_query_source_value": "[1]",
+    "validation_custom_query_hive_value": "[2]",
+    "incr_mode": "append",
+    "incr_column": "id",
+    "incr_validation_method": "incr",
+    "incr_minvalue": "1",
+    "incr_maxvalue": "5",
+    "incr_minvalue_pending": "5",
+    "incr_maxvalue_pending": "9",
+    "pk_column_override": "id",
+    "pk_column_override_mergeonly": "id2",
+    "hive_container_size": 2048,
+    "split_count": 4,
+    "spark_executor_memory": "2g",
+    "spark_executors": 3,
+    "split_by_column": "id",
+    "sqoop_custom_query": "select x",
+    "sqoop_options": "--opt",
+    "last_size": 1000,
+    "last_rows": 10,
+    "last_sql_sessions": 2,
+    "last_execution": 1700000000,
+    "sqoop_use_generated_sql": False,
+    "allow_text_splitter": True,
+    "force_string": 1,
     "comment": "the orders",
-    "generatedHiveColumnDefinition": "(a int)",
-    "generatedSqoopQuery": "select gen",
-    "generatedSqoopOptions": "--gen",
-    "generatedPkColumns": "id",
-    "datalakeSource": "sales",
-    "operatorNotes": "notes",
-    "copyFinished": "2026-01-16T10:00:00+00:00",
-    "copySlave": True,
-    "createForeignKeys": 0,
-    "invalidateImpala": 1,
-    "customMaxQuery": "select max(x)",
-    "mergeCompactionMethod": "minor",
-    "sourceTableType": "view",
-    "importDatabase": "imp_db",
-    "importTable": "imp_tbl",
-    "historyDatabase": "hist_db",
-    "historyTable": "hist_tbl",
+    "generated_hive_column_definition": "(a int)",
+    "generated_sqoop_query": "select gen",
+    "generated_sqoop_options": "--gen",
+    "generated_pk_columns": "id",
+    "datalake_source": "sales",
+    "operator_notes": "notes",
+    "copy_finished": "2026-01-16T10:00:00+00:00",
+    "copy_slave": True,
+    "create_foreign_keys": 0,
+    "invalidate_impala": 1,
+    "custom_max_query": "select max(x)",
+    "merge_compaction_method": "minor",
+    "source_table_type": "view",
+    "import_database": "imp_db",
+    "import_table": "imp_tbl",
+    "history_database": "hist_db",
+    "history_table": "hist_tbl",
     "columns": [],
 }
 
@@ -1325,7 +1370,7 @@ def test_get_import_table_details_returns_every_field(
     _add_table(db_connection, **DETAILS_ROW)
 
     response = client.get(
-        "/import/table/salesdb/orders?includeColumns=false", headers=auth_headers
+        "/import/table/salesdb/orders?include_columns=false", headers=auth_headers
     )
 
     assert response.status_code == 200
@@ -1340,16 +1385,16 @@ def test_get_import_table_details_replaces_values_the_ui_cannot_show(
     )
 
     response = client.get(
-        "/import/table/salesdb/orders?includeColumns=false", headers=auth_headers
+        "/import/table/salesdb/orders?include_columns=false", headers=auth_headers
     )
 
     details = response.json()
     assert (
-        details["incrMode"],
-        details["sqoopUseGeneratedSql"],
-        details["forceString"],
-        details["lastUpdateFromSource"],
-        details["copyFinished"],
+        details["incr_mode"],
+        details["sqoop_use_generated_sql"],
+        details["force_string"],
+        details["last_update_from_source"],
+        details["copy_finished"],
     ) == ("lastmodified", True, -1, None, None)
 
 
@@ -1382,14 +1427,19 @@ def test_import_table_time_reads_and_writes_in_utc_with_offset(
 ) -> None:
     _add_table(db_connection, last_update_from_source=STORED_NOW)
     details = client.get(
-        "/import/table/salesdb/orders?includeColumns=false", headers=auth_headers
+        "/import/table/salesdb/orders?include_columns=false", headers=auth_headers
     ).json()
+    writable = {
+        key: value
+        for key, value in details.items()
+        if key in ImportTableDetailsWrite.model_fields
+    }
 
     response = client.post(
-        "/import/table/salesdb/orders", json=details, headers=auth_headers
+        "/import/table/salesdb/orders", json=writable, headers=auth_headers
     )
 
-    assert details["lastUpdateFromSource"] == "2026-06-01T10:00:00+00:00"
+    assert details["last_update_from_source"] == "2026-06-01T10:00:00+00:00"
     assert response.status_code == 200
     stored = db_connection.execute(
         sa.text("SELECT last_update_from_source FROM import_tables")
@@ -1425,42 +1475,42 @@ def test_get_import_table_details_includes_the_columns_in_order(
 
     assert response.json()["columns"] == [
         {
-            "columnName": "id",
-            "columnOrder": 1,
-            "sourceColumnName": "ID",
-            "columnType": "int",
-            "sourceColumnType": "int(11)",
-            "sourceDatabaseType": None,
-            "columnNameOverride": None,
-            "columnTypeOverride": None,
-            "sqoopColumnType": None,
-            "sqoopColumnTypeOverride": None,
-            "forceString": -1,
-            "includeInImport": True,
-            "sourcePrimaryKey": 1,
-            "lastUpdateFromSource": "2026-01-15T09:00:00+00:00",
+            "column_name": "id",
+            "column_order": 1,
+            "source_column_name": "ID",
+            "column_type": "int",
+            "source_column_type": "int(11)",
+            "source_database_type": None,
+            "column_name_override": None,
+            "column_type_override": None,
+            "sqoop_column_type": None,
+            "sqoop_column_type_override": None,
+            "force_string": -1,
+            "include_in_import": True,
+            "source_primary_key": 1,
+            "last_update_from_source": "2026-01-15T09:00:00+00:00",
             "comment": None,
-            "operatorNotes": None,
-            "anonymizationFunction": "None",
+            "operator_notes": None,
+            "anonymization_function": "None",
         },
         {
-            "columnName": "note",
-            "columnOrder": 2,
-            "sourceColumnName": "NOTE",
-            "columnType": "string",
-            "sourceColumnType": "varchar(50)",
-            "sourceDatabaseType": "mysql",
-            "columnNameOverride": "remark",
-            "columnTypeOverride": "varchar(60)",
-            "sqoopColumnType": "String",
-            "sqoopColumnTypeOverride": "Integer",
-            "forceString": -1,
-            "includeInImport": False,
-            "sourcePrimaryKey": None,
-            "lastUpdateFromSource": "2026-01-15T09:00:00+00:00",
+            "column_name": "note",
+            "column_order": 2,
+            "source_column_name": "NOTE",
+            "column_type": "string",
+            "source_column_type": "varchar(50)",
+            "source_database_type": "mysql",
+            "column_name_override": "remark",
+            "column_type_override": "varchar(60)",
+            "sqoop_column_type": "String",
+            "sqoop_column_type_override": "Integer",
+            "force_string": -1,
+            "include_in_import": False,
+            "source_primary_key": None,
+            "last_update_from_source": "2026-01-15T09:00:00+00:00",
             "comment": "free text",
-            "operatorNotes": "notes",
-            "anonymizationFunction": "Hash",
+            "operator_notes": "notes",
+            "anonymization_function": "Hash",
         },
     ]
 
@@ -1509,7 +1559,7 @@ def test_bulk_delete_of_import_tables_removes_the_listed_tables(
 
 
 @pytest.mark.parametrize(
-    ("method", "body"), [("DELETE", []), ("POST", {"importTables": []})]
+    ("method", "body"), [("DELETE", []), ("POST", {"import_tables": []})]
 )
 def test_bulk_change_of_import_tables_without_tables_returns_422(
     client: TestClient,
@@ -1530,10 +1580,10 @@ def test_bulk_update_of_import_tables_changes_only_the_given_fields(
     response = client.post(
         "/import/table",
         json={
-            "importTool": "sqoop",
-            "includeInAirflow": False,
-            "operatorNotes": "moved",
-            "importTables": [
+            "import_tool": "sqoop",
+            "include_in_airflow": False,
+            "operator_notes": "moved",
+            "import_tables": [
                 {"database": "salesdb", "table": "orders"},
                 {"database": "hrdb", "table": "staff"},
             ],
@@ -1564,13 +1614,13 @@ def test_bulk_update_of_import_tables_sets_every_field_it_accepts(
         "/import/table",
         json={
             "connection": "new_conn",
-            "importPhaseType": "incr",
-            "etlPhaseType": "merge",
-            "importTool": "sqoop",
-            "etlEngine": "hive",
-            "includeInAirflow": False,
-            "operatorNotes": "moved",
-            "importTables": [{"database": "salesdb", "table": "orders"}],
+            "import_phase_type": "incr",
+            "etl_phase_type": "merge",
+            "import_tool": "sqoop",
+            "etl_engine": "hive",
+            "include_in_airflow": False,
+            "operator_notes": "moved",
+            "import_tables": [{"database": "salesdb", "table": "orders"}],
         },
         headers=auth_headers,
     )
@@ -1587,12 +1637,12 @@ def test_bulk_update_of_import_tables_sets_every_field_it_accepts(
 
 WRITE_MINIMAL = {
     "connection": "src_conn",
-    "sourceSchema": "src",
-    "sourceTable": "orders",
-    "importPhaseType": "full",
-    "etlPhaseType": "truncate_insert",
-    "importTool": "spark",
-    "etlEngine": "spark",
+    "source_schema": "src",
+    "source_table": "orders",
+    "import_phase_type": "full",
+    "etl_phase_type": "truncate_insert",
+    "import_tool": "spark",
+    "etl_engine": "spark",
 }
 DEFAULTED_COLUMNS = (
     "include_in_airflow, validate_import, validationMethod, validate_source,"
@@ -1635,51 +1685,51 @@ def test_update_import_table_creates_a_table_with_defaults(
 
 
 WRITE_FULL = WRITE_MINIMAL | {
-    "importPhaseType": "incr",
-    "etlPhaseType": "merge",
-    "importTool": "sqoop",
-    "lastUpdateFromSource": "2026-01-15T09:00:00+00:00",
-    "sqlWhereAddition": "a = 1",
-    "nomergeIngestionSqlAddition": "b = 2",
-    "includeInAirflow": False,
-    "airflowPriority": 5,
-    "validateImport": False,
-    "validationMethod": "customQuery",
-    "validateSource": "sqoop",
-    "validateDiffAllowed": 7,
-    "validationCustomQuerySourceSQL": "select 1",
-    "validationCustomQueryHiveSQL": "select 2",
-    "validationCustomQueryValidateImportTable": False,
-    "sqlSessions": 3,
-    "softDeleteDuringMerge": True,
-    "incrMode": "append",
-    "incrColumn": "id",
-    "incrValidationMethod": "incr",
-    "pkColumnOverride": "id",
-    "pkColumnOverrideMergeonly": "id2",
-    "hiveContainerSize": 2048,
-    "splitCount": 4,
-    "sparkExecutorMemory": "2g",
-    "sparkExecutors": 3,
-    "splitByColumn": "id",
-    "sqoopCustomQuery": "select x",
-    "sqoopOptions": "--opt",
-    "sqoopUseGeneratedSql": False,
-    "allowTextSplitter": True,
-    "forceString": 1,
+    "import_phase_type": "incr",
+    "etl_phase_type": "merge",
+    "import_tool": "sqoop",
+    "last_update_from_source": "2026-01-15T09:00:00+00:00",
+    "sql_where_addition": "a = 1",
+    "nomerge_ingestion_sql_addition": "b = 2",
+    "include_in_airflow": False,
+    "airflow_priority": 5,
+    "validate_import": False,
+    "validation_method": "customQuery",
+    "validate_source": "sqoop",
+    "validate_diff_allowed": 7,
+    "validation_custom_query_source_sql": "select 1",
+    "validation_custom_query_hive_sql": "select 2",
+    "validation_custom_query_validate_import_table": False,
+    "sql_sessions": 3,
+    "soft_delete_during_merge": True,
+    "incr_mode": "append",
+    "incr_column": "id",
+    "incr_validation_method": "incr",
+    "pk_column_override": "id",
+    "pk_column_override_mergeonly": "id2",
+    "hive_container_size": 2048,
+    "split_count": 4,
+    "spark_executor_memory": "2g",
+    "spark_executors": 3,
+    "split_by_column": "id",
+    "sqoop_custom_query": "select x",
+    "sqoop_options": "--opt",
+    "sqoop_use_generated_sql": False,
+    "allow_text_splitter": True,
+    "force_string": 1,
     "comment": "the orders",
-    "datalakeSource": "sales",
-    "operatorNotes": "notes",
-    "copySlave": True,
-    "createForeignKeys": 0,
-    "invalidateImpala": 1,
-    "customMaxQuery": "select max(x)",
-    "mergeCompactionMethod": "minor",
-    "sourceTableType": "view",
-    "importDatabase": "imp_db",
-    "importTable": "imp_tbl",
-    "historyDatabase": "hist_db",
-    "historyTable": "hist_tbl",
+    "datalake_source": "sales",
+    "operator_notes": "notes",
+    "copy_slave": True,
+    "create_foreign_keys": 0,
+    "invalidate_impala": 1,
+    "custom_max_query": "select max(x)",
+    "merge_compaction_method": "minor",
+    "source_table_type": "view",
+    "import_database": "imp_db",
+    "import_table": "imp_tbl",
+    "history_database": "hist_db",
+    "history_table": "hist_tbl",
 }
 WRITTEN_COLUMNS = (
     "dbalias, source_schema, source_table, import_phase_type, etl_phase_type,"
@@ -1768,15 +1818,15 @@ def test_update_import_table_replaces_every_field_of_an_existing_table(
 
 def _write_column(name: str, order: int, **values: object) -> dict[str, object]:
     return {
-        "columnName": name,
-        "columnOrder": order,
-        "sourceColumnName": name.upper(),
-        "columnType": "int",
-        "sourceColumnType": "int(11)",
-        "forceString": -1,
-        "includeInImport": True,
-        "lastUpdateFromSource": "2026-01-15T09:00:00+00:00",
-        "anonymizationFunction": "None",
+        "column_name": name,
+        "column_order": order,
+        "source_column_name": name.upper(),
+        "column_type": "int",
+        "source_column_type": "int(11)",
+        "force_string": -1,
+        "include_in_import": True,
+        "last_update_from_source": "2026-01-15T09:00:00+00:00",
+        "anonymization_function": "None",
         **values,
     }
 
@@ -1791,24 +1841,24 @@ def test_update_import_table_updates_known_columns_and_adds_new_ones(
             _write_column(
                 "id",
                 1,
-                columnNameOverride=" ",
-                columnTypeOverride="bigint",
-                sourcePrimaryKey=1,
+                column_name_override=" ",
+                column_type_override="bigint",
+                source_primary_key=1,
                 comment="the key",
             ),
             _write_column(
                 "note",
                 2,
-                columnType="string",
-                sourceDatabaseType="mysql",
-                columnNameOverride="remark",
-                columnTypeOverride="",
-                sqoopColumnType="String",
-                sqoopColumnTypeOverride="Integer",
-                forceString=1,
-                includeInImport=False,
-                operatorNotes="notes",
-                anonymizationFunction="Hash",
+                column_type="string",
+                source_database_type="mysql",
+                column_name_override="remark",
+                column_type_override="",
+                sqoop_column_type="String",
+                sqoop_column_type_override="Integer",
+                force_string=1,
+                include_in_import=False,
+                operator_notes="notes",
+                anonymization_function="Hash",
             ),
         ]
     }
@@ -1896,10 +1946,10 @@ def test_get_import_table_details_of_unknown_table_returns_404_and_ends_its_tran
 @pytest.mark.parametrize(
     "body",
     [
-        WRITE_MINIMAL | {"lastUpdateFromSource": "yesterday"},
-        WRITE_MINIMAL | {"lastUpdateFromSource": "2026-06-01 12:00:00"},
+        WRITE_MINIMAL | {"last_update_from_source": "yesterday"},
+        WRITE_MINIMAL | {"last_update_from_source": "2026-06-01 12:00:00"},
         WRITE_MINIMAL
-        | {"columns": [_write_column("id", 1, lastUpdateFromSource="yesterday")]},
+        | {"columns": [_write_column("id", 1, last_update_from_source="yesterday")]},
     ],
 )
 def test_update_import_table_with_an_invalid_time_returns_400_and_saves_nothing(
@@ -1914,7 +1964,7 @@ def test_update_import_table_with_an_invalid_time_returns_400_and_saves_nothing(
 
     assert (response.status_code, response.json()) == (
         400,
-        "Invalid value for lastUpdateFromSource",
+        "Invalid value for last_update_from_source",
     )
     assert _tables(db_connection) == []
 
@@ -1925,7 +1975,7 @@ def test_update_import_table_with_an_invalid_column_saves_nothing(
     body = WRITE_MINIMAL | {
         "columns": [
             _write_column("id", 1),
-            _write_column("note", 2, columnType="x" * 2049),
+            _write_column("note", 2, column_type="x" * 2049),
         ]
     }
 
@@ -1960,11 +2010,11 @@ def test_details_read_a_zero_date_as_none(
 
     connection = client.get("/connection/src_conn", headers=auth_headers)
     table = client.get(
-        "/import/table/salesdb/orders?includeColumns=false", headers=auth_headers
+        "/import/table/salesdb/orders?include_columns=false", headers=auth_headers
     )
 
-    assert connection.json()["atlasLastDiscovery"] is None
-    assert table.json()["copyFinished"] is None
+    assert connection.json()["atlas_last_discovery"] is None
+    assert table.json()["copy_finished"] is None
 
 
 def _add_export_table(
@@ -2046,8 +2096,8 @@ def test_get_export_connections_summarises_each_connection(
         {
             "name": "tgt_conn",
             "tables": 2,
-            "lastExport": "2026-01-16T09:00:00+00:00",
-            "lastRows": 15,
+            "last_export": "2026-01-16T09:00:00+00:00",
+            "last_rows": 15,
         }
     ]
     assert response.headers["content-rows"] == "1"
@@ -2058,21 +2108,21 @@ def test_get_export_connections_summarises_each_connection(
     [
         ({"connection": "tgt_conn"}, [("tgt_conn", "lines"), ("tgt_conn", "orders")]),
         ({"connection": "tgt*"}, [("tgt_conn", "lines"), ("tgt_conn", "orders")]),
-        ({"targetTable": "%e%"}, [("tgt_conn", "lines"), ("tgt_conn", "orders")]),
-        ({"exportType": "incr"}, [("tgt_conn", "lines")]),
+        ({"target_table": "%e%"}, [("tgt_conn", "lines"), ("tgt_conn", "orders")]),
+        ({"export_type": "incr"}, [("tgt_conn", "lines")]),
         ({"database": "hrdb", "table": "*"}, [("hr_conn", "staff")]),
-        ({"includeInAirflow": False}, [("hr_conn", "staff")]),
+        ({"include_in_airflow": False}, [("hr_conn", "staff")]),
         (
             {
                 "connection": "hr_conn",
-                "targetSchema": "tgt",
-                "targetTable": "staff",
+                "target_schema": "tgt",
+                "target_table": "staff",
                 "database": "hrdb",
                 "table": "staff",
-                "exportType": "full",
-                "exportTool": "sqoop",
-                "includeInAirflow": False,
-                "operatorNotes": "hr*",
+                "export_type": "full",
+                "export_tool": "sqoop",
+                "include_in_airflow": False,
+                "operator_notes": "hr*",
             },
             [("hr_conn", "staff")],
         ),
@@ -2094,7 +2144,7 @@ def test_search_export_tables_filters_by_value_or_wildcard(
     response = client.post("/export/search", json=search, headers=auth_headers)
 
     assert response.status_code == 200
-    found = sorted((t["connection"], t["targetTable"]) for t in response.json())
+    found = sorted((t["connection"], t["target_table"]) for t in response.json())
     assert found == expected
     assert response.headers["content-total-rows"] == str(len(expected))
 
@@ -2119,7 +2169,7 @@ def test_get_export_tables_lists_the_tables_of_a_connection_and_schema(
     response = client.get(path, headers=auth_headers)
 
     assert response.status_code == 200
-    found = sorted((t["connection"], t["targetTable"]) for t in response.json())
+    found = sorted((t["connection"], t["target_table"]) for t in response.json())
     assert found == expected
 
 
@@ -2141,15 +2191,15 @@ def test_search_export_tables_returns_the_list_fields(
     assert response.json() == [
         {
             "connection": "tgt_conn",
-            "targetSchema": "tgt",
-            "targetTable": "orders",
+            "target_schema": "tgt",
+            "target_table": "orders",
             "database": "salesdb",
             "table": "orders",
-            "exportType": "full",
-            "exportTool": "sqoop",
-            "lastUpdateFromHive": "2026-01-15T09:00:00+00:00",
-            "includeInAirflow": True,
-            "operatorNotes": "notes",
+            "export_type": "full",
+            "export_tool": "sqoop",
+            "last_update_from_hive": "2026-01-15T09:00:00+00:00",
+            "include_in_airflow": True,
+            "operator_notes": "notes",
         }
     ]
 
@@ -2191,42 +2241,42 @@ EXPORT_DETAILS_ROW = {
 
 EXPORT_DETAILS = {
     "connection": "tgt_conn",
-    "targetSchema": "tgt",
-    "targetTable": "orders",
-    "exportType": "incr",
-    "exportTool": "sqoop",
+    "target_schema": "tgt",
+    "target_table": "orders",
+    "export_type": "incr",
+    "export_tool": "sqoop",
     "database": "salesdb",
     "table": "orders",
-    "lastUpdateFromHive": "2026-01-15T09:00:00+00:00",
-    "sqlWhereAddition": "a = 1",
-    "includeInAirflow": False,
-    "airflowPriority": 5,
-    "forceCreateTempTable": True,
-    "validateExport": False,
-    "validationMethod": "customQuery",
-    "validationCustomQueryHiveSQL": "select 1",
-    "validationCustomQueryTargetSQL": "select 2",
-    "uppercaseColumns": 1,
-    "truncateTarget": False,
-    "sqlSessions": 3,
-    "tableRowcount": 10,
-    "targetRowcount": 9,
-    "validationCustomQueryHiveValue": "[1]",
-    "validationCustomQueryTargetValue": "[2]",
-    "incrColumn": "id",
-    "incrValidationMethod": "incr",
-    "incrMinvalue": "1",
-    "incrMaxvalue": "5",
-    "incrMinvaluePending": "5",
-    "incrMaxvaluePending": "9",
-    "sqoopOptions": "--opt",
-    "lastSize": 1000,
-    "lastRows": 10,
-    "lastSqlSessions": 2,
-    "lastExecution": 1700000000,
-    "hiveContainerSize": 2048,
-    "createTargetTableSql": "create table x",
-    "operatorNotes": "notes",
+    "last_update_from_hive": "2026-01-15T09:00:00+00:00",
+    "sql_where_addition": "a = 1",
+    "include_in_airflow": False,
+    "airflow_priority": 5,
+    "force_create_temp_table": True,
+    "validate_export": False,
+    "validation_method": "customQuery",
+    "validation_custom_query_hive_sql": "select 1",
+    "validation_custom_query_target_sql": "select 2",
+    "uppercase_columns": 1,
+    "truncate_target": False,
+    "sql_sessions": 3,
+    "table_rowcount": 10,
+    "target_rowcount": 9,
+    "validation_custom_query_hive_value": "[1]",
+    "validation_custom_query_target_value": "[2]",
+    "incr_column": "id",
+    "incr_validation_method": "incr",
+    "incr_minvalue": "1",
+    "incr_maxvalue": "5",
+    "incr_minvalue_pending": "5",
+    "incr_maxvalue_pending": "9",
+    "sqoop_options": "--opt",
+    "last_size": 1000,
+    "last_rows": 10,
+    "last_sql_sessions": 2,
+    "last_execution": 1700000000,
+    "hive_container_size": 2048,
+    "create_target_table_sql": "create table x",
+    "operator_notes": "notes",
     "columns": [],
 }
 
@@ -2238,7 +2288,7 @@ def test_get_export_table_details_returns_every_field(
     _add_export_table(db_connection, **EXPORT_DETAILS_ROW)
 
     response = client.get(
-        "/export/table/tgt_conn/tgt/orders?includeColumns=false", headers=auth_headers
+        "/export/table/tgt_conn/tgt/orders?include_columns=false", headers=auth_headers
     )
 
     assert response.status_code == 200
@@ -2266,15 +2316,15 @@ def _export_read_column(
     name: str, order: int | None, **values: object
 ) -> dict[str, object]:
     return {
-        "columnName": name,
-        "columnType": "int",
-        "columnOrder": order,
-        "targetColumnName": None,
-        "targetColumnType": None,
-        "lastUpdateFromHive": "2026-01-15T09:00:00+00:00",
-        "includeInExport": True,
+        "column_name": name,
+        "column_type": "int",
+        "column_order": order,
+        "target_column_name": None,
+        "target_column_type": None,
+        "last_update_from_hive": "2026-01-15T09:00:00+00:00",
+        "include_in_export": True,
         "comment": None,
-        "operatorNotes": None,
+        "operator_notes": None,
         **values,
     }
 
@@ -2307,14 +2357,14 @@ def test_get_export_table_details_includes_every_stored_column(
         _export_read_column(
             "note",
             2,
-            columnType="unknown",
-            targetColumnName="NOTE",
-            targetColumnType="varchar(60)",
-            includeInExport=False,
+            column_type="unknown",
+            target_column_name="NOTE",
+            target_column_type="varchar(60)",
+            include_in_export=False,
             comment="free text",
-            operatorNotes="notes",
+            operator_notes="notes",
         ),
-        _export_read_column("id", 1, lastUpdateFromHive="2025-12-01T09:00:00+00:00"),
+        _export_read_column("id", 1, last_update_from_hive="2025-12-01T09:00:00+00:00"),
         _export_read_column("unordered", None),
     ]
 
@@ -2374,9 +2424,13 @@ def test_bulk_delete_of_export_tables_removes_the_listed_tables(
         "DELETE",
         "/export/table",
         json=[
-            {"connection": "tgt_conn", "targetSchema": "tgt", "targetTable": "orders"},
-            {"connection": "hr_conn", "targetSchema": "tgt", "targetTable": "staff"},
-            {"connection": "tgt_conn", "targetSchema": "tgt", "targetTable": "nope"},
+            {
+                "connection": "tgt_conn",
+                "target_schema": "tgt",
+                "target_table": "orders",
+            },
+            {"connection": "hr_conn", "target_schema": "tgt", "target_table": "staff"},
+            {"connection": "tgt_conn", "target_schema": "tgt", "target_table": "nope"},
         ],
         headers=auth_headers,
     )
@@ -2386,7 +2440,7 @@ def test_bulk_delete_of_export_tables_removes_the_listed_tables(
 
 
 @pytest.mark.parametrize(
-    ("method", "body"), [("DELETE", []), ("POST", {"exportTables": []})]
+    ("method", "body"), [("DELETE", []), ("POST", {"export_tables": []})]
 )
 def test_bulk_change_of_export_tables_without_tables_returns_422(
     client: TestClient,
@@ -2407,18 +2461,18 @@ def test_bulk_update_of_export_tables_changes_only_the_given_fields(
     response = client.post(
         "/export/table",
         json={
-            "exportTool": "sqoop",
-            "operatorNotes": "moved",
-            "exportTables": [
+            "export_tool": "sqoop",
+            "operator_notes": "moved",
+            "export_tables": [
                 {
                     "connection": "tgt_conn",
-                    "targetSchema": "tgt",
-                    "targetTable": "orders",
+                    "target_schema": "tgt",
+                    "target_table": "orders",
                 },
                 {
                     "connection": "hr_conn",
-                    "targetSchema": "tgt",
-                    "targetTable": "staff",
+                    "target_schema": "tgt",
+                    "target_table": "staff",
                 },
             ],
         },
@@ -2449,15 +2503,15 @@ def test_bulk_update_of_export_tables_sets_every_field_it_accepts(
     response = client.post(
         "/export/table",
         json={
-            "exportType": "incr",
-            "exportTool": "sqoop",
-            "includeInAirflow": False,
-            "operatorNotes": "moved",
-            "exportTables": [
+            "export_type": "incr",
+            "export_tool": "sqoop",
+            "include_in_airflow": False,
+            "operator_notes": "moved",
+            "export_tables": [
                 {
                     "connection": "tgt_conn",
-                    "targetSchema": "tgt",
-                    "targetTable": "orders",
+                    "target_schema": "tgt",
+                    "target_table": "orders",
                 }
             ],
         },
@@ -2475,8 +2529,8 @@ def test_bulk_update_of_export_tables_sets_every_field_it_accepts(
 
 
 EXPORT_WRITE_MINIMAL = {
-    "exportType": "full",
-    "exportTool": "spark",
+    "export_type": "full",
+    "export_tool": "spark",
     "database": "salesdb",
     "table": "orders",
 }
@@ -2489,9 +2543,9 @@ EXPORT_DEFAULTED_COLUMNS = (
 @pytest.mark.parametrize(
     ("path", "body", "field"),
     [
-        ("/import/table/salesdb/orders", WRITE_MINIMAL, "importPhaseType"),
-        ("/import/table/salesdb/orders", WRITE_MINIMAL, "mergeCompactionMethod"),
-        ("/export/table/tgt_conn/tgt/orders", EXPORT_WRITE_MINIMAL, "exportType"),
+        ("/import/table/salesdb/orders", WRITE_MINIMAL, "import_phase_type"),
+        ("/import/table/salesdb/orders", WRITE_MINIMAL, "merge_compaction_method"),
+        ("/export/table/tgt_conn/tgt/orders", EXPORT_WRITE_MINIMAL, "export_type"),
     ],
 )
 def test_update_table_with_an_unknown_choice_returns_422_and_saves_nothing(
@@ -2515,7 +2569,7 @@ def test_update_table_with_an_unknown_choice_returns_422_and_saves_nothing(
         (
             "/import/table/salesdb/orders",
             WRITE_MINIMAL
-            | {"columns": [_write_column("id", 1, anonymizationFunction="unknown")]},
+            | {"columns": [_write_column("id", 1, anonymization_function="unknown")]},
         ),
         (
             "/airflow/dags/custom/dag_a",
@@ -2526,15 +2580,15 @@ def test_update_table_with_an_unknown_choice_returns_422_and_saves_nothing(
                         "name": "prepare",
                         "type": "shell script",
                         "placement": "unknown",
-                        "includeInAirflow": True,
+                        "include_in_airflow": True,
                     }
                 ],
             },
         ),
         (
-            "/connection/generateJDBCconnectionString",
+            "/connection/generate_jdbc_connection_string",
             {
-                "databaseType": "unknown",
+                "database_type": "unknown",
                 "version": "default",
                 "hostname": "db",
                 "database": "sales",
@@ -2548,6 +2602,41 @@ def test_request_with_an_unknown_nested_choice_returns_422(
     response = client.post(path, json=body, headers=auth_headers)
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        ("/import/table/salesdb/orders", WRITE_MINIMAL | {"importPhaseType": "full"}),
+        (
+            "/import/table/salesdb/orders",
+            WRITE_MINIMAL | {"columns": [_write_column("id", 1) | {"columnType": "x"}]},
+        ),
+        (
+            "/export/table/tgt_conn/tgt/orders",
+            EXPORT_WRITE_MINIMAL | {"exportType": "full"},
+        ),
+        ("/airflow/dags/custom/dag_a", {"name": "dag_a", "scheduleInterval": "@daily"}),
+    ],
+)
+def test_request_with_an_unknown_field_returns_422_and_saves_nothing(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    path: str,
+    body: dict[str, object],
+) -> None:
+    response = client.post(path, json=body, headers=auth_headers)
+
+    assert response.status_code == 422
+    assert _tables(db_connection) == []
+    assert _export_tables(db_connection) == []
+    assert (
+        db_connection.execute(
+            sa.text("SELECT COUNT(*) FROM airflow_custom_dags")
+        ).scalar_one()
+        == 0
+    )
 
 
 def test_update_export_table_creates_a_table_with_defaults(
@@ -2588,28 +2677,28 @@ def test_update_export_table_creates_a_table_with_defaults(
 
 
 EXPORT_WRITE_FULL = EXPORT_WRITE_MINIMAL | {
-    "exportType": "incr",
-    "exportTool": "sqoop",
+    "export_type": "incr",
+    "export_tool": "sqoop",
     "database": "otherdb",
     "table": "other",
-    "lastUpdateFromHive": "2026-01-15T09:00:00+00:00",
-    "sqlWhereAddition": "a = 1",
-    "includeInAirflow": False,
-    "airflowPriority": 5,
-    "forceCreateTempTable": True,
-    "validateExport": False,
-    "validationMethod": "customQuery",
-    "validationCustomQueryHiveSQL": "select 1",
-    "validationCustomQueryTargetSQL": "select 2",
-    "uppercaseColumns": 1,
-    "truncateTarget": False,
-    "sqlSessions": 3,
-    "incrColumn": "id",
-    "incrValidationMethod": "incr",
-    "sqoopOptions": "--opt",
-    "hiveContainerSize": 2048,
-    "createTargetTableSql": "create table x",
-    "operatorNotes": "notes",
+    "last_update_from_hive": "2026-01-15T09:00:00+00:00",
+    "sql_where_addition": "a = 1",
+    "include_in_airflow": False,
+    "airflow_priority": 5,
+    "force_create_temp_table": True,
+    "validate_export": False,
+    "validation_method": "customQuery",
+    "validation_custom_query_hive_sql": "select 1",
+    "validation_custom_query_target_sql": "select 2",
+    "uppercase_columns": 1,
+    "truncate_target": False,
+    "sql_sessions": 3,
+    "incr_column": "id",
+    "incr_validation_method": "incr",
+    "sqoop_options": "--opt",
+    "hive_container_size": 2048,
+    "create_target_table_sql": "create table x",
+    "operator_notes": "notes",
 }
 EXPORT_WRITTEN_COLUMNS = (
     "export_type, export_tool, hive_db, hive_table, last_update_from_hive,"
@@ -2688,11 +2777,11 @@ def _write_export_column(
     name: str, order: int | None, **values: object
 ) -> dict[str, object]:
     return {
-        "columnName": name,
-        "columnType": "int",
-        "columnOrder": order,
-        "includeInExport": True,
-        "lastUpdateFromHive": "2026-01-15T09:00:00+00:00",
+        "column_name": name,
+        "column_type": "int",
+        "column_order": order,
+        "include_in_export": True,
+        "last_update_from_hive": "2026-01-15T09:00:00+00:00",
         **values,
     }
 
@@ -2711,20 +2800,20 @@ def test_update_export_table_updates_known_columns_and_adds_new_ones(
             _write_export_column(
                 "id",
                 1,
-                columnType="bigint",
-                targetColumnName=" ",
-                targetColumnType="",
+                column_type="bigint",
+                target_column_name=" ",
+                target_column_type="",
                 comment="the key",
             ),
             _write_export_column(
                 "note",
                 2,
-                columnType="string",
-                targetColumnName="NOTE",
-                targetColumnType="varchar(60)",
-                includeInExport=False,
-                operatorNotes="notes",
-                lastUpdateFromHive="2026-01-16T09:00:00+00:00",
+                column_type="string",
+                target_column_name="NOTE",
+                target_column_type="varchar(60)",
+                include_in_export=False,
+                operator_notes="notes",
+                last_update_from_hive="2026-01-16T09:00:00+00:00",
             ),
             _write_export_column("unordered", None),
         ]
@@ -2774,8 +2863,8 @@ def test_export_details_read_a_zero_date_as_none(
 
     details = response.json()
     stored = (
-        details["lastUpdateFromHive"],
-        details["columns"][0]["lastUpdateFromHive"],
+        details["last_update_from_hive"],
+        details["columns"][0]["last_update_from_hive"],
     )
     assert stored == (None, None)
 
@@ -2804,7 +2893,7 @@ def test_get_export_connections_of_a_connection_never_exported_has_empty_last_ex
     response = client.get("/export/connection", headers=auth_headers)
 
     assert response.json() == [
-        {"name": "tgt_conn", "tables": 1, "lastExport": "", "lastRows": 0}
+        {"name": "tgt_conn", "tables": 1, "last_export": "", "last_rows": 0}
     ]
 
 
@@ -2814,10 +2903,10 @@ def test_update_export_table_with_an_invalid_column_changes_nothing(
     insert_row(db_connection, "jdbc_connections", dbalias="tgt_conn", jdbc_url="x")
     _add_export_table(db_connection, operator_notes="old")
     body = EXPORT_WRITE_MINIMAL | {
-        "operatorNotes": "new",
+        "operator_notes": "new",
         "columns": [
             _write_export_column("id", 1),
-            _write_export_column("note", 2, lastUpdateFromHive=None),
+            _write_export_column("note", 2, last_update_from_hive=None),
         ],
     }
 
@@ -2849,11 +2938,11 @@ DAG_FILTERS: dict[str, dict[str, object]] = {
     "custom": {},
 }
 DAG_FILTER_FIELDS: dict[str, dict[str, object]] = {
-    "import": {"filterTable": "salesdb.*"},
+    "import": {"filter_table": "salesdb.*"},
     "export": {
-        "filterConnection": "tgt_conn",
-        "filterTargetSchema": "tgt",
-        "filterTargetTable": "ord*",
+        "filter_connection": "tgt_conn",
+        "filter_target_schema": "tgt",
+        "filter_target_table": "ord*",
     },
     "custom": {},
 }
@@ -2872,16 +2961,16 @@ LISTED_DAG_ROW: dict[str, object] = {
 }
 LISTED_DAG: dict[str, object] = {
     "name": "dag_a",
-    "scheduleInterval": "03:00",
-    "autoRegenerateDag": False,
-    "airflowLink": f"{AIRFLOW_URL}/dags/dag_a",
-    "operatorNotes": "nightly",
-    "sudoUser": "etl",
+    "schedule_interval": "03:00",
+    "auto_regenerate_dag": False,
+    "airflow_link": f"{AIRFLOW_URL}/dags/dag_a",
+    "operator_notes": "nightly",
+    "sudo_user": "etl",
     "timezone": "Europe/Stockholm",
     "email": "ops@example.com",
-    "emailOnFailure": True,
-    "emailOnRetries": False,
-    "slaWarningTime": "01:30:00",
+    "email_on_failure": True,
+    "email_on_retries": False,
+    "sla_warning_time": "01:30:00",
     "concurrency": 4,
 }
 
@@ -2983,35 +3072,35 @@ DAG_DETAILS_ROW: dict[str, dict[str, object]] = {
 }
 DAG_DETAILS: dict[str, dict[str, object]] = {
     "import": {
-        "finishAllStage1First": True,
-        "runImportAndEtlSeparate": False,
+        "finish_all_stage1_first": True,
+        "run_import_and_etl_separate": False,
         "retries": 3,
-        "retriesStage1": 2,
-        "retriesStage2": 1,
-        "poolStage1": "pool_one",
-        "poolStage2": "pool_two",
-        "metadataImport": True,
-        "retryExponentialBackoff": True,
+        "retries_stage1": 2,
+        "retries_stage2": 1,
+        "pool_stage1": "pool_one",
+        "pool_stage2": "pool_two",
+        "metadata_import": True,
+        "retry_exponential_backoff": True,
     },
-    "export": {"retries": 3, "retryExponentialBackoff": 1},
-    "custom": {"retries": 3, "retryExponentialBackoff": 1},
+    "export": {"retries": 3, "retry_exponential_backoff": 1},
+    "custom": {"retries": 3, "retry_exponential_backoff": 1},
 }
 LISTED_TASK = {
     "name": "prepare",
     "type": "shell script",
     "placement": "before main",
     "connection": None,
-    "airflowPool": None,
-    "airflowPriority": None,
-    "includeInAirflow": True,
-    "taskDependencyDownstream": None,
-    "taskDependencyUpstream": None,
-    "taskConfig": "/usr/bin/true",
-    "sensorPokeInterval": None,
-    "sensorTimeoutMinutes": None,
-    "sensorConnection": None,
-    "sensorSoftFail": None,
-    "sudoUser": None,
+    "airflow_pool": None,
+    "airflow_priority": None,
+    "include_in_airflow": True,
+    "task_dependency_downstream": None,
+    "task_dependency_upstream": None,
+    "task_config": "/usr/bin/true",
+    "sensor_poke_interval": None,
+    "sensor_timeout_minutes": None,
+    "sensor_connection": None,
+    "sensor_soft_fail": None,
+    "sudo_user": None,
 }
 
 
@@ -3042,8 +3131,8 @@ def test_get_airflow_dag_returns_every_field_and_its_tasks(
         LISTED_DAG
         | DAG_FILTER_FIELDS[kind]
         | {
-            "applicationNotes": "app",
-            "airflowNotes": "air",
+            "application_notes": "app",
+            "airflow_notes": "air",
             "tags": "nightly,sales",
             "tasks": [LISTED_TASK],
         }
@@ -3172,15 +3261,15 @@ def test_bulk_update_of_airflow_dags_sets_every_field_it_accepts(
     client.post(
         f"/airflow/dags/{kind}",
         json={
-            "scheduleInterval": "04:00",
-            "autoRegenerateDag": False,
-            "operatorNotes": "bulk",
-            "sudoUser": "etl",
+            "schedule_interval": "04:00",
+            "auto_regenerate_dag": False,
+            "operator_notes": "bulk",
+            "sudo_user": "etl",
             "timezone": "UTC",
             "email": "ops@example.com",
-            "emailOnFailure": True,
-            "emailOnRetries": True,
-            "slaWarningTime": "02:00:00",
+            "email_on_failure": True,
+            "email_on_retries": True,
+            "sla_warning_time": "02:00:00",
             "concurrency": 6,
             "dags": [{"name": "dag_a"}],
         },
@@ -3263,40 +3352,40 @@ def test_update_airflow_dag_creates_a_dag_with_defaults(
 
 DAG_WRITE_FULL: dict[str, dict[str, object]] = {
     "import": {
-        "filterTable": "salesdb.*",
-        "finishAllStage1First": True,
-        "runImportAndEtlSeparate": True,
+        "filter_table": "salesdb.*",
+        "finish_all_stage1_first": True,
+        "run_import_and_etl_separate": True,
         "retries": 3,
-        "retriesStage1": 2,
-        "retriesStage2": 1,
-        "poolStage1": "pool_one",
-        "poolStage2": "pool_two",
-        "metadataImport": True,
-        "retryExponentialBackoff": True,
+        "retries_stage1": 2,
+        "retries_stage2": 1,
+        "pool_stage1": "pool_one",
+        "pool_stage2": "pool_two",
+        "metadata_import": True,
+        "retry_exponential_backoff": True,
     },
     "export": {
-        "filterConnection": "tgt_conn",
-        "filterTargetSchema": "tgt",
-        "filterTargetTable": "ord*",
+        "filter_connection": "tgt_conn",
+        "filter_target_schema": "tgt",
+        "filter_target_table": "ord*",
         "retries": 3,
-        "retryExponentialBackoff": 1,
+        "retry_exponential_backoff": 1,
     },
-    "custom": {"retries": 3, "retryExponentialBackoff": 1},
+    "custom": {"retries": 3, "retry_exponential_backoff": 1},
 }
 DAG_WRITE_COMMON: dict[str, object] = {
     "name": "dag_a",
-    "scheduleInterval": "05:00",
-    "operatorNotes": "op",
-    "applicationNotes": "app",
-    "autoRegenerateDag": False,
-    "airflowNotes": "air",
-    "sudoUser": "etl",
+    "schedule_interval": "05:00",
+    "operator_notes": "op",
+    "application_notes": "app",
+    "auto_regenerate_dag": False,
+    "airflow_notes": "air",
+    "sudo_user": "etl",
     "timezone": "UTC",
     "email": "ops@example.com",
-    "emailOnFailure": True,
-    "emailOnRetries": True,
+    "email_on_failure": True,
+    "email_on_retries": True,
     "tags": "t1",
-    "slaWarningTime": "02:00:00",
+    "sla_warning_time": "02:00:00",
     "concurrency": 6,
 }
 DAG_WRITTEN_COLUMNS: dict[str, tuple[str, ...]] = {
@@ -3391,8 +3480,8 @@ def test_update_airflow_dag_stores_its_tasks(
         "name": "prepare",
         "type": "shell script",
         "placement": "before main",
-        "includeInAirflow": True,
-        "taskConfig": "/usr/bin/true",
+        "include_in_airflow": True,
+        "task_config": "/usr/bin/true",
     }
 
     response = client.post(
@@ -3492,14 +3581,14 @@ def test_update_airflow_dag_with_an_invalid_task_changes_nothing(
         "name": "prepare",
         "type": "shell script",
         "placement": "after main",
-        "airflowPool": "x" * 65,
-        "includeInAirflow": True,
+        "airflow_pool": "x" * 65,
+        "include_in_airflow": True,
     }
 
     with TestClient(rest_server.app, raise_server_exceptions=False) as client:
         response = client.post(
             f"/airflow/dags/{kind}/dag_a",
-            json={"name": "dag_a", "operatorNotes": "new", "tasks": [task]},
+            json={"name": "dag_a", "operator_notes": "new", "tasks": [task]},
             headers=auth_headers,
         )
 
@@ -3561,26 +3650,26 @@ def test_get_all_airflow_dags_lists_custom_then_import_then_export_dags(
         {
             "name": "cus_a",
             "type": "custom",
-            "scheduleInterval": "None",
-            "autoRegenerateDag": True,
+            "schedule_interval": "None",
+            "auto_regenerate_dag": True,
         },
         {
             "name": "imp_a",
             "type": "import",
-            "scheduleInterval": "None",
-            "autoRegenerateDag": True,
+            "schedule_interval": "None",
+            "auto_regenerate_dag": True,
         },
         {
             "name": "imp_b",
             "type": "import",
-            "scheduleInterval": "03:00",
-            "autoRegenerateDag": True,
+            "schedule_interval": "03:00",
+            "auto_regenerate_dag": True,
         },
         {
             "name": "exp_a",
             "type": "export",
-            "scheduleInterval": "None",
-            "autoRegenerateDag": False,
+            "schedule_interval": "None",
+            "auto_regenerate_dag": False,
         },
     ]
 

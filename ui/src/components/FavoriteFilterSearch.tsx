@@ -41,7 +41,7 @@ function FavoriteFilterSearch<T>(
 
   const [favorites, setFavorites] = useState<{ name: string; state: T }[]>(
     () => {
-      const storedFavorites = localStorage.getItem(`favorites-${type}`)
+      const storedFavorites = localStorage.getItem(`favorites-v2-${type}`)
       return storedFavorites ? JSON.parse(storedFavorites) : []
     }
   )
@@ -69,7 +69,7 @@ function FavoriteFilterSearch<T>(
     const newFavorite = { name: favoriteName, state: { ...formValues } }
     const updatedFavorites = [...favorites, newFavorite]
     setFavorites(updatedFavorites)
-    localStorage.setItem(`favorites-${type}`, JSON.stringify(updatedFavorites))
+    localStorage.setItem(`favorites-v2-${type}`, JSON.stringify(updatedFavorites))
     setFavoriteName('')
     handleDropdownToggle('addFavoriteDropdown', false)
   }
@@ -77,7 +77,7 @@ function FavoriteFilterSearch<T>(
   const handleDeleteFavorite = (name: string) => {
     const updatedFavorites = favorites.filter((fav) => fav.name !== name)
     setFavorites(updatedFavorites)
-    localStorage.setItem(`favorites-${type}`, JSON.stringify(updatedFavorites))
+    localStorage.setItem(`favorites-v2-${type}`, JSON.stringify(updatedFavorites))
   }
 
   const handleSelectFavorite = (favoriteState: T) => {

@@ -106,16 +106,16 @@ function DbTables({
       { header: 'Table', accessor: 'table' },
       { header: 'Connection', accessor: 'connection' },
       { header: 'Database', accessor: 'database' },
-      { header: 'Source Schema', accessor: 'sourceSchema' },
-      { header: 'Source Table', accessor: 'sourceTable' },
-      { header: 'Import Type', accessor: 'importPhaseType' },
-      { header: 'Import Tool', accessor: 'importTool' },
-      { header: 'ETL Type', accessor: 'etlPhaseType' },
-      { header: 'ETL Engine', accessor: 'etlEngine' },
-      { header: 'Last update from source', accessor: 'lastUpdateFromSource' },
+      { header: 'Source Schema', accessor: 'source_schema' },
+      { header: 'Source Table', accessor: 'source_table' },
+      { header: 'Import Type', accessor: 'import_phase_type' },
+      { header: 'Import Tool', accessor: 'import_tool' },
+      { header: 'ETL Type', accessor: 'etl_phase_type' },
+      { header: 'ETL Engine', accessor: 'etl_engine' },
+      { header: 'Last update from source', accessor: 'last_update_from_source' },
       {
         header: 'Include in Airflow',
-        accessor: 'includeInAirflow'
+        accessor: 'include_in_airflow'
       },
       { header: 'Actions', isAction: 'repairAndResetAndRenameAndCopy' }
     ],
@@ -246,7 +246,7 @@ function DbTables({
 
     const bulkUpdateJson: BulkUpdateImportTables = {
       ...transformedChanges,
-      importTables: importTablesPks
+      import_tables: importTablesPks
     }
 
     bulkUpdateTable(
