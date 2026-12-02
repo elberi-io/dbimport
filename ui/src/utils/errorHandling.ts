@@ -8,6 +8,6 @@ export function errorHandling(
   } else if (error instanceof Error) {
     console.error(`Error ${request} ${kind} data:`, error.message)
   } else {
-    console.log('Unknown error occured')
+    console.log('Unknown error occurred')
   }
 }

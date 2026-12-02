@@ -192,7 +192,7 @@ function TableDetailedView({ type }: TableDetailedViewProps) {
       { type, table: newCopyTableData },
       {
         onSuccess: () => {
-          console.log('Save renamned copy successful')
+          console.log('Save renamed copy successful')
 
           deleteTable(
             { type, primaryKeys: primaryKeys as ImportPKs | ExportPKs },
