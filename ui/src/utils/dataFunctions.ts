@@ -43,6 +43,7 @@ import {
   // getKeyFromColumnLabel,
   // getKeyFromConnectionLabel,
   getKeyFromLabel,
+  keyNameReverseMappings,
   reverseMapEnumValue
 } from './nameMappings'
 
@@ -61,9 +62,9 @@ export const transformEncryptCredentialsSettings = (
   }, {})
 
   return {
-    connection: settingsMap['Connection'] || 'unknown',
-    username: settingsMap['Username'] || 'default',
-    password: settingsMap['Password'] || 'unknown'
+    connection: settingsMap['Connection'],
+    username: settingsMap['Username'],
+    password: settingsMap['Password']
   } as EncryptCredentials
 }
 
@@ -272,28 +273,6 @@ export function newCopyCnData(cnName: string, cnData: Connection) {
 
 // Table
 
-// Not edited read-only fields
-const fieldsToRemove = [
-  'source_rowcount',
-  'source_rowcount_incr',
-  'target_rowcount',
-  'validation_custom_query_hive_value',
-  'validation_custom_query_source_value',
-  'incr_minvalue',
-  'incr_maxvalue',
-  'incr_minvalue_pending',
-  'incr_maxvalue_pending',
-  'last_size',
-  'last_rows',
-  'last_sql_sessions',
-  'last_execution',
-  'generated_hive_column_definition',
-  'generated_sqoop_query',
-  'generated_sqoop_options',
-  'generated_pk_columns',
-  'copy_finished'
-]
-
 function updateColumnData(
   tableData: UITableWithoutEnum,
   setting: EditSetting,
@@ -397,14 +376,7 @@ export function updateTableData(
     }
   })
 
-  const finalTableData = Object.keys(updatedTableData).reduce((acc, key) => {
-    if (!fieldsToRemove.includes(key)) {
-      acc[key] = updatedTableData[key]
-    }
-    return acc
-  }, {} as UITableWithoutEnum)
-
-  return finalTableData
+  return updatedTableData
 }
 
 export function createTableData(
@@ -513,7 +485,6 @@ export function createTableData(
   })
 
   const finalCreateTableData: TableCreateWithoutEnum = { ...part2, ...part1 }
-  // const finalCreateTableData: Omit<TableCreateMapped, 'include_in_airflow'> = { ...part2, ...part1 };
 
   return finalCreateTableData
 }
@@ -625,14 +596,7 @@ export function updateExportTableData(
     }
   })
 
-  const finalTableData = Object.keys(updatedTableData).reduce((acc, key) => {
-    if (!fieldsToRemove.includes(key)) {
-      acc[key] = updatedTableData[key]
-    }
-    return acc
-  }, {} as UIExportTableWithoutEnum)
-
-  return finalTableData
+  return updatedTableData
 }
 
 export function createExportTableData(
@@ -727,7 +691,6 @@ export function createExportTableData(
     ...part2,
     ...part1
   }
-  // const finalCreateTableData: Omit<TableCreateMapped, 'include_in_airflow'> = { ...part2, ...part1 };
 
   return finalCreateTableData
 }
@@ -838,6 +801,60 @@ function updateTasksData(
   dagData.tasks[indexInTasks] = finalTasksData
 }
 
+type NewAirflowTask = Omit<AirflowTask, 'type' | 'placement'> & {
+  type: AirflowTask['type'] | null
+  placement: AirflowTask['placement'] | null
+}
+
+const newTaskLabels: Record<string, keyof NewAirflowTask> = {
+  'Task Name': 'name',
+  Type: 'type',
+  Placement: 'placement',
+  Connection: 'connection',
+  'Airflow Priority': 'airflow_priority',
+  'Include in Airflow': 'include_in_airflow',
+  'Task Dependency Downstream': 'task_dependency_downstream',
+  'Task Dependency Upstream': 'task_dependency_upstream',
+  'Task Config': 'task_config',
+  'Sensor Poke Interval': 'sensor_poke_interval',
+  'Sensor Connection': 'sensor_connection',
+  'Sensor Soft Fail': 'sensor_soft_fail',
+  'Sudo User': 'sudo_user'
+}
+
+function newTaskData(settings: EditSetting[]): AirflowTask {
+  const task: NewAirflowTask = {
+    name: '',
+    type: null,
+    placement: null,
+    connection: null,
+    airflow_pool: null,
+    airflow_priority: null,
+    include_in_airflow: true,
+    task_dependency_downstream: null,
+    task_dependency_upstream: null,
+    task_config: null,
+    sensor_poke_interval: null,
+    sensor_timeout_minutes: null,
+    sensor_connection: null,
+    sensor_soft_fail: null,
+    sudo_user: null
+  }
+
+  settings.forEach((setting) => {
+    const key = newTaskLabels[setting.label]
+    if (key) {
+      ;(task[key] as EditSetting['value']) = setting.value
+    }
+  })
+
+  const { type, placement } = task
+  if (type === null || placement === null) {
+    throw new Error('A new task needs its Type and Placement.')
+  }
+  return { ...task, type, placement }
+}
+
 export function updateImportDagData(
   dagData: AirflowWithDynamicKeys<ImportAirflowDAG>,
   updatedSettings: EditSetting[],
@@ -853,58 +870,7 @@ export function updateImportDagData(
   )
 
   if (addTask === 'create') {
-    const part1 = {
-      name: '',
-      type: '' as AirflowTask['type'],
-      placement: '' as AirflowTask['placement'],
-      connection: null,
-      airflow_priority: null,
-      include_in_airflow: true,
-      task_dependency_downstream: null,
-      task_dependency_upstream: null,
-      task_config: null,
-      sensor_poke_interval: null,
-      sensor_connection: null,
-      sensor_soft_fail: null,
-      sudo_user: null
-    }
-
-    const part2: Omit<AirflowTask, keyof typeof part1> = {
-      airflow_pool: null,
-      sensor_timeout_minutes: null
-    }
-
-    const labelToTaskMap: Record<string, keyof typeof part1> = {
-      'Task Name': 'name',
-      Type: 'type',
-      Placement: 'placement',
-      Connection: 'connection',
-      'Airflow Priority': 'airflow_priority',
-      'Include in Airflow': 'include_in_airflow',
-      'Task Dependency Downstream': 'task_dependency_downstream',
-      'Task Dependency Upstream': 'task_dependency_upstream',
-      'Task Config': 'task_config',
-      'Sensor Poke Interval': 'sensor_poke_interval',
-      'Sensor Connection': 'sensor_connection',
-      'Sensor Soft Fail': 'sensor_soft_fail',
-      'Sudo User': 'sudo_user'
-    }
-
-    filteredSettings.forEach((setting) => {
-      const key = labelToTaskMap[setting.label]
-      const settingValue = setting.value
-      if (
-        key &&
-        (typeof settingValue === 'string' ||
-          typeof settingValue === 'boolean' ||
-          settingValue === null)
-      ) {
-        ;(part1[key] as (typeof part1)[typeof key]) = settingValue
-      }
-    })
-
-    const finalTasksData: AirflowTask = { ...part2, ...part1 }
-    updatedDagData.tasks.push(finalTasksData)
+    updatedDagData.tasks = [...dagData.tasks, newTaskData(filteredSettings)]
   } else if (addTask === 'copy') {
     if (
       indexInTasks === undefined ||
@@ -943,16 +909,7 @@ export function updateImportDagData(
     })
   }
 
-  const reducedDagData = Object.keys(updatedDagData).reduce((acc, key) => {
-    if (!fieldsToRemove.includes(key)) {
-      acc[key] = updatedDagData[key]
-    }
-    return acc
-  }, {} as AirflowWithDynamicKeys<ImportAirflowDAG>)
-
-  const finalDagData = reducedDagData as ImportAirflowDAG
-
-  return finalDagData
+  return updatedDagData as ImportAirflowDAG
 }
 
 /////////////////////////////////////////////////////////////////
@@ -972,58 +929,7 @@ export function updateExportDagData(
   )
 
   if (addTask === 'create') {
-    const part1 = {
-      name: '',
-      type: '' as AirflowTask['type'],
-      placement: '' as AirflowTask['placement'],
-      connection: null,
-      airflow_priority: null,
-      include_in_airflow: true,
-      task_dependency_downstream: null,
-      task_dependency_upstream: null,
-      task_config: null,
-      sensor_poke_interval: null,
-      sensor_connection: null,
-      sensor_soft_fail: null,
-      sudo_user: null
-    }
-
-    const part2: Omit<AirflowTask, keyof typeof part1> = {
-      airflow_pool: null,
-      sensor_timeout_minutes: null
-    }
-
-    const labelToTaskMap: Record<string, keyof typeof part1> = {
-      'Task Name': 'name',
-      Type: 'type',
-      Placement: 'placement',
-      Connection: 'connection',
-      'Airflow Priority': 'airflow_priority',
-      'Include in Airflow': 'include_in_airflow',
-      'Task Dependency Downstream': 'task_dependency_downstream',
-      'Task Dependency Upstream': 'task_dependency_upstream',
-      'Task Config': 'task_config',
-      'Sensor Poke Interval': 'sensor_poke_interval',
-      'Sensor Connection': 'sensor_connection',
-      'Sensor Soft Fail': 'sensor_soft_fail',
-      'Sudo User': 'sudo_user'
-    }
-
-    filteredSettings.forEach((setting) => {
-      const key = labelToTaskMap[setting.label]
-      const settingValue = setting.value
-      if (
-        key &&
-        (typeof settingValue === 'string' ||
-          typeof settingValue === 'boolean' ||
-          settingValue === null)
-      ) {
-        ;(part1[key] as (typeof part1)[typeof key]) = settingValue
-      }
-    })
-
-    const finalTasksData: AirflowTask = { ...part2, ...part1 }
-    updatedDagData.tasks.push(finalTasksData)
+    updatedDagData.tasks = [...dagData.tasks, newTaskData(filteredSettings)]
   } else if (addTask === 'copy') {
     if (
       indexInTasks === undefined ||
@@ -1062,16 +968,7 @@ export function updateExportDagData(
     })
   }
 
-  const reducedDagData = Object.keys(updatedDagData).reduce((acc, key) => {
-    if (!fieldsToRemove.includes(key)) {
-      acc[key] = updatedDagData[key]
-    }
-    return acc
-  }, {} as AirflowWithDynamicKeys<ExportAirflowDAG>)
-
-  const finalDagData = reducedDagData as ExportAirflowDAG
-
-  return finalDagData
+  return updatedDagData as ExportAirflowDAG
 }
 
 export function updateCustomDagData(
@@ -1089,58 +986,7 @@ export function updateCustomDagData(
   )
 
   if (addTask === 'create') {
-    const part1 = {
-      name: '',
-      type: '' as AirflowTask['type'],
-      placement: '' as AirflowTask['placement'],
-      connection: null,
-      airflow_priority: null,
-      include_in_airflow: true,
-      task_dependency_downstream: null,
-      task_dependency_upstream: null,
-      task_config: null,
-      sensor_poke_interval: null,
-      sensor_connection: null,
-      sensor_soft_fail: null,
-      sudo_user: null
-    }
-
-    const part2: Omit<AirflowTask, keyof typeof part1> = {
-      airflow_pool: null,
-      sensor_timeout_minutes: null
-    }
-
-    const labelToTaskMap: Record<string, keyof typeof part1> = {
-      'Task Name': 'name',
-      Type: 'type',
-      Placement: 'placement',
-      Connection: 'connection',
-      'Airflow Priority': 'airflow_priority',
-      'Include in Airflow': 'include_in_airflow',
-      'Task Dependency Downstream': 'task_dependency_downstream',
-      'Task Dependency Upstream': 'task_dependency_upstream',
-      'Task Config': 'task_config',
-      'Sensor Poke Interval': 'sensor_poke_interval',
-      'Sensor Connection': 'sensor_connection',
-      'Sensor Soft Fail': 'sensor_soft_fail',
-      'Sudo User': 'sudo_user'
-    }
-
-    filteredSettings.forEach((setting) => {
-      const key = labelToTaskMap[setting.label]
-      const settingValue = setting.value
-      if (
-        key &&
-        (typeof settingValue === 'string' ||
-          typeof settingValue === 'boolean' ||
-          settingValue === null)
-      ) {
-        ;(part1[key] as (typeof part1)[typeof key]) = settingValue
-      }
-    })
-
-    const finalTasksData: AirflowTask = { ...part2, ...part1 }
-    updatedDagData.tasks.push(finalTasksData)
+    updatedDagData.tasks = [...dagData.tasks, newTaskData(filteredSettings)]
   } else if (addTask === 'copy') {
     if (
       indexInTasks === undefined ||
@@ -1179,16 +1025,7 @@ export function updateCustomDagData(
     })
   }
 
-  const reducedDagData = Object.keys(updatedDagData).reduce((acc, key) => {
-    if (!fieldsToRemove.includes(key)) {
-      acc[key] = updatedDagData[key]
-    }
-    return acc
-  }, {} as AirflowWithDynamicKeys<CustomAirflowDAG>)
-
-  const finalDagData = reducedDagData as CustomAirflowDAG
-
-  return finalDagData
+  return updatedDagData as CustomAirflowDAG
 }
 
 export function createImportDagData(
@@ -1474,8 +1311,7 @@ export function updateGlobalConfigData(
     if (
       filteredSettings.some(
         (setting) => getKeyFromGlobalConfigLabel(setting.label) === key
-      ) &&
-      !fieldsToRemove.includes(key)
+      )
     ) {
       acc[key] = updatedConfigData[key]
     }
@@ -1517,26 +1353,23 @@ export function updateJDBCdriverData(
 
 // Bulk
 
+type BulkChanges = Record<string, string | number | boolean | null>
+
+const bulkEnumKeys = new Set(Object.keys(keyNameReverseMappings))
+
 // For bulkChanges with enum values
 export function transformBulkChanges(
   type: 'import' | 'export',
-  bulkChanges: Record<string, string | number | boolean | null>
-): Record<string, string | number | boolean | null> {
-  return Object.entries(bulkChanges).reduce((acc, [key, value]) => {
-    try {
-      const backendValue = reverseMapEnumValue(
-        type,
-        key,
-        String(value),
-        true
-      )
-      acc[key] = backendValue
-    } catch {
-      acc[key] = value
-    }
-
-    return acc
-  }, {} as Record<string, string | number | boolean | null>)
+  bulkChanges: BulkChanges
+): BulkChanges {
+  return Object.fromEntries(
+    Object.entries(bulkChanges).map(([key, value]) => [
+      key,
+      bulkEnumKeys.has(key) && typeof value === 'string'
+        ? reverseMapEnumValue(type, key, value, true)
+        : value
+    ])
+  )
 }
 
 export const transformGenerateConnectionSettings = (
@@ -1550,10 +1383,10 @@ export const transformGenerateConnectionSettings = (
   }, {})
 
   return {
-    database_type: settingsMap['Database type'] || 'unknown',
-    version: settingsMap['Version'] || 'default',
-    hostname: settingsMap['Hostname'] || 'unknown',
+    database_type: settingsMap['Database type'],
+    version: settingsMap['Version'],
+    hostname: settingsMap['Hostname'],
     port: settingsMap['Port'] !== undefined ? settingsMap['Port'] : null,
-    database: settingsMap['Database'] || 'unknown'
+    database: settingsMap['Database']
   } as GenerateJDBCconnectionString
 }

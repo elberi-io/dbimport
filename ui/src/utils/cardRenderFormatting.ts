@@ -14,6 +14,8 @@ import {
 import {
   AirflowTask,
   BulkField,
+  BulkUpdateExportTables,
+  BulkUpdateImportTables,
   Columns,
   ConfigGlobal,
   Connection,
@@ -461,13 +463,13 @@ export function airflowTaskRowDataEdit(row: AirflowTask) {
     {
       label: 'Airflow Priority',
       value: row.airflow_priority,
-      type: SettingType.Text,
-      maxChar: 64,
+      type: SettingType.IntegerFromOneOrNull,
+      maxInt: 127,
       infoText: infoTexts.airflow.tasks.airflow_priority
-    }, // Free-text, varchar(64)
+    }, // Integer, tinyint(4)
     {
       label: 'Include in Airflow',
-      value: row.include_in_airflow ? row.include_in_airflow : true,
+      value: row.include_in_airflow ?? true,
       type: SettingType.Boolean,
       infoText: infoTexts.airflow.tasks.include_in_airflow
     }, // Boolean true or false, required (default value: true)
@@ -582,10 +584,10 @@ export const initialCreateAirflowTaskSettings: EditSetting[] = [
   {
     label: 'Airflow Priority',
     value: null,
-    type: SettingType.Text,
-    maxChar: 64,
+    type: SettingType.IntegerFromOneOrNull,
+    maxInt: 127,
     infoText: infoTexts.airflow.tasks.airflow_priority
-  }, // Free-text, varchar(64)
+  }, // Integer, tinyint(4)
   {
     label: 'Include in Airflow',
     value: true,
@@ -3294,7 +3296,14 @@ export function JDBCdriversRowDataEdit(row: JDBCdrivers) {
 
 // Bulk Edit
 
-export const bulkImportFieldsData: BulkField<UiDbTable>[] = [
+type BulkFieldOf<Row, Update> = BulkField<Row> & {
+  key: Extract<keyof Row, keyof Update> | 'groupingspace'
+}
+
+export const bulkImportFieldsData: BulkFieldOf<
+  UiDbTable,
+  BulkUpdateImportTables
+>[] = [
   {
     key: 'import_phase_type',
     label: 'Import Type',
@@ -3353,7 +3362,10 @@ export const bulkImportFieldsData: BulkField<UiDbTable>[] = [
   } // Layout space
 ]
 
-export const bulkExportFieldsData: BulkField<UIExportCnTables>[] = [
+export const bulkExportFieldsData: BulkFieldOf<
+  UIExportCnTables,
+  BulkUpdateExportTables
+>[] = [
   {
     key: 'export_type',
     label: 'Export Type',
