@@ -469,7 +469,7 @@ export function airflowTaskRowDataEdit(row: AirflowTask) {
     }, // Integer, tinyint(4)
     {
       label: 'Include in Airflow',
-      value: row.include_in_airflow ? row.include_in_airflow : true,
+      value: row.include_in_airflow ?? true,
       type: SettingType.Boolean,
       infoText: infoTexts.airflow.tasks.include_in_airflow
     }, // Boolean true or false, required (default value: true)
