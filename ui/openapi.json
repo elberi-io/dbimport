@@ -218,8 +218,8 @@
         "tags": [
           "Credentials"
         ],
-        "summary": "Update User Details",
-        "operationId": "update_user_details_users__user__delete_delete",
+        "summary": "Delete A User",
+        "operationId": "delete_a_user_users__user__delete_delete",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -236,16 +236,6 @@
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeUser"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Successful Response",

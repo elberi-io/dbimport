@@ -516,8 +516,8 @@ class DBCalls:
 
         log.info("User '%s' created", user.username)
 
-    def get_user(self, username):
-        """Returns a dict with user information from the database"""
+    def get_user(self, username: str) -> StoredUser | None:
+        """Returns the stored user, or None for an unknown name"""
         session = self.get_dbimport_session()
 
         try:
@@ -525,29 +525,31 @@ class DBCalls:
         finally:
             session.remove()
 
-        return None if stored is None else stored.model_dump()
+        return stored
 
-    def update_user(self, user, password_changed, current_user):
+    def update_user(
+        self, user: StoredUser, password_changed: bool, current_user: str
+    ) -> None:
         """Update a user object"""
         log = logging.getLogger(self.logger)
 
         session = self.get_dbimport_session()
 
-        if password_changed == False:
+        if not password_changed:
             log.info(
                 "User '%s' updated details for user '%s'",
                 current_user,
-                user["username"],
+                user.username,
             )
         else:
             log.info(
                 "User '%s' changed the password for user '%s'",
                 current_user,
-                user["username"],
+                user.username,
             )
 
         try:
-            AuthUsersRepository(session()).update(StoredUser.model_validate(user))
+            AuthUsersRepository(session()).update(user)
             session.commit()
         finally:
             session.remove()
@@ -566,7 +568,6 @@ class DBCalls:
         self, connection_values: data_models.GenerateJDBCConnectionString, current_user
     ):
         """Generates a JDBC connection string"""
-        log = logging.getLogger(self.logger)
 
         database_type = connection_values.database_type
         database_version = connection_values.version
@@ -592,144 +593,90 @@ class DBCalls:
         # Generate the connection string for each combo of database_type and version
         if database_type == "DB2 AS400" and database_version == "default":
             if connection_values.port is None:
-                jdbc_connection_string = "jdbc:as400://%s/%s" % (hostname, database)
+                jdbc_connection_string = f"jdbc:as400://{hostname}/{database}"
             else:
-                jdbc_connection_string = "jdbc:as400://%s:%s/%s" % (
-                    hostname,
-                    port,
-                    database,
-                )
+                jdbc_connection_string = f"jdbc:as400://{hostname}:{port}/{database}"
 
         if database_type == "DB2 UDB" and database_version == "default":
             if connection_values.port is None:
-                jdbc_connection_string = "jdbc:db2://%s/%s" % (hostname, database)
+                jdbc_connection_string = f"jdbc:db2://{hostname}/{database}"
             else:
-                jdbc_connection_string = "jdbc:db2://%s:%s/%s" % (
-                    hostname,
-                    port,
-                    database,
-                )
+                jdbc_connection_string = f"jdbc:db2://{hostname}:{port}/{database}"
 
         if database_type == "MySQL" and database_version == "default":
             if connection_values.port is None:
-                jdbc_connection_string = "jdbc:mysql://%s/%s" % (hostname, database)
+                jdbc_connection_string = f"jdbc:mysql://{hostname}/{database}"
             else:
-                jdbc_connection_string = "jdbc:mysql://%s:%s/%s" % (
-                    hostname,
-                    port,
-                    database,
-                )
+                jdbc_connection_string = f"jdbc:mysql://{hostname}:{port}/{database}"
 
         if database_type == "Oracle" and database_version == "default":
             if connection_values.port is None:
-                jdbc_connection_string = (
-                    "jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=%s)))(CONNECT_DATA=(SERVICE_NAME=%s)))"
-                    % (hostname, database)
-                )
+                jdbc_connection_string = f"jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST={hostname})))(CONNECT_DATA=(SERVICE_NAME={database})))"
             else:
-                jdbc_connection_string = (
-                    "jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=%s)(PORT=%s)))(CONNECT_DATA=(SERVICE_NAME=%s)))"
-                    % (hostname, port, database)
-                )
+                jdbc_connection_string = f"jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST={hostname})(PORT={port})))(CONNECT_DATA=(SERVICE_NAME={database})))"
 
         if database_type == "PostgreSQL" and database_version == "default":
             if connection_values.port is None:
-                jdbc_connection_string = "jdbc:postgresql://%s/%s" % (
-                    hostname,
-                    database,
-                )
+                jdbc_connection_string = f"jdbc:postgresql://{hostname}/{database}"
             else:
-                jdbc_connection_string = "jdbc:postgresql://%s:%s/%s" % (
-                    hostname,
-                    port,
-                    database,
+                jdbc_connection_string = (
+                    f"jdbc:postgresql://{hostname}:{port}/{database}"
                 )
 
         if database_type == "Progress DB" and database_version == "default":
             if connection_values.port is None:
-                jdbc_connection_string = "jdbc:datadirect:openedge://%s/%s" % (
-                    hostname,
-                    database,
+                jdbc_connection_string = (
+                    f"jdbc:datadirect:openedge://{hostname}/{database}"
                 )
             else:
-                jdbc_connection_string = "jdbc:datadirect:openedge://%s:%s/%s" % (
-                    hostname,
-                    port,
-                    database,
+                jdbc_connection_string = (
+                    f"jdbc:datadirect:openedge://{hostname}:{port}/{database}"
                 )
 
         if database_type == "SQL Server" and database_version == "default":
             if connection_values.port is None:
-                jdbc_connection_string = "jdbc:sqlserver://%s;database=%s" % (
-                    hostname,
-                    database,
+                jdbc_connection_string = (
+                    f"jdbc:sqlserver://{hostname};database={database}"
                 )
             else:
-                jdbc_connection_string = "jdbc:sqlserver://%s:%s;database=%s" % (
-                    hostname,
-                    port,
-                    database,
+                jdbc_connection_string = (
+                    f"jdbc:sqlserver://{hostname}:{port};database={database}"
                 )
 
         if database_type == "SQL Server" and database_version == "jTDS":
             if connection_values.port is None:
-                jdbc_connection_string = (
-                    "jdbc:jtds:sqlserver://%s;useNTLMv2=true;databaseName=%s"
-                    % (hostname, database)
-                )
+                jdbc_connection_string = f"jdbc:jtds:sqlserver://{hostname};useNTLMv2=true;databaseName={database}"
             else:
-                jdbc_connection_string = (
-                    "jdbc:jtds:sqlserver://%s:%s;useNTLMv2=true;databaseName=%s"
-                    % (hostname, port, database)
-                )
+                jdbc_connection_string = f"jdbc:jtds:sqlserver://{hostname}:{port};useNTLMv2=true;databaseName={database}"
 
         if database_type == "CacheDB" and database_version == "default":
             if connection_values.port is None:
-                jdbc_connection_string = "jdbc:Cache://%s/%s" % (hostname, database)
+                jdbc_connection_string = f"jdbc:Cache://{hostname}/{database}"
             else:
-                jdbc_connection_string = "jdbc:Cache://%s:%s/%s" % (
-                    hostname,
-                    port,
-                    database,
-                )
+                jdbc_connection_string = f"jdbc:Cache://{hostname}:{port}/{database}"
 
         if database_type == "Snowflake" and database_version == "default":
             if connection_values.port is None:
-                jdbc_connection_string = "jdbc:snowflake://%s/?db=%s" % (
-                    hostname,
-                    database,
-                )
+                jdbc_connection_string = f"jdbc:snowflake://{hostname}/?db={database}"
             else:
-                jdbc_connection_string = "jdbc:snowflake://%s:%s/?db=%s" % (
-                    hostname,
-                    port,
-                    database,
+                jdbc_connection_string = (
+                    f"jdbc:snowflake://{hostname}:{port}/?db={database}"
                 )
 
         if database_type == "Informix" and database_version == "default":
             if connection_values.port is None:
-                jdbc_connection_string = "jdbc:informix-sqli://%s/%s" % (
-                    hostname,
-                    database,
-                )
+                jdbc_connection_string = f"jdbc:informix-sqli://{hostname}/{database}"
             else:
-                jdbc_connection_string = "jdbc:informix-sqli://%s:%s/%s" % (
-                    hostname,
-                    port,
-                    database,
+                jdbc_connection_string = (
+                    f"jdbc:informix-sqli://{hostname}:{port}/{database}"
                 )
 
         if database_type == "SQL Anywhere" and database_version == "default":
             if connection_values.port is None:
-                jdbc_connection_string = "jdbc:sybase:Tds://%s/%s" % (
-                    hostname,
-                    database,
-                )
+                jdbc_connection_string = f"jdbc:sybase:Tds://{hostname}/{database}"
             else:
-                jdbc_connection_string = "jdbc:sybase:Tds://%s:%s/%s" % (
-                    hostname,
-                    port,
-                    database,
+                jdbc_connection_string = (
+                    f"jdbc:sybase:Tds://{hostname}:{port}/{database}"
                 )
 
         result_msg = {"connection_string": jdbc_connection_string}
@@ -739,7 +686,6 @@ class DBCalls:
 
     def get_jdbc_drivers(self):
         """Returns all JDBC Driver configuration"""
-        log = logging.getLogger(self.logger)
 
         session = self.get_dbimport_session()
 
@@ -773,10 +719,10 @@ class DBCalls:
             jdbc_driver.database_type,
         )
 
-        log.debug("database_type: %s" % jdbc_driver.database_type)
-        log.debug("version: %s" % jdbc_driver.version)
-        log.debug("driver: %s" % jdbc_driver.driver)
-        log.debug("classpath: %s" % jdbc_driver.classpath)
+        log.debug("database_type: %s", jdbc_driver.database_type)
+        log.debug("version: %s", jdbc_driver.version)
+        log.debug("driver: %s", jdbc_driver.driver)
+        log.debug("classpath: %s", jdbc_driver.classpath)
 
         try:
             updated = ConnectionsRepository(session()).update_driver(
@@ -801,7 +747,6 @@ class DBCalls:
 
     def get_configuration(self, current_user):
         """Returns all configuration items from the configuration table"""
-        log = logging.getLogger(self.logger)
 
         session = self.get_dbimport_session()
 
@@ -844,7 +789,7 @@ class DBCalls:
                         ):
                             raise HTTPException(
                                 status_code=status.HTTP_400_BAD_REQUEST,
-                                detail="'%s' requres a string value" % (key),
+                                detail=f"'{key}' requres a string value",
                             )
 
                     if key == "airflow_major_version" and getattr(
@@ -869,7 +814,7 @@ class DBCalls:
                     ):
                         raise HTTPException(
                             status_code=status.HTTP_403_FORBIDDEN,
-                            detail="You are not allowed to update '%s'" % (key),
+                            detail=f"You are not allowed to update '{key}'",
                         )
 
         except AttributeError as e:
@@ -877,7 +822,7 @@ class DBCalls:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="invalid configuration option",
-            )
+            ) from e
 
         changes = {
             key: getattr(configuration, key)
@@ -899,11 +844,6 @@ class DBCalls:
 
         result = "ok"
         return_code = 200
-        result_dict = {}
-        result_dict["status"] = "ok"
-
-        json_result = json.loads(json.dumps(result_dict))
-        # return jsonResult
         return (result, return_code)
 
     def get_jdbc_server_type(self, name, connection_string):
@@ -1172,7 +1112,6 @@ class DBCalls:
 
     def test_connection(self, connection, current_user):
         """Make a test connection to a JDBC source and return result"""
-        log = logging.getLogger(self.logger)
 
         manage_cmd = f"{os.environ['DBIMPORT_HOME']}/bin/manage"
 
@@ -1234,25 +1173,25 @@ class DBCalls:
         command_arg.append("-h")
         command_arg.append(data.database)
 
-        if data.schema_filter != None and data.schema_filter.strip() != "":
+        if data.schema_filter is not None and data.schema_filter.strip() != "":
             command_arg.append("-S")
             command_arg.append(data.schema_filter)
 
-        if data.table_filter != None and data.table_filter.strip() != "":
+        if data.table_filter is not None and data.table_filter.strip() != "":
             command_arg.append("-T")
             command_arg.append(data.table_filter)
 
-        if data.add_schema_to_table != None and data.add_schema_to_table == True:
+        if data.add_schema_to_table:
             command_arg.append("--addSchemaToTable")
 
-        if data.add_counter_to_table != None and data.add_counter_to_table == True:
+        if data.add_counter_to_table:
             command_arg.append("--addCounterToTable")
 
-            if data.counter_start != None:
+            if data.counter_start is not None:
                 command_arg.append("--counterStart")
                 command_arg.append(str(data.counter_start))
 
-        if data.add_custom_text != None and data.add_custom_text.strip() != "":
+        if data.add_custom_text is not None and data.add_custom_text.strip() != "":
             command_arg.append("--addCustomText")
             command_arg.append(data.add_custom_text)
 
@@ -1371,7 +1310,6 @@ class DBCalls:
 
     def get_import_tables_on_connection(self, connection, current_user):
         """Returns all import tables in a specific database"""
-        log = logging.getLogger(self.logger)
 
         search_values = data_models.ImportTableSearch(
             database="*", table="*", connection=connection
@@ -1381,7 +1319,6 @@ class DBCalls:
 
     def get_import_tables_in_database(self, database, current_user):
         """Returns all import tables in a specific database"""
-        log = logging.getLogger(self.logger)
 
         search_values = data_models.ImportTableSearch(database=database, table="*")
 
@@ -1485,7 +1422,7 @@ class DBCalls:
             "history_table": stored.history_table,
         }
 
-        if include_columns == True:
+        if include_columns:
             result_dict["columns"] = self.get_import_table_columns(database, table)
 
         return result_dict
@@ -1601,9 +1538,9 @@ class DBCalls:
             column: getattr(data, field)
             for column, field in IMPORT_TABLE_FIELDS.items()
         }
-        for column, default in _IMPORT_TABLE_DEFAULTS.items():
-            if settings[column] is None:
-                settings[column] = default
+        for key, default in _IMPORT_TABLE_DEFAULTS.items():
+            if settings[key] is None:
+                settings[key] = default
         settings["last_update_from_source"] = _stored_time(
             settings["last_update_from_source"], "last_update_from_source"
         )
@@ -1914,7 +1851,7 @@ class DBCalls:
         return_code = 200
         return (return_msg, return_code)
 
-        manage_cmd = "%s/bin/manage" % (os.environ["DBIMPORT_HOME"])
+        manage_cmd = f"{os.environ['DBIMPORT_HOME']}/bin/manage"
 
         command_arg = []
         command_arg.append(manage_cmd)
@@ -1924,25 +1861,25 @@ class DBCalls:
         command_arg.append("-S")
         command_arg.append(data.target_schema)
 
-        if data.database_filter != None and data.database_filter.strip() != "":
+        if data.database_filter is not None and data.database_filter.strip() != "":
             command_arg.append("-h")
             command_arg.append(data.database_filter)
 
-        if data.table_filter != None and data.table_filter.strip() != "":
+        if data.table_filter is not None and data.table_filter.strip() != "":
             command_arg.append("-t")
             command_arg.append(data.table_filter)
 
-        if data.add_db_to_table != None and data.add_db_to_table == True:
+        if data.add_db_to_table:
             command_arg.append("--addDBToTable")
 
-        if data.add_counter_to_table != None and data.add_counter_to_table == True:
+        if data.add_counter_to_table:
             command_arg.append("--addCounterToTable")
 
-            if data.counter_start != None:
+            if data.counter_start is not None:
                 command_arg.append("--counterStart")
                 command_arg.append(str(data.counter_start))
 
-        if data.add_custom_text != None and data.add_custom_text.strip() != "":
+        if data.add_custom_text is not None and data.add_custom_text.strip() != "":
             command_arg.append("--addCustomText")
             command_arg.append(data.add_custom_text)
 
@@ -2063,7 +2000,7 @@ class DBCalls:
 
     def get_export_tables(self, connection, schema, current_user):
         """Returns the export tables of a connection, and of a schema in it"""
-        if schema == None:
+        if schema is None:
             schema = "*"
         search_values = data_models.ExportTableSearch(
             connection=connection, target_schema=schema, target_table="*"
@@ -2130,7 +2067,7 @@ class DBCalls:
             "operator_notes": stored.operator_notes,
         }
 
-        if include_columns == True:
+        if include_columns:
             result_dict["columns"] = self.get_export_table_columns(
                 connection, schema, table
             )
@@ -2362,8 +2299,7 @@ class DBCalls:
             if dag.dag_name in processed_dags:
                 raise HTTPException(
                     status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail="Airflow DAG '%s' exists in more than one DAG table"
-                    % (dag.dag_name),
+                    detail=f"Airflow DAG '{dag.dag_name}' exists in more than one DAG table",
                 )
             processed_dags.add(dag.dag_name)
 

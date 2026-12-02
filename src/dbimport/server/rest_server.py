@@ -14,18 +14,17 @@ from pymysql.constants import CR, ER
 
 from dbimport.common import constants as constant
 from dbimport.config_db import common_config
+from dbimport.config_db.repositories.auth_users import StoredUser
 from dbimport.schedule import airflow_dags
 from dbimport.server import data_models, rest_server_calls
 from dbimport.settings import get_settings
 
-common_config = common_config.Config()
+config = common_config.Config()
 
-ADMIN_USER = common_config.get_config_value("restserver_admin_user")
-AUTHENTICATION_METHOD = common_config.get_config_value(
-    "restserver_authentication_method"
-)
-SECRET_KEY = common_config.get_config_value("restserver_secret_key")
-ACCESS_TOKEN_EXPIRE_MINUTES = common_config.get_config_value("restserver_token_ttl")
+ADMIN_USER = config.get_config_value("restserver_admin_user")
+AUTHENTICATION_METHOD = config.get_config_value("restserver_authentication_method")
+SECRET_KEY = config.get_config_value("restserver_secret_key")
+ACCESS_TOKEN_EXPIRE_MINUTES = config.get_config_value("restserver_token_ttl")
 ALGORITHM = "HS256"
 
 
@@ -118,36 +117,36 @@ airflow = airflow_dags.Initialize()
 airflow.logger = logger
 
 
-def get_user(username: str, format_password: bool = True):
-    user_dict = db_calls.get_user(username)
-    if user_dict == None:
-        return
+def get_user(username: str, format_password: bool = True) -> StoredUser | None:
+    user = db_calls.get_user(username)
+    if user is None:
+        return None
 
     if format_password:
-        if user_dict["password"] == None or not user_dict["password"].startswith(
+        if user.password is None or not user.password.startswith(
             "arn:aws:secretsmanager:"
         ):
-            user_dict["password"] = "<encrypted>"
+            user = user.model_copy(update={"password": "<encrypted>"})
 
-    return user_dict
+    return user
 
 
 def authenticate_user(username: str, password: str):
     user = get_user(username, format_password=False)
     if not user:
         return False
-    username = user["username"]
+    username = user.username
 
     if AUTHENTICATION_METHOD == "local":
-        if user["password"] == None:
+        if user.password is None:
             log.warning(
                 "User '%s' made an unsuccessful authentication attempt", username
             )
             return False
 
-        if not user["password"].startswith("arn:aws:secretsmanager:"):
+        if not user.password.startswith("arn:aws:secretsmanager:"):
             log.debug("Authenticate with LOCAL")
-            if not verify_password(password, user["password"]):
+            if not verify_password(password, user.password):
                 log.warning(
                     "User '%s' made an unsuccessful authentication attempt", username
                 )
@@ -180,7 +179,7 @@ def authenticate_user(username: str, password: str):
 
             try:
                 get_secret_value_response = client.get_secret_value(
-                    SecretId=user["password"]
+                    SecretId=user.password
                 )
             except ClientError as e:
                 # For a list of exceptions thrown, see
@@ -219,7 +218,9 @@ def authenticate_user(username: str, password: str):
     return False
 
 
-async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
+async def get_current_user(
+    token: Annotated[str, Depends(oauth2_scheme)],
+) -> StoredUser:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -234,18 +235,20 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
         if username is None:
             raise credentials_exception
         token_username = username
-    except JWTError:
-        raise credentials_exception
+    except JWTError as error:
+        raise credentials_exception from error
 
     current_user = get_user(token_username)
     if current_user is None:
         raise credentials_exception
 
-    # 	if current_user.disabled:
-    if current_user["disabled"]:
+    if current_user.disabled:
         raise HTTPException(status_code=400, detail="User access is disabled")
 
     return current_user
+
+
+CurrentUser = Annotated[StoredUser, Depends(get_current_user)]
 
 
 def create_access_token(data):
@@ -262,7 +265,7 @@ async def login_for_access_token(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
 ):
     valid_credentials = authenticate_user(form_data.username, form_data.password)
-    if valid_credentials == False:
+    if not valid_credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
@@ -282,16 +285,14 @@ async def get_server_status():
 @app.post("/users/create_user", tags=["Credentials"])
 async def create_a_user(
     user_data: data_models.User,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
-    user = get_user(user_data.username)
-
-    if user != None:
+    if get_user(user_data.username) is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail="User already exists"
         )
 
-    if current_user["username"] != ADMIN_USER:
+    if current_user.username != ADMIN_USER:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You are not allowed to create users",
@@ -305,25 +306,23 @@ async def create_a_user(
 
 
 @app.get("/users/{user}", response_model=data_models.User, tags=["Credentials"])
-async def get_user_details(
-    user: str, current_user: Annotated[data_models.User, Depends(get_current_user)]
-):
-    user = get_user(user)
-    if user == None:
+async def get_user_details(user: str, current_user: CurrentUser):
+    stored = get_user(user)
+    if stored is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="User does not exist"
         )
 
-    return user
+    return stored
 
 
 @app.post("/users/{user}/change_password", tags=["Credentials"])
 async def change_the_user_password(
     user: str,
     password_data: data_models.ChangePassword,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
-    user = get_user(user, format_password=False)
+    stored = get_user(user, format_password=False)
 
     if AUTHENTICATION_METHOD != "local":
         raise HTTPException(
@@ -331,106 +330,95 @@ async def change_the_user_password(
             detail="Changing password is only supported when authentication method is 'local'",
         )
 
-    if user == None:
+    if stored is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="User does not exist"
         )
 
-    if current_user["username"] != ADMIN_USER:
-        if user["username"] != current_user["username"]:
+    if current_user.username != ADMIN_USER:
+        if stored.username != current_user.username:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You are only allowed to change your own password",
             )
 
-        if verify_password(password_data.old_password, user["password"]) == False:
+        if password_data.old_password is None or not verify_password(
+            password_data.old_password, stored.password
+        ):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Current password does not match",
             )
 
-    # set the new password in the user object and save it
-    user["password"] = get_password_hash(password_data.new_password)
     db_calls.update_user(
-        user, password_changed=True, current_user=current_user["username"]
+        stored.model_copy(
+            update={"password": get_password_hash(password_data.new_password)}
+        ),
+        password_changed=True,
+        current_user=current_user.username,
     )
 
     return "Password changed successfully"
 
 
 @app.delete("/users/{user}/delete", tags=["Credentials"])
-async def update_user_details(
-    user: str,
-    user_data: data_models.ChangeUser,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
-):
-    username = user
-    user = get_user(username, format_password=False)
-    if user == None:
+async def delete_a_user(user: str, current_user: CurrentUser):
+    stored = get_user(user, format_password=False)
+    if stored is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="User does not exist"
         )
 
-    if user["username"] == ADMIN_USER:
+    if stored.username == ADMIN_USER:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Deleting the defined admin user is not allowed",
         )
 
-    if current_user["username"] != ADMIN_USER:
+    if current_user.username != ADMIN_USER:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You are not allowed to delete users",
         )
 
-    db_calls.delete_user(user["username"])
+    db_calls.delete_user(stored.username)
 
     return "User deleted"
 
 
 @app.post("/users/{user}/update", response_model=data_models.User, tags=["Credentials"])
-async def update_user_details(  # noqa: F811  # the delete handler above has this name; renaming changes its operationId
+async def update_user_details(
     user: str,
     user_data: data_models.ChangeUser,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
-    username = user
-    user = get_user(username, format_password=False)
-    if user == None:
+    stored = get_user(user, format_password=False)
+    if stored is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="User does not exist"
         )
 
-    if current_user["username"] != ADMIN_USER:
-        if user["username"] != current_user["username"]:
+    if current_user.username != ADMIN_USER:
+        if stored.username != current_user.username:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You are only allowed to change your own user",
             )
 
-    if user_data.disabled is not None:
-        user["disabled"] = user_data.disabled
-    if user_data.fullname is not None:
-        user["fullname"] = user_data.fullname
-    if user_data.department is not None:
-        user["department"] = user_data.department
-    if user_data.email is not None:
-        user["email"] = user_data.email
-
     db_calls.update_user(
-        user, password_changed=False, current_user=current_user["username"]
+        stored.model_copy(update=user_data.model_dump(exclude_none=True)),
+        password_changed=False,
+        current_user=current_user.username,
     )
 
-    user = get_user(
-        username
-    )  # Need to call it again to make sure the password is encrypted in the returned data
-    return user
+    # Read again so that the response hides the password
+    return get_user(user)
 
 
 # @app.get("/config/get_jdbc_drivers", response_model=data_models.JDBCDriver)
 @app.get("/config/get_jdbc_drivers", tags=["Configuration"])
 async def get_all_configured_jdbc_drivers(
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
     return db_calls.get_jdbc_drivers()
 
@@ -438,12 +426,12 @@ async def get_all_configured_jdbc_drivers(
 @app.post("/config/update_jdbc_driver", tags=["Configuration"])
 async def change_configuration_for_jdbc_drivers(
     jdbc_driver: data_models.JDBCDriver,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     # response.status_code = status.HTTP_201_CREATED
     return_msg, response.status_code = db_calls.update_jdbc_driver(
-        jdbc_driver, current_user["username"]
+        jdbc_driver, current_user.username
     )
     return return_msg
 
@@ -454,19 +442,19 @@ async def change_configuration_for_jdbc_drivers(
     tags=["Configuration"],
 )
 async def get_global_configuration(
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
-    return db_calls.get_configuration(current_user["username"])
+    return db_calls.get_configuration(current_user.username)
 
 
 @app.post("/config/update_config", tags=["Configuration"])
 async def update_global_configuration(
     configuration: data_models.Configuration,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.update_configuration(
-        configuration, current_user["username"]
+        configuration, current_user.username
     )
     return return_msg
 
@@ -475,7 +463,7 @@ async def update_global_configuration(
     "/connection", response_model=list[data_models.Connection], tags=["Connections"]
 )
 async def get_all_connections(
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     list_only_name: bool = False,
 ):
     return db_calls.get_all_connections(list_only_name)
@@ -484,11 +472,11 @@ async def get_all_connections(
 @app.post("/connection", tags=["Connections"])
 async def update_connection(
     connection: data_models.ConnectionDetails,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.update_connection(
-        connection, current_user["username"]
+        connection, current_user.username
     )
     return return_msg
 
@@ -500,7 +488,7 @@ async def update_connection(
 )
 async def get_connection_details(
     connection: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
     return db_calls.get_connection(connection)
 
@@ -508,11 +496,11 @@ async def get_connection_details(
 @app.delete("/connection/{connection}", tags=["Connections"])
 async def delete_connection(
     connection: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_connection(
-        connection, current_user["username"]
+        connection, current_user.username
     )
     return return_msg
 
@@ -525,11 +513,11 @@ async def delete_connection(
 # @app.post("/connection/encrypt_credentials", response_model=data_models.encryptCredentialResult, tags=["Connections"])
 async def encrypt_credentials_and_store_in_connection(
     credentials: data_models.EncryptCredential,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.encrypted_credentials(
-        credentials, current_user["username"]
+        credentials, current_user.username
     )
     return return_msg
 
@@ -541,11 +529,11 @@ async def encrypt_credentials_and_store_in_connection(
 )
 async def generate_a_jdbc_connection_string(
     connection_values: data_models.GenerateJDBCConnectionString,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.generate_jdbc_connection_string(
-        connection_values, current_user["username"]
+        connection_values, current_user.username
     )
     return return_msg
 
@@ -557,10 +545,10 @@ async def generate_a_jdbc_connection_string(
 )
 async def search_connections(
     search_values: data_models.ConnectionSearch,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
-    return db_calls.search_connections(search_values, current_user["username"])
+    return db_calls.search_connections(search_values, current_user.username)
 
 
 @app.get(
@@ -570,18 +558,18 @@ async def search_connections(
 )
 async def test_a_connection(
     connection: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.test_connection(
-        connection, current_user["username"]
+        connection, current_user.username
     )
     return return_msg
 
 
 @app.get("/import/db", response_model=list[data_models.ImportDBs], tags=["Imports"])
 async def get_all_import_databases(
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
     return db_calls.get_all_import_databases()
 
@@ -593,11 +581,11 @@ async def get_all_import_databases(
 )
 async def discover_new_import_tables(
     data: data_models.DiscoverImportTableOptions,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.discover_import_tables(
-        data, current_user["username"]
+        data, current_user.username
     )
     return return_msg
 
@@ -609,11 +597,11 @@ async def discover_new_import_tables(
 )
 async def add_discovered_import_tables(
     data: list[data_models.DiscoverImportTable],
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.add_discovered_import_tables(
-        data, current_user["username"]
+        data, current_user.username
     )
     return return_msg
 
@@ -623,10 +611,10 @@ async def add_discovered_import_tables(
 )
 async def search_import_tables(
     search_values: data_models.ImportTableSearch,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
-    return db_calls.search_import_tables(search_values, current_user["username"])
+    return db_calls.search_import_tables(search_values, current_user.username)
 
 
 @app.post(
@@ -634,11 +622,11 @@ async def search_import_tables(
 )
 async def multi_record_update_import_table(
     bulk_data: data_models.ImportTableBulkUpdate,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_update_import_table(
-        bulk_data, current_user["username"]
+        bulk_data, current_user.username
     )
     return return_msg
 
@@ -648,11 +636,11 @@ async def multi_record_update_import_table(
 )
 async def multi_record_delete_import_table(
     bulk_data: list[data_models.ImportTablePK],
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_delete_import_table(
-        bulk_data, current_user["username"]
+        bulk_data, current_user.username
     )
     return return_msg
 
@@ -664,11 +652,9 @@ async def multi_record_delete_import_table(
 )
 async def get_import_tables_on_a_connection(
     connection: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
-    return db_calls.get_import_tables_on_connection(
-        connection, current_user["username"]
-    )
+    return db_calls.get_import_tables_on_connection(connection, current_user.username)
 
 
 @app.get(
@@ -676,10 +662,8 @@ async def get_import_tables_on_a_connection(
     response_model=list[data_models.ImportTable],
     tags=["Imports"],
 )
-async def get_import_tables_in_database(
-    database: str, current_user: Annotated[data_models.User, Depends(get_current_user)]
-):
-    return db_calls.get_import_tables_in_database(database, current_user["username"])
+async def get_import_tables_in_database(database: str, current_user: CurrentUser):
+    return db_calls.get_import_tables_in_database(database, current_user.username)
 
 
 @app.get(
@@ -690,7 +674,7 @@ async def get_import_tables_in_database(
 async def get_import_table_details(
     database: str,
     table: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     include_columns: bool = True,
 ):
     return db_calls.get_import_table_details(
@@ -702,11 +686,11 @@ async def get_import_table_details(
 async def delete_import_table(
     database: str,
     table: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_import_table(
-        database, table, current_user["username"]
+        database, table, current_user.username
     )
     return return_msg
 
@@ -719,11 +703,11 @@ async def delete_import_table(
 async def repair_import_table(
     database: str,
     table: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.repair_import_table(
-        database, table, current_user["username"]
+        database, table, current_user.username
     )
     return return_msg
 
@@ -736,11 +720,11 @@ async def repair_import_table(
 async def reset_import_table(
     database: str,
     table: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.reset_import_table(
-        database, table, current_user["username"]
+        database, table, current_user.username
     )
     return return_msg
 
@@ -750,11 +734,11 @@ async def create_or_update_import_table(
     database: TableKey,
     table: TableKey,
     data: data_models.ImportTableDetailsWrite,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.update_import_table(
-        database, table, data, current_user["username"]
+        database, table, data, current_user.username
     )
     return return_msg
 
@@ -765,7 +749,7 @@ async def create_or_update_import_table(
     tags=["Exports"],
 )
 async def get_all_connections_with_exports(
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
     return db_calls.get_export_connections()
 
@@ -777,11 +761,11 @@ async def get_all_connections_with_exports(
 )
 async def discover_new_export_tables(
     data: data_models.DiscoverExportTableOptions,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.discover_export_tables(
-        data, current_user["username"]
+        data, current_user.username
     )
     return return_msg
 
@@ -793,11 +777,11 @@ async def discover_new_export_tables(
 )
 async def add_discovered_export_tables(
     data: list[data_models.DiscoverExportTable],
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.add_discovered_export_tables(
-        data, current_user["username"]
+        data, current_user.username
     )
     return return_msg
 
@@ -807,10 +791,10 @@ async def add_discovered_export_tables(
 )
 async def search_export_tables(
     search_values: data_models.ExportTableSearch,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
-    return db_calls.search_export_tables(search_values, current_user["username"])
+    return db_calls.search_export_tables(search_values, current_user.username)
 
 
 @app.post(
@@ -818,11 +802,11 @@ async def search_export_tables(
 )
 async def multi_record_update_export_table(
     bulk_data: data_models.ExportTableBulkUpdate,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_update_export_table(
-        bulk_data, current_user["username"]
+        bulk_data, current_user.username
     )
     return return_msg
 
@@ -832,11 +816,11 @@ async def multi_record_update_export_table(
 )
 async def multi_record_delete_export_table(
     bulk_data: list[data_models.ExportTablePK],
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_delete_export_table(
-        bulk_data, current_user["username"]
+        bulk_data, current_user.username
     )
     return return_msg
 
@@ -848,11 +832,11 @@ async def multi_record_delete_export_table(
 )
 async def get_export_tables_on_connection(
     connection: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return db_calls.get_export_tables(
-        connection=connection, schema=None, current_user=current_user["username"]
+        connection=connection, schema=None, current_user=current_user.username
     )
 
 
@@ -864,11 +848,11 @@ async def get_export_tables_on_connection(
 async def get_export_tables_on_connection_and_schema(
     connection: str,
     schema: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return db_calls.get_export_tables(
-        connection=connection, schema=schema, current_user=current_user["username"]
+        connection=connection, schema=schema, current_user=current_user.username
     )
 
 
@@ -881,7 +865,7 @@ async def get_export_table_details(
     connection: str,
     schema: str,
     table: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     include_columns: bool = True,
 ):
     return db_calls.get_export_table_details(
@@ -898,11 +882,11 @@ async def create_or_update_export_table(
     schema: TableKey,
     table: TableKey,
     data: data_models.ExportTableDetailsWrite,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.update_export_table(
-        connection, schema, table, data, current_user["username"]
+        connection, schema, table, data, current_user.username
     )
     return return_msg
 
@@ -912,11 +896,11 @@ async def delete_export_table(
     connection: str,
     schema: str,
     table: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_export_table(
-        connection, schema, table, current_user["username"]
+        connection, schema, table, current_user.username
     )
     return return_msg
 
@@ -930,11 +914,11 @@ async def repair_export_table(
     connection: str,
     schema: str,
     table: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.repair_export_table(
-        connection, schema, table, current_user["username"]
+        connection, schema, table, current_user.username
     )
     return return_msg
 
@@ -948,11 +932,11 @@ async def reset_export_table(
     connection: str,
     schema: str,
     table: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.reset_export_table(
-        connection, schema, table, current_user["username"]
+        connection, schema, table, current_user.username
     )
     return return_msg
 
@@ -961,7 +945,7 @@ async def reset_export_table(
     "/airflow/dags", response_model=list[data_models.AirflowAllDAGs], tags=["Airflow"]
 )
 async def get_all_airflow_dags(
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
     return db_calls.get_all_airflow_dags()
 
@@ -969,11 +953,11 @@ async def get_all_airflow_dags(
 @app.get("/airflow/generate_dag", tags=["Airflow"])
 async def generate_airflow_dag(
     dagname: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = airflow.generate_dag_from_rest(
-        dagname, current_user["username"]
+        dagname, current_user.username
     )
     return return_msg
 
@@ -984,7 +968,7 @@ async def generate_airflow_dag(
     tags=["Airflow"],
 )
 async def get_import_airflow_dags(
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
     return db_calls.get_airflow_import_dags()
 
@@ -996,11 +980,11 @@ async def get_import_airflow_dags(
 )
 async def multi_record_update_import_airflow_dag(
     bulk_data: data_models.AirflowDAGBulkUpdate,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_update_import_airflow_dag(
-        bulk_data, current_user["username"]
+        bulk_data, current_user.username
     )
     return return_msg
 
@@ -1012,11 +996,11 @@ async def multi_record_update_import_airflow_dag(
 )
 async def multi_record_delete_import_airflow_dag(
     bulk_data: list[data_models.AirflowDAGPK],
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_delete_import_airflow_dag(
-        bulk_data, current_user["username"]
+        bulk_data, current_user.username
     )
     return return_msg
 
@@ -1026,9 +1010,7 @@ async def multi_record_delete_import_airflow_dag(
     response_model=data_models.AirflowImportDAG,
     tags=["Airflow"],
 )
-async def get_import_airflow_dag(
-    dagname: str, current_user: Annotated[data_models.User, Depends(get_current_user)]
-):
+async def get_import_airflow_dag(dagname: str, current_user: CurrentUser):
     return db_calls.get_airflow_import_dag(dagname)
 
 
@@ -1036,11 +1018,11 @@ async def get_import_airflow_dag(
 async def create_or_update_import_airflow_dag(
     dagname: DagName,
     airflow_dag: data_models.AirflowImportDAG,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.update_import_airflow_dag(
-        dagname, airflow_dag, current_user["username"]
+        dagname, airflow_dag, current_user.username
     )
     return return_msg
 
@@ -1048,11 +1030,11 @@ async def create_or_update_import_airflow_dag(
 @app.delete("/airflow/dags/import/{dagname}", tags=["Airflow"])
 async def delete_import_airflow_dag(
     dagname: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_import_airflow_dag(
-        dagname, current_user["username"]
+        dagname, current_user.username
     )
     return return_msg
 
@@ -1061,11 +1043,11 @@ async def delete_import_airflow_dag(
 async def delete_task_from_import_airflow_dag(
     dagname: str,
     taskname: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_task_from_airflow_dag(
-        "import", dagname, taskname, current_user["username"]
+        "import", dagname, taskname, current_user.username
     )
     return return_msg
 
@@ -1076,7 +1058,7 @@ async def delete_task_from_import_airflow_dag(
     tags=["Airflow"],
 )
 async def get_export_airflow_dags(
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
     return db_calls.get_airflow_export_dags()
 
@@ -1088,11 +1070,11 @@ async def get_export_airflow_dags(
 )
 async def multi_record_update_export_airflow_dag(
     bulk_data: data_models.AirflowDAGBulkUpdate,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_update_export_airflow_dag(
-        bulk_data, current_user["username"]
+        bulk_data, current_user.username
     )
     return return_msg
 
@@ -1104,11 +1086,11 @@ async def multi_record_update_export_airflow_dag(
 )
 async def multi_record_delete_export_airflow_dag(
     bulk_data: list[data_models.AirflowDAGPK],
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_delete_export_airflow_dag(
-        bulk_data, current_user["username"]
+        bulk_data, current_user.username
     )
     return return_msg
 
@@ -1118,9 +1100,7 @@ async def multi_record_delete_export_airflow_dag(
     response_model=data_models.AirflowExportDAG,
     tags=["Airflow"],
 )
-async def get_export_airflow_dag(
-    dagname: str, current_user: Annotated[data_models.User, Depends(get_current_user)]
-):
+async def get_export_airflow_dag(dagname: str, current_user: CurrentUser):
     return db_calls.get_airflow_export_dag(dagname)
 
 
@@ -1128,11 +1108,11 @@ async def get_export_airflow_dag(
 async def create_or_update_export_airflow_dag(
     dagname: DagName,
     airflow_dag: data_models.AirflowExportDAG,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.update_export_airflow_dag(
-        dagname, airflow_dag, current_user["username"]
+        dagname, airflow_dag, current_user.username
     )
     return return_msg
 
@@ -1140,11 +1120,11 @@ async def create_or_update_export_airflow_dag(
 @app.delete("/airflow/dags/export/{dagname}", tags=["Airflow"])
 async def delete_export_airflow_dag(
     dagname: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_export_airflow_dag(
-        dagname, current_user["username"]
+        dagname, current_user.username
     )
     return return_msg
 
@@ -1153,11 +1133,11 @@ async def delete_export_airflow_dag(
 async def delete_task_from_export_airflow_dag(
     dagname: str,
     taskname: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_task_from_airflow_dag(
-        "export", dagname, taskname, current_user["username"]
+        "export", dagname, taskname, current_user.username
     )
     return return_msg
 
@@ -1168,7 +1148,7 @@ async def delete_task_from_export_airflow_dag(
     tags=["Airflow"],
 )
 async def get_custom_airflow_dags(
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
 ):
     return db_calls.get_airflow_custom_dags()
 
@@ -1180,11 +1160,11 @@ async def get_custom_airflow_dags(
 )
 async def multi_record_update_custom_airflow_dag(
     bulk_data: data_models.AirflowDAGBulkUpdate,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_update_custom_airflow_dag(
-        bulk_data, current_user["username"]
+        bulk_data, current_user.username
     )
     return return_msg
 
@@ -1196,11 +1176,11 @@ async def multi_record_update_custom_airflow_dag(
 )
 async def multi_record_delete_custom_airflow_dag(
     bulk_data: list[data_models.AirflowDAGPK],
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.bulk_delete_custom_airflow_dag(
-        bulk_data, current_user["username"]
+        bulk_data, current_user.username
     )
     return return_msg
 
@@ -1210,9 +1190,7 @@ async def multi_record_delete_custom_airflow_dag(
     response_model=data_models.AirflowCustomDAG,
     tags=["Airflow"],
 )
-async def get_custom_airflow_dag(
-    dagname: str, current_user: Annotated[data_models.User, Depends(get_current_user)]
-):
+async def get_custom_airflow_dag(dagname: str, current_user: CurrentUser):
     return db_calls.get_airflow_custom_dag(dagname)
 
 
@@ -1220,11 +1198,11 @@ async def get_custom_airflow_dag(
 async def create_or_update_custom_airflow_dag(
     dagname: DagName,
     airflow_dag: data_models.AirflowCustomDAG,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.update_custom_airflow_dag(
-        dagname, airflow_dag, current_user["username"]
+        dagname, airflow_dag, current_user.username
     )
     return return_msg
 
@@ -1232,11 +1210,11 @@ async def create_or_update_custom_airflow_dag(
 @app.delete("/airflow/dags/custom/{dagname}", tags=["Airflow"])
 async def delete_custom_airflow_dag(
     dagname: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_custom_airflow_dag(
-        dagname, current_user["username"]
+        dagname, current_user.username
     )
     return return_msg
 
@@ -1245,10 +1223,10 @@ async def delete_custom_airflow_dag(
 async def delete_task_from_custom_airflow_dag(
     dagname: str,
     taskname: str,
-    current_user: Annotated[data_models.User, Depends(get_current_user)],
+    current_user: CurrentUser,
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_task_from_airflow_dag(
-        "custom", dagname, taskname, current_user["username"]
+        "custom", dagname, taskname, current_user.username
     )
     return return_msg
