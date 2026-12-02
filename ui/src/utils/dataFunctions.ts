@@ -43,6 +43,7 @@ import {
   // getKeyFromColumnLabel,
   // getKeyFromConnectionLabel,
   getKeyFromLabel,
+  keyNameReverseMappings,
   reverseMapEnumValue
 } from './nameMappings'
 
@@ -1418,26 +1419,23 @@ export function updateJDBCdriverData(
 
 // Bulk
 
+type BulkChanges = Record<string, string | number | boolean | null>
+
+const bulkEnumKeys = new Set(Object.keys(keyNameReverseMappings))
+
 // For bulkChanges with enum values
 export function transformBulkChanges(
   type: 'import' | 'export',
-  bulkChanges: Record<string, string | number | boolean | null>
-): Record<string, string | number | boolean | null> {
-  return Object.entries(bulkChanges).reduce((acc, [key, value]) => {
-    try {
-      const backendValue = reverseMapEnumValue(
-        type,
-        key,
-        String(value),
-        true
-      )
-      acc[key] = backendValue
-    } catch {
-      acc[key] = value
-    }
-
-    return acc
-  }, {} as Record<string, string | number | boolean | null>)
+  bulkChanges: BulkChanges
+): BulkChanges {
+  return Object.fromEntries(
+    Object.entries(bulkChanges).map(([key, value]) => [
+      key,
+      bulkEnumKeys.has(key) && typeof value === 'string'
+        ? reverseMapEnumValue(type, key, value, true)
+        : value
+    ])
+  )
 }
 
 export const transformGenerateConnectionSettings = (

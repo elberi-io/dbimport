@@ -14,6 +14,8 @@ import {
 import {
   AirflowTask,
   BulkField,
+  BulkUpdateExportTables,
+  BulkUpdateImportTables,
   Columns,
   ConfigGlobal,
   Connection,
@@ -3294,7 +3296,14 @@ export function JDBCdriversRowDataEdit(row: JDBCdrivers) {
 
 // Bulk Edit
 
-export const bulkImportFieldsData: BulkField<UiDbTable>[] = [
+type BulkFieldOf<Row, Update> = BulkField<Row> & {
+  key: Extract<keyof Row, keyof Update> | 'groupingspace'
+}
+
+export const bulkImportFieldsData: BulkFieldOf<
+  UiDbTable,
+  BulkUpdateImportTables
+>[] = [
   {
     key: 'import_phase_type',
     label: 'Import Type',
@@ -3353,7 +3362,10 @@ export const bulkImportFieldsData: BulkField<UiDbTable>[] = [
   } // Layout space
 ]
 
-export const bulkExportFieldsData: BulkField<UIExportCnTables>[] = [
+export const bulkExportFieldsData: BulkFieldOf<
+  UIExportCnTables,
+  BulkUpdateExportTables
+>[] = [
   {
     key: 'export_type',
     label: 'Export Type',
