@@ -838,6 +838,60 @@ function updateTasksData(
   dagData.tasks[indexInTasks] = finalTasksData
 }
 
+type NewAirflowTask = Omit<AirflowTask, 'type' | 'placement'> & {
+  type: AirflowTask['type'] | null
+  placement: AirflowTask['placement'] | null
+}
+
+const newTaskLabels: Record<string, keyof NewAirflowTask> = {
+  'Task Name': 'name',
+  Type: 'type',
+  Placement: 'placement',
+  Connection: 'connection',
+  'Airflow Priority': 'airflow_priority',
+  'Include in Airflow': 'include_in_airflow',
+  'Task Dependency Downstream': 'task_dependency_downstream',
+  'Task Dependency Upstream': 'task_dependency_upstream',
+  'Task Config': 'task_config',
+  'Sensor Poke Interval': 'sensor_poke_interval',
+  'Sensor Connection': 'sensor_connection',
+  'Sensor Soft Fail': 'sensor_soft_fail',
+  'Sudo User': 'sudo_user'
+}
+
+function newTaskData(settings: EditSetting[]): AirflowTask {
+  const task: NewAirflowTask = {
+    name: '',
+    type: null,
+    placement: null,
+    connection: null,
+    airflow_pool: null,
+    airflow_priority: null,
+    include_in_airflow: true,
+    task_dependency_downstream: null,
+    task_dependency_upstream: null,
+    task_config: null,
+    sensor_poke_interval: null,
+    sensor_timeout_minutes: null,
+    sensor_connection: null,
+    sensor_soft_fail: null,
+    sudo_user: null
+  }
+
+  settings.forEach((setting) => {
+    const key = newTaskLabels[setting.label]
+    if (key) {
+      ;(task[key] as EditSetting['value']) = setting.value
+    }
+  })
+
+  const { type, placement } = task
+  if (type === null || placement === null) {
+    throw new Error('A new task needs its Type and Placement.')
+  }
+  return { ...task, type, placement }
+}
+
 export function updateImportDagData(
   dagData: AirflowWithDynamicKeys<ImportAirflowDAG>,
   updatedSettings: EditSetting[],
@@ -853,58 +907,7 @@ export function updateImportDagData(
   )
 
   if (addTask === 'create') {
-    const part1 = {
-      name: '',
-      type: '' as AirflowTask['type'],
-      placement: '' as AirflowTask['placement'],
-      connection: null,
-      airflow_priority: null,
-      include_in_airflow: true,
-      task_dependency_downstream: null,
-      task_dependency_upstream: null,
-      task_config: null,
-      sensor_poke_interval: null,
-      sensor_connection: null,
-      sensor_soft_fail: null,
-      sudo_user: null
-    }
-
-    const part2: Omit<AirflowTask, keyof typeof part1> = {
-      airflow_pool: null,
-      sensor_timeout_minutes: null
-    }
-
-    const labelToTaskMap: Record<string, keyof typeof part1> = {
-      'Task Name': 'name',
-      Type: 'type',
-      Placement: 'placement',
-      Connection: 'connection',
-      'Airflow Priority': 'airflow_priority',
-      'Include in Airflow': 'include_in_airflow',
-      'Task Dependency Downstream': 'task_dependency_downstream',
-      'Task Dependency Upstream': 'task_dependency_upstream',
-      'Task Config': 'task_config',
-      'Sensor Poke Interval': 'sensor_poke_interval',
-      'Sensor Connection': 'sensor_connection',
-      'Sensor Soft Fail': 'sensor_soft_fail',
-      'Sudo User': 'sudo_user'
-    }
-
-    filteredSettings.forEach((setting) => {
-      const key = labelToTaskMap[setting.label]
-      const settingValue = setting.value
-      if (
-        key &&
-        (typeof settingValue === 'string' ||
-          typeof settingValue === 'boolean' ||
-          settingValue === null)
-      ) {
-        ;(part1[key] as (typeof part1)[typeof key]) = settingValue
-      }
-    })
-
-    const finalTasksData: AirflowTask = { ...part2, ...part1 }
-    updatedDagData.tasks.push(finalTasksData)
+    updatedDagData.tasks.push(newTaskData(filteredSettings))
   } else if (addTask === 'copy') {
     if (
       indexInTasks === undefined ||
@@ -972,58 +975,7 @@ export function updateExportDagData(
   )
 
   if (addTask === 'create') {
-    const part1 = {
-      name: '',
-      type: '' as AirflowTask['type'],
-      placement: '' as AirflowTask['placement'],
-      connection: null,
-      airflow_priority: null,
-      include_in_airflow: true,
-      task_dependency_downstream: null,
-      task_dependency_upstream: null,
-      task_config: null,
-      sensor_poke_interval: null,
-      sensor_connection: null,
-      sensor_soft_fail: null,
-      sudo_user: null
-    }
-
-    const part2: Omit<AirflowTask, keyof typeof part1> = {
-      airflow_pool: null,
-      sensor_timeout_minutes: null
-    }
-
-    const labelToTaskMap: Record<string, keyof typeof part1> = {
-      'Task Name': 'name',
-      Type: 'type',
-      Placement: 'placement',
-      Connection: 'connection',
-      'Airflow Priority': 'airflow_priority',
-      'Include in Airflow': 'include_in_airflow',
-      'Task Dependency Downstream': 'task_dependency_downstream',
-      'Task Dependency Upstream': 'task_dependency_upstream',
-      'Task Config': 'task_config',
-      'Sensor Poke Interval': 'sensor_poke_interval',
-      'Sensor Connection': 'sensor_connection',
-      'Sensor Soft Fail': 'sensor_soft_fail',
-      'Sudo User': 'sudo_user'
-    }
-
-    filteredSettings.forEach((setting) => {
-      const key = labelToTaskMap[setting.label]
-      const settingValue = setting.value
-      if (
-        key &&
-        (typeof settingValue === 'string' ||
-          typeof settingValue === 'boolean' ||
-          settingValue === null)
-      ) {
-        ;(part1[key] as (typeof part1)[typeof key]) = settingValue
-      }
-    })
-
-    const finalTasksData: AirflowTask = { ...part2, ...part1 }
-    updatedDagData.tasks.push(finalTasksData)
+    updatedDagData.tasks.push(newTaskData(filteredSettings))
   } else if (addTask === 'copy') {
     if (
       indexInTasks === undefined ||
@@ -1089,58 +1041,7 @@ export function updateCustomDagData(
   )
 
   if (addTask === 'create') {
-    const part1 = {
-      name: '',
-      type: '' as AirflowTask['type'],
-      placement: '' as AirflowTask['placement'],
-      connection: null,
-      airflow_priority: null,
-      include_in_airflow: true,
-      task_dependency_downstream: null,
-      task_dependency_upstream: null,
-      task_config: null,
-      sensor_poke_interval: null,
-      sensor_connection: null,
-      sensor_soft_fail: null,
-      sudo_user: null
-    }
-
-    const part2: Omit<AirflowTask, keyof typeof part1> = {
-      airflow_pool: null,
-      sensor_timeout_minutes: null
-    }
-
-    const labelToTaskMap: Record<string, keyof typeof part1> = {
-      'Task Name': 'name',
-      Type: 'type',
-      Placement: 'placement',
-      Connection: 'connection',
-      'Airflow Priority': 'airflow_priority',
-      'Include in Airflow': 'include_in_airflow',
-      'Task Dependency Downstream': 'task_dependency_downstream',
-      'Task Dependency Upstream': 'task_dependency_upstream',
-      'Task Config': 'task_config',
-      'Sensor Poke Interval': 'sensor_poke_interval',
-      'Sensor Connection': 'sensor_connection',
-      'Sensor Soft Fail': 'sensor_soft_fail',
-      'Sudo User': 'sudo_user'
-    }
-
-    filteredSettings.forEach((setting) => {
-      const key = labelToTaskMap[setting.label]
-      const settingValue = setting.value
-      if (
-        key &&
-        (typeof settingValue === 'string' ||
-          typeof settingValue === 'boolean' ||
-          settingValue === null)
-      ) {
-        ;(part1[key] as (typeof part1)[typeof key]) = settingValue
-      }
-    })
-
-    const finalTasksData: AirflowTask = { ...part2, ...part1 }
-    updatedDagData.tasks.push(finalTasksData)
+    updatedDagData.tasks.push(newTaskData(filteredSettings))
   } else if (addTask === 'copy') {
     if (
       indexInTasks === undefined ||
