@@ -1,6 +1,7 @@
 """Basic behaviour of the REST API in dbimport.server.rest_server."""
 
 import importlib
+import logging
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -107,6 +108,26 @@ def test_login_with_wrong_password_returns_401(client: TestClient, user: None) -
     )
 
     assert response.status_code == 401
+
+
+def test_login_with_an_unknown_authentication_method_returns_401_and_logs_it(
+    client: TestClient,
+    user: None,
+    rest_server: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.setattr(rest_server, "AUTHENTICATION_METHOD", "ldap")
+
+    with caplog.at_level(logging.ERROR, logger="restServer"):
+        response = client.post(
+            "/oauth2/access_token", data={"username": USERNAME, "password": PASSWORD}
+        )
+
+    assert response.status_code == 401
+    assert [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR] == [
+        "Unknown REST server authentication method 'ldap'"
+    ]
 
 
 def test_protected_route_with_token_returns_200(
