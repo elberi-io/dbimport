@@ -386,6 +386,23 @@ def _save_airflow_tasks(
         )
 
 
+def _dag_name_conflict(
+    log: logging.Logger, dag_type: str, dagname: str, other_types: set[str]
+) -> HTTPException:
+    """The 409 to raise for saving a DAG whose name a DAG of another type has."""
+    types = ", ".join(sorted(other_types))
+    log.error(
+        "Airflow %s DAG '%s' was not saved: a DAG of type %s has that name",
+        dag_type,
+        dagname,
+        types,
+    )
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail=f"The Airflow DAG name is already used by a DAG of type {types}",
+    )
+
+
 def _time_text(value: time | None) -> str | None:
     return None if value is None else value.strftime("%H:%M:%S")
 
@@ -2710,14 +2727,9 @@ class DBCalls:
 
         try:
             dags = AirflowDAGsRepository(session())
-            if dags.dag_types_named(dagname) - {"import"}:
-                log.error(
-                    "Airflow Import DAG creation was denied as the name was already existing on custom or export DAG"
-                )
-                return (
-                    "Ariflow DAG with the specified name already exists as Custom or Export",
-                    400,
-                )
+            other_types = dags.dag_types_named(dagname) - {"import"}
+            if other_types:
+                raise _dag_name_conflict(log, "import", dagname, other_types)
 
             log.info(
                 "User '%s' updated/created Airflow import DAG '%s'",
@@ -2842,14 +2854,9 @@ class DBCalls:
 
         try:
             dags = AirflowDAGsRepository(session())
-            if dags.dag_types_named(dagname) - {"export"}:
-                log.error(
-                    "Airflow Import DAG creation was denied as the name was already existing on custom or export DAG"
-                )
-                return (
-                    "Ariflow DAG with the specified name already exists as Custom or Export",
-                    400,
-                )
+            other_types = dags.dag_types_named(dagname) - {"export"}
+            if other_types:
+                raise _dag_name_conflict(log, "export", dagname, other_types)
 
             log.info(
                 "User '%s' updated/created Airflow export DAG '%s'",
@@ -2968,14 +2975,9 @@ class DBCalls:
 
         try:
             dags = AirflowDAGsRepository(session())
-            if dags.dag_types_named(dagname) - {"custom"}:
-                log.error(
-                    "Airflow Import DAG creation was denied as the name was already existing on custom or export DAG"
-                )
-                return (
-                    "Ariflow DAG with the specified name already exists as Custom or Export",
-                    400,
-                )
+            other_types = dags.dag_types_named(dagname) - {"custom"}
+            if other_types:
+                raise _dag_name_conflict(log, "custom", dagname, other_types)
 
             log.info(
                 "User '%s' updated/created Airflow custom DAG '%s'",

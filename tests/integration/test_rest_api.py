@@ -3982,7 +3982,7 @@ def test_update_airflow_dag_stores_its_tasks(
         ("custom", "export"),
     ],
 )
-def test_update_airflow_dag_with_a_name_of_another_type_returns_400(
+def test_update_airflow_dag_with_a_name_of_another_type_returns_409(
     client: TestClient,
     auth_headers: dict[str, str],
     db_connection: sa.Connection,
@@ -4003,7 +4003,10 @@ def test_update_airflow_dag_with_a_name_of_another_type_returns_400(
         f"/airflow/dags/{kind}/dag_a", json={"name": "dag_a"}, headers=auth_headers
     )
 
-    assert response.status_code == 400
+    assert response.status_code == 409
+    assert response.json() == {
+        "detail": f"The Airflow DAG name is already used by a DAG of type {other}"
+    }
     assert _dag_names(db_connection, kind) == []
 
 
