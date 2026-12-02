@@ -106,8 +106,7 @@
     "no-redef": 1
   },
   "src/dbimport/server/rest_server_calls.py": {
-    "assignment": 1,
-    "has-type": 2
+    "assignment": 1
   },
   "src/dbimport/source_schema/schema_reader.py": {
     "dict-item": 19

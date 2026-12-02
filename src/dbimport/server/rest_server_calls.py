@@ -20,7 +20,6 @@ import logging
 import os
 import re
 import subprocess
-import sys
 from collections.abc import Sequence
 from datetime import datetime, time
 
@@ -29,10 +28,10 @@ import sqlalchemy as sa
 from fastapi import HTTPException, status
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
-from sqlalchemy.orm import scoped_session, sessionmaker
+from sqlalchemy.orm import Session, scoped_session, sessionmaker
 
 from dbimport.common import constants as constant
-from dbimport.common.exceptions import InvalidConfigurationError, SQLError
+from dbimport.common.exceptions import InvalidConfigurationError
 from dbimport.common.iso_time import from_iso_time, iso_time
 from dbimport.config_db import common_config, config_keys
 from dbimport.config_db import engine as config_engine
@@ -443,47 +442,18 @@ class DBCalls:
         else:
             return False
 
-    def disconnect_dbimport_db(self):
-        """Disconnects from the database and removes all sessions and engine"""
-        log = logging.getLogger(self.logger)
-
-        if self.config_db != None:
-            log.info("Disconnecting from DBImport database")
-            self.config_db.dispose()
-            self.config_db = None
-
-        self.config_db_session = None
-
     def get_dbimport_session(self):
-        """Connects to the configuration database with SQLAlchemy and return a session"""
-        log = logging.getLogger(self.logger)
-
-        if self.config_db_session != None:
-            # If we already have a connection, we just return the session
-            # return self.config_db_session()
-            return scoped_session(self.config_db_session)
-
-        try:
-            self.config_db = config_engine.create(echo=self.debug_log_level)
-            self.config_db.connect().close()
-            self.config_db_session = sessionmaker(bind=self.config_db)
-
-        except sa.exc.OperationalError as err:
-            logging.error("%s", err)
-            self.config_db_session = None
-            self.config_db = None
-            raise SQLError("Can't connect to DBImport database")
-
-        except:
-            print("Unexpected error: ")
-            print(sys.exc_info())
-            self.config_db_session = None
-            self.config_db = None
-            raise SQLError("Can't connect to DBImport database")
-
-        else:
-            # return self.config_db_session()
-            return scoped_session(self.config_db_session)
+        """Returns a session of the configuration database. Raises
+        sqlalchemy.exc.OperationalError when the database cannot be reached."""
+        if self.config_db_session is None:
+            engine = config_engine.create(echo=self.debug_log_level)
+            try:
+                engine.connect().close()
+            except sa.exc.OperationalError:
+                engine.dispose()
+                raise
+            self.config_db_session = sessionmaker(bind=engine)
+        return scoped_session(self.config_db_session)
 
     def get_config_value(self, key):
         """Returns the value of key in the configuration table, of the type
@@ -491,11 +461,7 @@ class DBCalls:
         UnknownKeyError for a key that is not in config_keys.KEYS."""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             return ConfigurationRepository(session()).value(key)
@@ -511,11 +477,7 @@ class DBCalls:
         """Creates the default admin user in the auth_users table if it doesnt exist"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         default_admin_user = self.get_config_value("restserver_admin_user")
 
@@ -537,11 +499,7 @@ class DBCalls:
         """Creates a user in the auth_users table"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             AuthUsersRepository(session()).add(
@@ -560,11 +518,7 @@ class DBCalls:
 
     def get_user(self, username):
         """Returns a dict with user information from the database"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             stored = AuthUsersRepository(session()).user(username)
@@ -577,11 +531,7 @@ class DBCalls:
         """Update a user object"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         if password_changed == False:
             log.info(
@@ -604,11 +554,7 @@ class DBCalls:
 
     def delete_user(self, username):
         """Delete a user"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             AuthUsersRepository(session()).delete(username)
@@ -795,13 +741,12 @@ class DBCalls:
         """Returns all JDBC Driver configuration"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
-        drivers = ConnectionsRepository(session()).drivers()
+        try:
+            drivers = ConnectionsRepository(session()).drivers()
+        finally:
+            session.remove()
 
         list_of_jdbc_drivers = [
             {
@@ -813,8 +758,6 @@ class DBCalls:
             for driver in drivers
         ]
 
-        session.remove()
-
         return list_of_jdbc_drivers
 
     def update_jdbc_driver(self, jdbc_driver: data_models.JDBCDriver, current_user):
@@ -822,11 +765,7 @@ class DBCalls:
         message and the HTTP status: 400 for an unknown type and version."""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         log.info(
             "User '%s' updated JDBC driver configuration for '%s'",
@@ -864,14 +803,12 @@ class DBCalls:
         """Returns all configuration items from the configuration table"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
-        stored = ConfigurationRepository(session()).stored_values()
-        session.remove()
+        try:
+            stored = ConfigurationRepository(session()).stored_values()
+        finally:
+            session.remove()
 
         result_dict = {}
         for key, value in stored.items():
@@ -893,11 +830,7 @@ class DBCalls:
         """Update configuration items in the configuration table"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         # First check to make sure we have valid options in the changed options
         try:
@@ -951,8 +884,11 @@ class DBCalls:
             for key in data_models.Configuration.model_fields
             if type(getattr(configuration, key)) in (str, bool, int)
         }
-        ConfigurationRepository(session()).set_values(changes)
-        session.commit()
+        try:
+            ConfigurationRepository(session()).set_values(changes)
+            session.commit()
+        finally:
+            session.remove()
         for key, value in changes.items():
             log.info(
                 "User '%s' updated global configuration. %s = %s",
@@ -965,8 +901,6 @@ class DBCalls:
         return_code = 200
         result_dict = {}
         result_dict["status"] = "ok"
-        # session.close()
-        session.remove()
 
         json_result = json.loads(json.dumps(result_dict))
         # return jsonResult
@@ -1013,11 +947,7 @@ class DBCalls:
 
     def get_all_connections(self, list_only_name):
         """Returns all Connections"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             connections = ConnectionsRepository(session()).aliases_and_urls(
@@ -1050,11 +980,7 @@ class DBCalls:
         """Search for import tables"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         attribute_to_field = {
             "name": "dbalias",
@@ -1129,11 +1055,7 @@ class DBCalls:
             )
             return (f"Invalid value for {fields}", 400)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         log.info(
             "User '%s' updated/created connection '%s'", current_user, connection.name
@@ -1149,11 +1071,7 @@ class DBCalls:
 
     def get_connection(self, connection):
         """Returns all Connections"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             stored = ConnectionsRepository(session()).connection(connection)
@@ -1198,13 +1116,7 @@ class DBCalls:
         """Delete a connection"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
-
-        log.info("User '%s' deleted connection '%s'", current_user, connection)
+        session = self.get_dbimport_session()
 
         try:
             deleted = ConnectionsRepository(session()).delete(connection)
@@ -1214,6 +1126,7 @@ class DBCalls:
 
         if not deleted:
             return ("Connection does not exist", 404)
+        log.info("User '%s' deleted connection '%s'", current_user, connection)
         return ("ok", 200)
 
     def encrypted_credentials(
@@ -1279,11 +1192,7 @@ class DBCalls:
 
     def get_all_import_databases(self):
         """Returns all databases that have imports configured in them"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             summaries = ImportTablesRepository(session()).database_summaries(
@@ -1372,15 +1281,11 @@ class DBCalls:
     def add_discovered_import_tables(
         self, data: list[data_models.DiscoverImportTable], current_user
     ):
-        """Add discovered import tables"""
+        """Add discovered import tables, all or none"""
         log = logging.getLogger(self.logger)
 
-        create_counter = 0
+        rows = []
         for record in data:
-            create_counter = create_counter + 1
-            database = record.database
-            table = record.table
-
             create_data = data_models.ImportTableDetailsWrite(
                 connection=record.connection,
                 source_schema=record.source_schema,
@@ -1390,13 +1295,27 @@ class DBCalls:
                 import_tool="spark",
                 etl_engine="spark",
             )
+            settings, columns = self._import_table_rows(
+                record.database, record.table, create_data
+            )
+            rows.append((record.database, record.table, settings, columns))
 
-            self.update_import_table(database, table, create_data, current_user)
+        session = self.get_dbimport_session()
+        try:
+            for database, table, settings, columns in rows:
+                self._save_import_table(session(), database, table, settings, columns)
+            session.commit()
+        finally:
+            session.remove()
 
-        return_code = 200
-        result_msg = {"result": f"{create_counter} tables created"}
-
-        return (result_msg, return_code)
+        for database, table, _, _ in rows:
+            log.info(
+                "User '%s' updated/created import table '%s.%s'",
+                current_user,
+                database,
+                table,
+            )
+        return ({"result": f"{len(rows)} tables created"}, 200)
 
     def search_import_tables(
         self, search_values: data_models.ImportTableSearch, current_user
@@ -1404,11 +1323,7 @@ class DBCalls:
         """Search for import tables"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         filters = {}
         for attribute, value in search_values:
@@ -1474,11 +1389,7 @@ class DBCalls:
 
     def get_import_table_details(self, database, table, include_columns):
         """Returns all import table details"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             stored = ImportTablesRepository(session()).table(database, table)
@@ -1583,11 +1494,7 @@ class DBCalls:
         """Delete an import table"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         log.info(
             "User '%s' deleted import table '%s.%s'", current_user, database, table
@@ -1614,11 +1521,7 @@ class DBCalls:
             return_code = 422
             return (result_msg, return_code)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             ImportTablesRepository(session()).delete_many(
@@ -1641,11 +1544,7 @@ class DBCalls:
             return_code = 422
             return (result_msg, return_code)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         settings = {
             IMPORT_TABLE_BULK[field]: getattr(bulk_data, field)
@@ -1670,41 +1569,12 @@ class DBCalls:
         """Update or create an import table"""
         log = logging.getLogger(self.logger)
 
-        settings = {
-            column: getattr(data, field)
-            for column, field in IMPORT_TABLE_FIELDS.items()
-        }
-        for column, default in _IMPORT_TABLE_DEFAULTS.items():
-            if settings[column] is None:
-                settings[column] = default
-
-        columns = []
         try:
-            settings["last_update_from_source"] = _stored_time(
-                settings["last_update_from_source"], "last_update_from_source"
-            )
-            for column in data.columns:
-                values = {
-                    name: getattr(column, field)
-                    for name, field in IMPORT_COLUMN_FIELDS.items()
-                }
-                values["last_update_from_source"] = _stored_time(
-                    values["last_update_from_source"], "last_update_from_source"
-                )
-                # Force set to Null if string is empty. This will otherwise cause problems during executions as it's not handled there
-                for name in ("column_name_override", "column_type_override"):
-                    override = values[name]
-                    if isinstance(override, str) and override.strip() == "":
-                        values[name] = None
-                columns.append(values | {"hive_db": database, "hive_table": table})
+            settings, columns = self._import_table_rows(database, table, data)
         except _InvalidTimeError as err:
             return (str(err), 400)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         log.info(
             "User '%s' updated/created import table '%s.%s'",
@@ -1714,25 +1584,66 @@ class DBCalls:
         )
 
         try:
-            tables = ImportTablesRepository(session())
-            tables.save_settings(database, table, settings)
-            table_id = tables.table_id_of(database, table)
-            stored_columns = ImportColumnsRepository(session())
-            for values in columns:
-                stored_columns.save_column(table_id, values)
+            self._save_import_table(session(), database, table, settings, columns)
             session.commit()
         finally:
             session.remove()
 
         return ("ok", 200)
 
+    @staticmethod
+    def _import_table_rows(
+        database: str, table: str, data: data_models.ImportTableDetailsWrite
+    ) -> tuple[dict[str, object], list[dict[str, object]]]:
+        """The import_tables settings and import_columns rows of a save.
+        Raises _InvalidTimeError for a time that is not ISO 8601."""
+        settings = {
+            column: getattr(data, field)
+            for column, field in IMPORT_TABLE_FIELDS.items()
+        }
+        for column, default in _IMPORT_TABLE_DEFAULTS.items():
+            if settings[column] is None:
+                settings[column] = default
+        settings["last_update_from_source"] = _stored_time(
+            settings["last_update_from_source"], "last_update_from_source"
+        )
+
+        columns = []
+        for column in data.columns:
+            values = {
+                name: getattr(column, field)
+                for name, field in IMPORT_COLUMN_FIELDS.items()
+            }
+            values["last_update_from_source"] = _stored_time(
+                values["last_update_from_source"], "last_update_from_source"
+            )
+            # Force set to Null if string is empty. This will otherwise cause problems during executions as it's not handled there
+            for name in ("column_name_override", "column_type_override"):
+                override = values[name]
+                if isinstance(override, str) and override.strip() == "":
+                    values[name] = None
+            columns.append(values | {"hive_db": database, "hive_table": table})
+        return settings, columns
+
+    @staticmethod
+    def _save_import_table(
+        session: Session,
+        database: str,
+        table: str,
+        settings: dict[str, object],
+        columns: list[dict[str, object]],
+    ) -> None:
+        """Writes the rows of _import_table_rows; the caller commits."""
+        tables = ImportTablesRepository(session)
+        tables.save_settings(database, table, settings)
+        table_id = tables.table_id_of(database, table)
+        stored_columns = ImportColumnsRepository(session)
+        for values in columns:
+            stored_columns.save_column(table_id, values)
+
     def get_import_table_columns(self, database, table):
         """Returns all columns in an import table"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             columns = ImportColumnsRepository(session()).columns_of_table(
@@ -1942,11 +1853,7 @@ class DBCalls:
 
     def get_export_connections(self):
         """Returns all connections that have exports configured in them"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             summaries = ExportTablesRepository(session()).connection_summaries(
@@ -2064,31 +1971,47 @@ class DBCalls:
     def add_discovered_export_tables(
         self, data: list[data_models.DiscoverExportTable], current_user
     ):
-        """Add discovered export tables"""
+        """Add discovered export tables, all or none"""
         log = logging.getLogger(self.logger)
 
-        create_counter = 0
+        rows = []
         for record in data:
-            create_counter = create_counter + 1
-            connection = record.connection
-            target_schema = record.target_schema
-            target_table = record.target_table
-
             create_data = data_models.ExportTableDetailsWrite(
                 database=record.database,
                 table=record.table,
                 export_type="full",
                 export_tool="spark",
             )
-
-            self.update_export_table(
-                connection, target_schema, target_table, create_data, current_user
+            settings, columns = self._export_table_rows(create_data)
+            rows.append(
+                (
+                    record.connection,
+                    record.target_schema,
+                    record.target_table,
+                    settings,
+                    columns,
+                )
             )
 
-        return_code = 200
-        result_msg = {"result": f"{create_counter} tables created"}
+        session = self.get_dbimport_session()
+        try:
+            for connection, schema, table, settings, columns in rows:
+                self._save_export_table(
+                    session(), connection, schema, table, settings, columns
+                )
+            session.commit()
+        finally:
+            session.remove()
 
-        return (result_msg, return_code)
+        for connection, schema, table, _, _ in rows:
+            log.info(
+                "User '%s' updated/created export table '%s.%s' on connection '%s'",
+                current_user,
+                schema,
+                table,
+                connection,
+            )
+        return ({"result": f"{len(rows)} tables created"}, 200)
 
     def search_export_tables(
         self, search_values: data_models.ExportTableSearch, current_user
@@ -2096,11 +2019,7 @@ class DBCalls:
         """Search for export tables"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         filters = {}
         for attribute, value in search_values:
@@ -2154,11 +2073,7 @@ class DBCalls:
 
     def get_export_table_details(self, connection, schema, table, include_columns):
         """Returns all export table details"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             stored = ExportTablesRepository(session()).table(connection, schema, table)
@@ -2224,11 +2139,7 @@ class DBCalls:
 
     def get_export_table_columns(self, connection, schema, table):
         """Returns all columns in an export table"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             columns = ExportColumnsRepository(session()).columns_of_table(
@@ -2262,11 +2173,7 @@ class DBCalls:
         """Delete an export table"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         log.info(
             "User '%s' deleted export table '%s.%s' on connection '%s'",
@@ -2299,11 +2206,7 @@ class DBCalls:
             return_code = 422
             return (result_msg, return_code)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             ExportTablesRepository(session()).delete_many(
@@ -2329,11 +2232,7 @@ class DBCalls:
             return_code = 422
             return (result_msg, return_code)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         settings = {
             EXPORT_TABLE_BULK[field]: getattr(bulk_data, field)
@@ -2366,45 +2265,12 @@ class DBCalls:
         """Update or create an export table"""
         log = logging.getLogger(self.logger)
 
-        settings = {
-            column: getattr(data, field)
-            for column, field in EXPORT_TABLE_FIELDS.items()
-        }
-        for setting, default in _EXPORT_TABLE_DEFAULTS.items():
-            if settings[setting] is None:
-                settings[setting] = default
-
-        columns = []
         try:
-            settings["last_update_from_hive"] = _stored_time(
-                settings["last_update_from_hive"], "last_update_from_hive"
-            )
-            for column in data.columns:
-                values = {
-                    name: getattr(column, field)
-                    for name, field in EXPORT_COLUMN_FIELDS.items()
-                }
-                values["last_update_from_hive"] = _stored_time(
-                    values["last_update_from_hive"], "last_update_from_hive"
-                )
-                if column.column_order is not None:
-                    values["column_order"] = int(column.column_order) - 1
-                # Force set to Null if string is empty. This will otherwise cause problems during executions as it's not handled there
-                for name in ("target_column_name", "target_column_type"):
-                    target = values[name]
-                    if isinstance(target, str) and target.strip() == "":
-                        values[name] = None
-                columns.append(
-                    values | {"hive_db": data.database, "hive_table": data.table}
-                )
+            settings, columns = self._export_table_rows(data)
         except _InvalidTimeError as err:
             return (str(err), 400)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         log.info(
             "User '%s' updated/created export table '%s.%s' on connection '%s'",
@@ -2415,25 +2281,73 @@ class DBCalls:
         )
 
         try:
-            tables = ExportTablesRepository(session())
-            tables.save_settings(connection, schema, table, settings)
-            table_id = tables.table_id_of(connection, schema, table)
-            stored_columns = ExportColumnsRepository(session())
-            for values in columns:
-                stored_columns.save_column(table_id, values)
+            self._save_export_table(
+                session(), connection, schema, table, settings, columns
+            )
             session.commit()
         finally:
             session.remove()
 
         return ("ok", 200)
 
+    @staticmethod
+    def _export_table_rows(
+        data: data_models.ExportTableDetailsWrite,
+    ) -> tuple[dict[str, object], list[dict[str, object]]]:
+        """The export_tables settings and export_columns rows of a save.
+        Raises _InvalidTimeError for a time that is not ISO 8601."""
+        settings = {
+            column: getattr(data, field)
+            for column, field in EXPORT_TABLE_FIELDS.items()
+        }
+        for setting, default in _EXPORT_TABLE_DEFAULTS.items():
+            if settings[setting] is None:
+                settings[setting] = default
+        settings["last_update_from_hive"] = _stored_time(
+            settings["last_update_from_hive"], "last_update_from_hive"
+        )
+
+        columns = []
+        for column in data.columns:
+            values = {
+                name: getattr(column, field)
+                for name, field in EXPORT_COLUMN_FIELDS.items()
+            }
+            values["last_update_from_hive"] = _stored_time(
+                values["last_update_from_hive"], "last_update_from_hive"
+            )
+            if column.column_order is not None:
+                values["column_order"] = int(column.column_order) - 1
+            # Force set to Null if string is empty. This will otherwise cause problems during executions as it's not handled there
+            for name in ("target_column_name", "target_column_type"):
+                target = values[name]
+                if isinstance(target, str) and target.strip() == "":
+                    values[name] = None
+            columns.append(
+                values | {"hive_db": data.database, "hive_table": data.table}
+            )
+        return settings, columns
+
+    @staticmethod
+    def _save_export_table(
+        session: Session,
+        connection: str,
+        schema: str,
+        table: str,
+        settings: dict[str, object],
+        columns: list[dict[str, object]],
+    ) -> None:
+        """Writes the rows of _export_table_rows; the caller commits."""
+        tables = ExportTablesRepository(session)
+        tables.save_settings(connection, schema, table, settings)
+        table_id = tables.table_id_of(connection, schema, table)
+        stored_columns = ExportColumnsRepository(session)
+        for values in columns:
+            stored_columns.save_column(table_id, values)
+
     def get_all_airflow_dags(self):
         """Returns all Airflow DAGs"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             dags = AirflowDAGsRepository(session()).all_dags(
@@ -2475,11 +2389,7 @@ class DBCalls:
         """Returns all Airflow Import DAGs"""
         airflow_url = self.get_config_value("airflow_url")
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             dags = AirflowDAGsRepository(session()).import_dags(
@@ -2519,11 +2429,7 @@ class DBCalls:
         """Returns all Airflow Export DAGs"""
         airflow_url = self.get_config_value("airflow_url")
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             dags = AirflowDAGsRepository(session()).export_dags(
@@ -2565,11 +2471,7 @@ class DBCalls:
         """Returns all Airflow Custom DAGs"""
         airflow_url = self.get_config_value("airflow_url")
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             dags = AirflowDAGsRepository(session()).custom_dags(
@@ -2606,11 +2508,7 @@ class DBCalls:
 
     def get_airflow_tasks(self, dagname):
         """Returns all Airflow tasks for a specific DAG"""
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             tasks = AirflowDAGsRepository(session()).tasks(dagname, included_only=False)
@@ -2642,11 +2540,7 @@ class DBCalls:
         """Returns an Airflow Custom DAG"""
         airflow_url = self.get_config_value("airflow_url")
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             dag = AirflowDAGsRepository(session()).custom_dag(dagname)
@@ -2684,11 +2578,7 @@ class DBCalls:
         """Returns an Airflow Export DAG"""
         airflow_url = self.get_config_value("airflow_url")
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             dag = AirflowDAGsRepository(session()).export_dag(dagname)
@@ -2729,11 +2619,7 @@ class DBCalls:
         """Returns an Airflow Import DAG"""
         airflow_url = self.get_config_value("airflow_url")
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             dag = AirflowDAGsRepository(session()).import_dag(dagname)
@@ -2775,42 +2661,37 @@ class DBCalls:
             "tasks": self.get_airflow_tasks(dagname),
         }
 
-    def delete_task_from_airflow_dag(self, dagname, taskname, current_user):
-        """Delete tasks from an Airflow DAG"""
+    def delete_task_from_airflow_dag(self, dag_type, dagname, taskname, current_user):
+        """Delete a task from the Airflow DAG of that type"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
-
-        log.info(
-            "User '%s' deleted Airflow task '%s' from DAG '%s'",
-            current_user,
-            taskname,
-            dagname,
-        )
+        session = self.get_dbimport_session()
 
         try:
-            deleted = AirflowDAGsRepository(session()).delete_task(dagname, taskname)
+            dags = AirflowDAGsRepository(session())
+            dag_types = dags.dag_types_named(dagname)
+            if dag_types and dag_type not in dag_types:
+                return ({"result": "Airflow DAG does not exist"}, 404)
+            deleted = dags.delete_task(dagname, taskname)
             session.commit()
         finally:
             session.remove()
 
         if not deleted:
             return ({"result": "Airflow Task on DAG does not exist"}, 404)
+        log.info(
+            "User '%s' deleted Airflow task '%s' from DAG '%s'",
+            current_user,
+            taskname,
+            dagname,
+        )
         return ({"result": "ok"}, 200)
 
     def delete_import_airflow_dag(self, dagname, current_user):
         """Delete an Airflow import DAG"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         log.info("User '%s' deleted Airflow import DAG '%s'", current_user, dagname)
 
@@ -2837,11 +2718,7 @@ class DBCalls:
             }
             return (result_msg, 422)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             AirflowDAGsRepository(session()).delete_import_dags(
@@ -2863,11 +2740,7 @@ class DBCalls:
             }
             return (result_msg, 422)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         settings = {
             AIRFLOW_DAG_BULK[field]: getattr(bulk_data, field)
@@ -2891,11 +2764,7 @@ class DBCalls:
         """Update or create an Airflow import DAG"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             dags = AirflowDAGsRepository(session())
@@ -2954,11 +2823,7 @@ class DBCalls:
         """Delete an Airflow export DAG"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         log.info("User '%s' deleted Airflow export DAG '%s'", current_user, dagname)
 
@@ -2985,11 +2850,7 @@ class DBCalls:
             }
             return (result_msg, 422)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             AirflowDAGsRepository(session()).delete_export_dags(
@@ -3011,11 +2872,7 @@ class DBCalls:
             }
             return (result_msg, 422)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         settings = {
             AIRFLOW_DAG_BULK[field]: getattr(bulk_data, field)
@@ -3039,11 +2896,7 @@ class DBCalls:
         """Update or create an Airflow export DAG"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             dags = AirflowDAGsRepository(session())
@@ -3096,11 +2949,7 @@ class DBCalls:
         """Delete an Airflow custom DAG"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         log.info("User '%s' deleted Airflow custom DAG '%s'", current_user, dagname)
 
@@ -3127,11 +2976,7 @@ class DBCalls:
             }
             return (result_msg, 422)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             AirflowDAGsRepository(session()).delete_custom_dags(
@@ -3153,11 +2998,7 @@ class DBCalls:
             }
             return (result_msg, 422)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         settings = {
             AIRFLOW_DAG_BULK[field]: getattr(bulk_data, field)
@@ -3181,11 +3022,7 @@ class DBCalls:
         """Update or create an Airflow custom DAG"""
         log = logging.getLogger(self.logger)
 
-        try:
-            session = self.get_dbimport_session()
-        except SQLError:
-            self.disconnect_dbimport_db()
-            return None
+        session = self.get_dbimport_session()
 
         try:
             dags = AirflowDAGsRepository(session())

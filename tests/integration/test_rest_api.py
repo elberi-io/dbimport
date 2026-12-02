@@ -10,14 +10,17 @@ from types import ModuleType
 import pytest
 import sqlalchemy as sa
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import sessionmaker
 
 from dbimport.common import constants
+from dbimport.config_db import engine as config_engine
 from dbimport.server.data_models import ImportTableDetailsWrite
 from tests.clock import STORED_NOW
 from tests.configdb import insert_row
 
 USERNAME = "tester"
 PASSWORD = "secret"
+NOT_LATIN1 = "\u4e2d"
 ADMIN_KEYS = [
     "restserver_admin_user",
     "restserver_authentication_method",
@@ -144,12 +147,6 @@ def test_import_tables_in_database_lists_tables_of_that_database(
     assert [t["database"] for t in response.json()] == ["salesdb"]
 
 
-@pytest.mark.xfail(
-    reason="Known bug: authenticate_user reads the user before checking that "
-    "it exists, so an unknown user causes HTTP 500 instead of 401",
-    raises=AssertionError,
-    strict=True,
-)
 def test_login_with_unknown_user_returns_401(rest_server: ModuleType) -> None:
     with TestClient(rest_server.app, raise_server_exceptions=False) as client:
         response = client.post(
@@ -252,6 +249,23 @@ def test_update_config_leaves_the_other_keys_unchanged(
 
     assert response.status_code == 200
     assert db_connection.execute(query).all() == before
+
+
+def test_update_config_the_database_refuses_ends_its_transaction(
+    rest_server: ModuleType, auth_headers: dict[str, str], db_connection: sa.Connection
+) -> None:
+    with TestClient(rest_server.app, raise_server_exceptions=False) as client:
+        response = client.post(
+            "/config/update_config",
+            json={"airflow_dag_file_group": NOT_LATIN1},
+            headers=auth_headers,
+        )
+
+    # An open transaction on the table would make the TRUNCATE wait.
+    db_connection.execute(
+        sa.text("SET STATEMENT lock_wait_timeout = 2 FOR TRUNCATE TABLE configuration")
+    )
+    assert response.status_code == 422
 
 
 def test_import_table_update_stores_the_changed_settings(
@@ -1009,6 +1023,52 @@ def test_delete_connection_removes_it_or_returns_404_when_unknown(
             sa.text("SELECT COUNT(*) FROM jdbc_connections")
         ).scalar_one()
         == remaining
+    )
+
+
+def test_delete_connection_used_by_a_task_returns_409_and_keeps_it(
+    client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
+) -> None:
+    insert_row(db_connection, "jdbc_connections", dbalias="src_conn", jdbc_url="x")
+    insert_row(
+        db_connection,
+        "airflow_tasks",
+        dag_name="dag_a",
+        task_name="prepare",
+        task_type="shell script",
+        placement="before main",
+        jdbc_dbalias="src_conn",
+    )
+
+    response = client.delete("/connection/src_conn", headers=auth_headers)
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "The entry is still in use"}
+    assert db_connection.execute(
+        sa.text("SELECT dbalias FROM jdbc_connections")
+    ).scalars().all() == ["src_conn"]
+
+
+def test_save_connection_with_an_unknown_environment_returns_422_and_saves_nothing(
+    client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
+) -> None:
+    body = {
+        "name": "sales_mysql",
+        "connection_string": "jdbc:mysql://h:3306/d",
+        "environment": "nope",
+    }
+
+    response = client.post("/connection", json=body, headers=auth_headers)
+
+    assert response.status_code == 422
+    assert response.json() == {
+        "detail": "A value refers to an entry that does not exist"
+    }
+    assert (
+        db_connection.execute(
+            sa.text("SELECT COUNT(*) FROM jdbc_connections")
+        ).scalar_one()
+        == 0
     )
 
 
@@ -1986,7 +2046,7 @@ def test_update_import_table_with_an_invalid_column_saves_nothing(
             "/import/table/salesdb/orders", json=body, headers=auth_headers
         )
 
-    assert response.status_code == 500
+    assert response.status_code == 422
     assert _tables(db_connection) == []
     assert (
         db_connection.execute(
@@ -2017,6 +2077,29 @@ def test_details_read_a_zero_date_as_none(
 
     assert connection.json()["atlas_last_discovery"] is None
     assert table.json()["copy_finished"] is None
+
+
+@pytest.mark.parametrize(
+    "column",
+    [
+        "import_phase_type",
+        "etl_phase_type",
+        "validate_source",
+        "incr_validation_method",
+    ],
+)
+def test_details_read_an_unset_choice_as_none(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    column: str,
+) -> None:
+    _add_table(db_connection, **{column: None})
+
+    response = client.get("/import/table/salesdb/orders", headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json()[column] is None
 
 
 def _add_export_table(
@@ -2746,6 +2829,209 @@ def test_bulk_update_without_a_valid_change_returns_422(
     assert response.status_code == 422
 
 
+CANNOT_STORE = "A value cannot be stored in the configuration database"
+CANNOT_COMPARE = "A value has characters the configuration database cannot store"
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body", "detail"),
+    [
+        (
+            "post",
+            "/import/table/salesdb/orders",
+            WRITE_MINIMAL | {"source_table": NOT_LATIN1},
+            CANNOT_STORE,
+        ),
+        ("post", f"/import/table/salesdb/{NOT_LATIN1}", WRITE_MINIMAL, CANNOT_STORE),
+        (
+            "post",
+            "/connection",
+            {
+                "name": "sales_mysql",
+                "connection_string": "jdbc:mysql://h:3306/d",
+                "description": NOT_LATIN1,
+            },
+            CANNOT_STORE,
+        ),
+        ("post", f"/users/{USERNAME}/update", {"fullname": NOT_LATIN1}, CANNOT_STORE),
+        (
+            "post",
+            "/config/update_config",
+            {"airflow_dag_file_group": NOT_LATIN1},
+            CANNOT_STORE,
+        ),
+        (
+            "post",
+            "/airflow/dags/custom/dag_a",
+            {"name": "dag_a", "operator_notes": NOT_LATIN1},
+            CANNOT_STORE,
+        ),
+        ("post", "/import/search", {"table": NOT_LATIN1}, CANNOT_COMPARE),
+        ("get", f"/import/table/salesdb/{NOT_LATIN1}", None, CANNOT_COMPARE),
+        ("get", f"/connection/{NOT_LATIN1}", None, CANNOT_COMPARE),
+    ],
+    ids=[
+        "import save",
+        "import save path",
+        "connection save",
+        "user update",
+        "configuration",
+        "custom DAG save",
+        "import search",
+        "import table read",
+        "connection read",
+    ],
+)
+def test_request_with_text_latin1_cannot_store_returns_422(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    method: str,
+    path: str,
+    body: dict[str, object] | None,
+    detail: str,
+) -> None:
+    response = client.request(method, path, json=body, headers=auth_headers)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": detail}
+    assert _tables(db_connection) == []
+    for table in ("jdbc_connections", "airflow_custom_dags"):
+        count = db_connection.execute(sa.text(f"SELECT COUNT(*) FROM {table}"))
+        assert count.scalar_one() == 0
+
+
+def test_login_with_a_name_latin1_cannot_store_returns_422(
+    rest_server: ModuleType,
+) -> None:
+    with TestClient(rest_server.app) as client:
+        response = client.post(
+            "/oauth2/access_token", data={"username": NOT_LATIN1, "password": "x"}
+        )
+
+    assert response.status_code == 422
+
+
+DISCOVERED_IMPORT = {
+    "connection": "src_conn",
+    "database": "salesdb",
+    "source_schema": "src",
+    "source_table": "orders",
+    "table": "orders",
+}
+DISCOVERED_EXPORT = {
+    "connection": "tgt_conn",
+    "target_schema": "tgt",
+    "target_table": "orders",
+    "database": "salesdb",
+    "table": "orders",
+}
+
+
+@pytest.mark.parametrize(
+    ("path", "body", "stored"),
+    [
+        (
+            "/import/discover/add",
+            [DISCOVERED_IMPORT, DISCOVERED_IMPORT | {"table": "lines"}],
+            "SELECT hive_db, hive_table FROM import_tables ORDER BY hive_table",
+        ),
+        (
+            "/export/discover/add",
+            [DISCOVERED_EXPORT, DISCOVERED_EXPORT | {"target_table": "lines"}],
+            "SELECT dbalias, target_table FROM export_tables ORDER BY target_table",
+        ),
+    ],
+    ids=["import", "export"],
+)
+def test_add_discovered_tables_stores_each_table(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    path: str,
+    body: list[dict[str, str]],
+    stored: str,
+) -> None:
+    response = client.post(path, json=body, headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json() == {"result": "2 tables created"}
+    assert len(db_connection.execute(sa.text(stored)).all()) == 2
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        (
+            "/import/discover/add",
+            [DISCOVERED_IMPORT, DISCOVERED_IMPORT | {"table": NOT_LATIN1}],
+        ),
+        (
+            "/export/discover/add",
+            [DISCOVERED_EXPORT, DISCOVERED_EXPORT | {"target_table": NOT_LATIN1}],
+        ),
+    ],
+    ids=["import", "export"],
+)
+def test_add_discovered_tables_with_a_table_the_database_refuses_adds_none(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    path: str,
+    body: list[dict[str, str]],
+) -> None:
+    response = client.post(path, json=body, headers=auth_headers)
+
+    assert response.status_code == 422
+    assert _tables(db_connection) == []
+    assert _export_tables(db_connection) == []
+
+
+@pytest.fixture(params=["connected", "connecting"])
+def unreachable_database(
+    request: pytest.FixtureRequest,
+    rest_server: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[None]:
+    # Port 1 refuses the connection: the configuration database went away
+    # while the server runs, either behind its open session or before the
+    # first one.
+    engine = sa.create_engine(
+        "mysql+pymysql://u:p@127.0.0.1:1/x", connect_args={"connect_timeout": 2}
+    )
+    calls = rest_server.db_calls
+    if request.param == "connected":
+        monkeypatch.setattr(calls, "config_db_session", sessionmaker(bind=engine))
+    else:
+        monkeypatch.setattr(calls, "config_db_session", None)
+        monkeypatch.setattr(config_engine, "create", lambda echo=False: engine)
+    yield
+    engine.dispose()
+
+
+@pytest.mark.parametrize("path", ["/connection", f"/users/{USERNAME}", "/import/db"])
+def test_request_while_the_configuration_database_is_unreachable_returns_503(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    unreachable_database: None,
+    path: str,
+) -> None:
+    response = client.get(path, headers=auth_headers)
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "The configuration database is not reachable"}
+
+
+def test_login_while_the_configuration_database_is_unreachable_returns_503(
+    client: TestClient, user: None, unreachable_database: None
+) -> None:
+    response = client.post(
+        "/oauth2/access_token", data={"username": USERNAME, "password": PASSWORD}
+    )
+
+    assert response.status_code == 503
+
+
 def test_update_export_table_creates_a_table_with_defaults(
     client: TestClient, auth_headers: dict[str, str], db_connection: sa.Connection
 ) -> None:
@@ -3013,7 +3299,9 @@ def test_update_export_table_with_an_invalid_column_changes_nothing(
         "operator_notes": "new",
         "columns": [
             _write_export_column("id", 1),
-            _write_export_column("note", 2, last_update_from_hive=None),
+            # The latin1 column cannot store this character, so the database
+            # refuses the second column after the table row is written.
+            _write_export_column("note", 2, comment="\u4e2d"),
         ],
     }
 
@@ -3022,11 +3310,41 @@ def test_update_export_table_with_an_invalid_column_changes_nothing(
             "/export/table/tgt_conn/tgt/orders", json=body, headers=auth_headers
         )
 
-    assert response.status_code == 500
+    assert response.status_code == 422
     notes = db_connection.execute(sa.text("SELECT operator_notes FROM export_tables"))
     assert notes.scalar_one() == "old"
     count = db_connection.execute(sa.text("SELECT COUNT(*) FROM export_columns"))
     assert count.scalar_one() == 0
+
+
+@pytest.mark.parametrize(
+    "column",
+    [
+        _write_export_column("id", 1, last_update_from_hive=None),
+        _write_export_column("id", 1, last_update_from_hive=""),
+        {
+            key: value
+            for key, value in _write_export_column("id", 1).items()
+            if key != "last_update_from_hive"
+        },
+    ],
+    ids=["null", "empty", "missing"],
+)
+def test_update_export_table_with_a_column_without_last_update_from_hive_returns_422(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    column: dict[str, object],
+) -> None:
+    insert_row(db_connection, "jdbc_connections", dbalias="tgt_conn", jdbc_url="x")
+    body = EXPORT_WRITE_MINIMAL | {"columns": [column]}
+
+    response = client.post(
+        "/export/table/tgt_conn/tgt/orders", json=body, headers=auth_headers
+    )
+
+    assert response.status_code == 422
+    assert _export_tables(db_connection) == []
 
 
 AIRFLOW_URL = "http://airflow.example:8080"
@@ -3699,7 +4017,7 @@ def test_update_airflow_dag_with_an_invalid_task_changes_nothing(
             headers=auth_headers,
         )
 
-    assert response.status_code == 500
+    assert response.status_code == 422
     assert _dag_row(db_connection, kind, "operator_notes") == ("old",)
     assert _task_names(db_connection) == []
 
@@ -3805,6 +4123,7 @@ def test_delete_task_from_airflow_dag_removes_it_or_returns_404(
     result: str,
     remaining: list[tuple[str, str]],
 ) -> None:
+    _add_airflow_dag(db_connection, kind, "dag_a")
     _add_airflow_task(db_connection, "dag_a", "prepare")
     _add_airflow_task(db_connection, "dag_a", "load")
     _add_airflow_task(db_connection, "dag_b", "prepare")
@@ -3814,6 +4133,46 @@ def test_delete_task_from_airflow_dag_removes_it_or_returns_404(
     assert response.status_code == status_code
     assert response.json() == {"result": result}
     assert _task_names(db_connection) == remaining
+
+
+@pytest.mark.parametrize(
+    ("kind", "other"),
+    [("import", "custom"), ("export", "import"), ("custom", "export")],
+)
+def test_delete_task_of_a_dag_of_another_type_returns_404_and_keeps_it(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    kind: str,
+    other: str,
+) -> None:
+    _add_airflow_dag(db_connection, other, "dag_a")
+    _add_airflow_task(db_connection, "dag_a", "prepare")
+
+    response = client.delete(
+        f"/airflow/dags/{kind}/dag_a/prepare", headers=auth_headers
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"result": "Airflow DAG does not exist"}
+    assert _task_names(db_connection) == [("dag_a", "prepare")]
+
+
+@DAG_KINDS
+def test_delete_task_of_a_dag_without_a_dag_row_removes_it(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    kind: str,
+) -> None:
+    _add_airflow_task(db_connection, "dag_a", "prepare")
+
+    response = client.delete(
+        f"/airflow/dags/{kind}/dag_a/prepare", headers=auth_headers
+    )
+
+    assert response.status_code == 200
+    assert _task_names(db_connection) == []
 
 
 def test_get_all_airflow_dags_with_a_name_in_two_dag_tables_returns_500(

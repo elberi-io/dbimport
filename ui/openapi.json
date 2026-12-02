@@ -9081,14 +9081,8 @@
             "title": "Target Column Type"
           },
           "last_update_from_hive": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "minLength": 1,
             "title": "Last Update From Hive"
           },
           "include_in_export": {
@@ -9125,6 +9119,7 @@
         "required": [
           "column_name",
           "column_type",
+          "last_update_from_hive",
           "include_in_export"
         ],
         "title": "ExportTableColumnsWrite"
@@ -10615,11 +10610,25 @@
             "title": "Source Table"
           },
           "import_phase_type": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Import Phase Type"
           },
           "etl_phase_type": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Etl Phase Type"
           },
           "import_tool": {
@@ -10687,7 +10696,14 @@
             "title": "Validation Method"
           },
           "validate_source": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Validate Source"
           },
           "validate_diff_allowed": {
@@ -10799,7 +10815,14 @@
             "title": "Incr Column"
           },
           "incr_validation_method": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Incr Validation Method"
           },
           "incr_minvalue": {

@@ -5,9 +5,12 @@ from typing import Annotated
 
 import bcrypt
 import pam
-from fastapi import Depends, FastAPI, HTTPException, Path, Response, status
+import sqlalchemy as sa
+from fastapi import Depends, FastAPI, HTTPException, Path, Request, Response, status
+from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import JWTError, jwt
+from pymysql.constants import CR, ER
 
 from dbimport.common import constants as constant
 from dbimport.config_db import common_config
@@ -74,6 +77,42 @@ tags_metadata = [
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/oauth2/access_token")
 app = FastAPI(openapi_tags=tags_metadata)
+
+UNREACHABLE = {CR.CR_CONN_HOST_ERROR, CR.CR_SERVER_GONE_ERROR, CR.CR_SERVER_LOST}
+REFUSED = {
+    ER.TRUNCATED_WRONG_VALUE_FOR_FIELD: (
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "A value cannot be stored in the configuration database",
+    ),
+    ER.CANT_AGGREGATE_2COLLATIONS: (
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "A value has characters the configuration database cannot store",
+    ),
+    ER.NO_REFERENCED_ROW_2: (
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "A value refers to an entry that does not exist",
+    ),
+    ER.ROW_IS_REFERENCED_2: (status.HTTP_409_CONFLICT, "The entry is still in use"),
+}
+
+
+@app.exception_handler(sa.exc.DBAPIError)
+async def configuration_database_error(
+    request: Request, error: sa.exc.DBAPIError
+) -> JSONResponse:
+    code = error.orig.args[0] if error.orig is not None and error.orig.args else None
+    if code in UNREACHABLE:
+        log.error("The configuration database is not reachable: %s", error.orig)
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"detail": "The configuration database is not reachable"},
+        )
+    if code in REFUSED:
+        status_code, detail = REFUSED[code]
+        return JSONResponse(status_code=status_code, content={"detail": detail})
+    raise error
+
+
 db_calls = rest_server_calls.DBCalls()
 airflow = airflow_dags.Initialize()
 airflow.logger = logger
@@ -95,9 +134,9 @@ def get_user(username: str, format_password: bool = True):
 
 def authenticate_user(username: str, password: str):
     user = get_user(username, format_password=False)
-    username = user["username"]
     if not user:
         return False
+    username = user["username"]
 
     if AUTHENTICATION_METHOD == "local":
         if user["password"] == None:
@@ -1026,7 +1065,7 @@ async def delete_task_from_import_airflow_dag(
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_task_from_airflow_dag(
-        dagname, taskname, current_user["username"]
+        "import", dagname, taskname, current_user["username"]
     )
     return return_msg
 
@@ -1118,7 +1157,7 @@ async def delete_task_from_export_airflow_dag(
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_task_from_airflow_dag(
-        dagname, taskname, current_user["username"]
+        "export", dagname, taskname, current_user["username"]
     )
     return return_msg
 
@@ -1210,6 +1249,6 @@ async def delete_task_from_custom_airflow_dag(
     response: Response,
 ):
     return_msg, response.status_code = db_calls.delete_task_from_airflow_dag(
-        dagname, taskname, current_user["username"]
+        "custom", dagname, taskname, current_user["username"]
     )
     return return_msg

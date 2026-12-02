@@ -322,8 +322,8 @@ class ImportTableDetailsRead(RestModel):
     connection: str
     source_schema: str
     source_table: str
-    import_phase_type: str
-    etl_phase_type: str
+    import_phase_type: str | None = None
+    etl_phase_type: str | None = None
     import_tool: str
     etl_engine: str
     last_update_from_source: str | None = None
@@ -333,7 +333,7 @@ class ImportTableDetailsRead(RestModel):
     airflow_priority: int | None = None
     validate_import: bool
     validation_method: str
-    validate_source: str
+    validate_source: str | None = None
     validate_diff_allowed: int
     validation_custom_query_source_sql: str | None = None
     validation_custom_query_hive_sql: str | None = None
@@ -347,7 +347,7 @@ class ImportTableDetailsRead(RestModel):
     validation_custom_query_hive_value: str | None = None
     incr_mode: str
     incr_column: str | None = None
-    incr_validation_method: str
+    incr_validation_method: str | None = None
     incr_minvalue: str | None = None
     incr_maxvalue: str | None = None
     incr_minvalue_pending: str | None = None
@@ -557,7 +557,7 @@ class ExportTableColumnsWrite(RestModel):
     column_order: Int | None = None
     target_column_name: Varchar256 | None = None
     target_column_type: Varchar256 | None = None
-    last_update_from_hive: str | None = None
+    last_update_from_hive: Annotated[str, Field(min_length=1)]
     include_in_export: bool
     comment: Text | None = None
     operator_notes: Text | None = None
