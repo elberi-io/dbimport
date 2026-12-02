@@ -235,8 +235,8 @@ async def get_current_user(
         if username is None:
             raise credentials_exception
         token_username = username
-    except JWTError:
-        raise credentials_exception
+    except JWTError as error:
+        raise credentials_exception from error
 
     current_user = get_user(token_username)
     if current_user is None:
@@ -265,7 +265,7 @@ async def login_for_access_token(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
 ):
     valid_credentials = authenticate_user(form_data.username, form_data.password)
-    if valid_credentials == False:
+    if not valid_credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
