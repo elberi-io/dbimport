@@ -132,8 +132,6 @@ export interface UITableWithoutEnum extends Omit<Table, ImportTableEnumKeys> {
   merge_compaction_method: string
 }
 
-export type TableUpdate = ImportPKs & Schemas['ImportTableDetailsWrite']
-
 export interface TableCreateWithoutEnum
   extends ImportPKs,
     Omit<
@@ -144,14 +142,6 @@ export interface TableCreateWithoutEnum
   etl_phase_type: string
   import_tool: string
   etl_engine: string
-}
-
-export type TableCreate = TableUpdate
-
-export type TableCreateMapped = {
-  [K in keyof Omit<TableCreate, 'columns'>]: TableCreate[K]
-} & {
-  columns: Columns[]
 }
 
 export interface HeadersRowInfo {

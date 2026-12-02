@@ -62,9 +62,9 @@ export const transformEncryptCredentialsSettings = (
   }, {})
 
   return {
-    connection: settingsMap['Connection'] || 'unknown',
-    username: settingsMap['Username'] || 'default',
-    password: settingsMap['Password'] || 'unknown'
+    connection: settingsMap['Connection'],
+    username: settingsMap['Username'],
+    password: settingsMap['Password']
   } as EncryptCredentials
 }
 
@@ -273,28 +273,6 @@ export function newCopyCnData(cnName: string, cnData: Connection) {
 
 // Table
 
-// Not edited read-only fields
-const fieldsToRemove = [
-  'source_rowcount',
-  'source_rowcount_incr',
-  'target_rowcount',
-  'validation_custom_query_hive_value',
-  'validation_custom_query_source_value',
-  'incr_minvalue',
-  'incr_maxvalue',
-  'incr_minvalue_pending',
-  'incr_maxvalue_pending',
-  'last_size',
-  'last_rows',
-  'last_sql_sessions',
-  'last_execution',
-  'generated_hive_column_definition',
-  'generated_sqoop_query',
-  'generated_sqoop_options',
-  'generated_pk_columns',
-  'copy_finished'
-]
-
 function updateColumnData(
   tableData: UITableWithoutEnum,
   setting: EditSetting,
@@ -398,14 +376,7 @@ export function updateTableData(
     }
   })
 
-  const finalTableData = Object.keys(updatedTableData).reduce((acc, key) => {
-    if (!fieldsToRemove.includes(key)) {
-      acc[key] = updatedTableData[key]
-    }
-    return acc
-  }, {} as UITableWithoutEnum)
-
-  return finalTableData
+  return updatedTableData
 }
 
 export function createTableData(
@@ -514,7 +485,6 @@ export function createTableData(
   })
 
   const finalCreateTableData: TableCreateWithoutEnum = { ...part2, ...part1 }
-  // const finalCreateTableData: Omit<TableCreateMapped, 'include_in_airflow'> = { ...part2, ...part1 };
 
   return finalCreateTableData
 }
@@ -626,14 +596,7 @@ export function updateExportTableData(
     }
   })
 
-  const finalTableData = Object.keys(updatedTableData).reduce((acc, key) => {
-    if (!fieldsToRemove.includes(key)) {
-      acc[key] = updatedTableData[key]
-    }
-    return acc
-  }, {} as UIExportTableWithoutEnum)
-
-  return finalTableData
+  return updatedTableData
 }
 
 export function createExportTableData(
@@ -728,7 +691,6 @@ export function createExportTableData(
     ...part2,
     ...part1
   }
-  // const finalCreateTableData: Omit<TableCreateMapped, 'include_in_airflow'> = { ...part2, ...part1 };
 
   return finalCreateTableData
 }
@@ -947,16 +909,7 @@ export function updateImportDagData(
     })
   }
 
-  const reducedDagData = Object.keys(updatedDagData).reduce((acc, key) => {
-    if (!fieldsToRemove.includes(key)) {
-      acc[key] = updatedDagData[key]
-    }
-    return acc
-  }, {} as AirflowWithDynamicKeys<ImportAirflowDAG>)
-
-  const finalDagData = reducedDagData as ImportAirflowDAG
-
-  return finalDagData
+  return updatedDagData as ImportAirflowDAG
 }
 
 /////////////////////////////////////////////////////////////////
@@ -1015,16 +968,7 @@ export function updateExportDagData(
     })
   }
 
-  const reducedDagData = Object.keys(updatedDagData).reduce((acc, key) => {
-    if (!fieldsToRemove.includes(key)) {
-      acc[key] = updatedDagData[key]
-    }
-    return acc
-  }, {} as AirflowWithDynamicKeys<ExportAirflowDAG>)
-
-  const finalDagData = reducedDagData as ExportAirflowDAG
-
-  return finalDagData
+  return updatedDagData as ExportAirflowDAG
 }
 
 export function updateCustomDagData(
@@ -1081,16 +1025,7 @@ export function updateCustomDagData(
     })
   }
 
-  const reducedDagData = Object.keys(updatedDagData).reduce((acc, key) => {
-    if (!fieldsToRemove.includes(key)) {
-      acc[key] = updatedDagData[key]
-    }
-    return acc
-  }, {} as AirflowWithDynamicKeys<CustomAirflowDAG>)
-
-  const finalDagData = reducedDagData as CustomAirflowDAG
-
-  return finalDagData
+  return updatedDagData as CustomAirflowDAG
 }
 
 export function createImportDagData(
@@ -1376,8 +1311,7 @@ export function updateGlobalConfigData(
     if (
       filteredSettings.some(
         (setting) => getKeyFromGlobalConfigLabel(setting.label) === key
-      ) &&
-      !fieldsToRemove.includes(key)
+      )
     ) {
       acc[key] = updatedConfigData[key]
     }
@@ -1449,10 +1383,10 @@ export const transformGenerateConnectionSettings = (
   }, {})
 
   return {
-    database_type: settingsMap['Database type'] || 'unknown',
-    version: settingsMap['Version'] || 'default',
-    hostname: settingsMap['Hostname'] || 'unknown',
+    database_type: settingsMap['Database type'],
+    version: settingsMap['Version'],
+    hostname: settingsMap['Hostname'],
     port: settingsMap['Port'] !== undefined ? settingsMap['Port'] : null,
-    database: settingsMap['Database'] || 'unknown'
+    database: settingsMap['Database']
   } as GenerateJDBCconnectionString
 }
