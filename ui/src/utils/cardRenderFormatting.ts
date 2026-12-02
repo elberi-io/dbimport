@@ -461,10 +461,10 @@ export function airflowTaskRowDataEdit(row: AirflowTask) {
     {
       label: 'Airflow Priority',
       value: row.airflow_priority,
-      type: SettingType.Text,
-      maxChar: 64,
+      type: SettingType.IntegerFromOneOrNull,
+      maxInt: 127,
       infoText: infoTexts.airflow.tasks.airflow_priority
-    }, // Free-text, varchar(64)
+    }, // Integer, tinyint(4)
     {
       label: 'Include in Airflow',
       value: row.include_in_airflow ? row.include_in_airflow : true,
@@ -582,10 +582,10 @@ export const initialCreateAirflowTaskSettings: EditSetting[] = [
   {
     label: 'Airflow Priority',
     value: null,
-    type: SettingType.Text,
-    maxChar: 64,
+    type: SettingType.IntegerFromOneOrNull,
+    maxInt: 127,
     infoText: infoTexts.airflow.tasks.airflow_priority
-  }, // Free-text, varchar(64)
+  }, // Integer, tinyint(4)
   {
     label: 'Include in Airflow',
     value: true,
