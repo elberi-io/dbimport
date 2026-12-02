@@ -599,6 +599,19 @@ def test_change_own_password_with_a_wrong_current_password_returns_403(
     assert _login(client, USERNAME, PASSWORD) == 200
 
 
+def test_change_own_password_without_the_current_password_returns_403(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    response = client.post(
+        f"/users/{USERNAME}/change_password",
+        json={"new_password": "new secret"},
+        headers=auth_headers,
+    )
+
+    assert response.status_code == 403
+    assert _login(client, USERNAME, PASSWORD) == 200
+
+
 def test_change_password_as_admin_needs_no_current_password(
     client: TestClient, admin_headers: dict[str, str], user: None
 ) -> None:
@@ -612,14 +625,16 @@ def test_change_password_as_admin_needs_no_current_password(
     assert _login(client, USERNAME, "set by admin") == 200
 
 
+@pytest.mark.parametrize("body", [None, {}])
 def test_delete_user_as_admin_removes_the_user(
     client: TestClient,
     admin_headers: dict[str, str],
     user: None,
     db_connection: sa.Connection,
+    body: dict[str, str] | None,
 ) -> None:
     response = client.request(
-        "DELETE", f"/users/{USERNAME}/delete", json={}, headers=admin_headers
+        "DELETE", f"/users/{USERNAME}/delete", json=body, headers=admin_headers
     )
 
     assert response.status_code == 200

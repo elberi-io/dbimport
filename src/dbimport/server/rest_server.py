@@ -343,7 +343,9 @@ async def change_the_user_password(
                 detail="You are only allowed to change your own password",
             )
 
-        if verify_password(password_data.old_password, user["password"]) == False:
+        if password_data.old_password is None or not verify_password(
+            password_data.old_password, user["password"]
+        ):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Current password does not match",
@@ -359,9 +361,8 @@ async def change_the_user_password(
 
 
 @app.delete("/users/{user}/delete", tags=["Credentials"])
-async def update_user_details(
+async def delete_a_user(
     user: str,
-    user_data: data_models.ChangeUser,
     current_user: Annotated[data_models.User, Depends(get_current_user)],
 ):
     username = user
@@ -389,7 +390,7 @@ async def update_user_details(
 
 
 @app.post("/users/{user}/update", response_model=data_models.User, tags=["Credentials"])
-async def update_user_details(  # noqa: F811  # the delete handler above has this name; renaming changes its operationId
+async def update_user_details(
     user: str,
     user_data: data_models.ChangeUser,
     current_user: Annotated[data_models.User, Depends(get_current_user)],

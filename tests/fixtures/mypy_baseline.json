@@ -102,8 +102,7 @@
   "src/dbimport/server/rest_server.py": {
     "assignment": 1,
     "attr-defined": 4,
-    "index": 62,
-    "no-redef": 1
+    "index": 65
   },
   "src/dbimport/server/rest_server_calls.py": {
     "assignment": 1
