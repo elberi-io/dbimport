@@ -1,7 +1,7 @@
 Airflow Integration
 ===================
 
-As the number of databases and tables that DBImport is importing, the need to automate the scheduling of these imports grows aswell. This is where the integration with Airflow is so useful. The basic of it is that DBImport generate the DAG to Airflow including all the steps that is required to import the tables defined in DBImport. The result is that no large intevention is needed to schedule and operate an environment with with 10000's of tables running daily imports.
+As the number of databases and tables that DBImport is importing, the need to automate the scheduling of these imports grows as well. This is where the integration with Airflow is so useful. The basic of it is that DBImport generate the DAG to Airflow including all the steps that is required to import the tables defined in DBImport. The result is that no large intervention is needed to schedule and operate an environment with 10000's of tables running daily imports.
 
 As described in the :doc:`quickstart` guide, the command to generate the Airflow DAG is the following::
 
@@ -26,7 +26,7 @@ In order to generate the DAG as described under Examples above, run the followin
 
 ./manage --airflowGenerate --airflowDAG=DBImport_DEMO
 
-This will create a DAG file in a staging table as configued in *airflow_dag_staging_directory*. The staging directory is not used by Airflow and the file will never be activated from there. But it's a good place to check the file to verify that it looks correct. Only needed for very complex DAG's with many independent tasks and dependencies. But as this is a simple DAG, we add the -w  or the --airflowWriteDAG to the command and write the DAG directy to Airflow::
+This will create a DAG file in a staging table as configured in *airflow_dag_staging_directory*. The staging directory is not used by Airflow and the file will never be activated from there. But it's a good place to check the file to verify that it looks correct. Only needed for very complex DAG's with many independent tasks and dependencies. But as this is a simple DAG, we add the -w  or the --airflowWriteDAG to the command and write the DAG directly to Airflow::
 
 ./manage --airflowGenerate --airflowDAG=DBImport_DEMO --airflowWriteDAG
 
@@ -64,7 +64,7 @@ In the *airflow_import_dags* there is a column called *run_import_and_etl_separa
 
 .. image:: img/airflow_import_etl_separate.jpg
 
-As you can see, the DBImport task is now split into two. One for the actuall import where the communication with the source system is taking place and one for ETL work where the Hive operations are happening. As the Import and ETL Tasks are running as default in separate pools, this is useful in order to minimize the number of sessions against the source system but at the same time have a larger number of sessions in Hive.
+As you can see, the DBImport task is now split into two. One for the actual import where the communication with the source system is taking place and one for ETL work where the Hive operations are happening. As the Import and ETL Tasks are running as default in separate pools, this is useful in order to minimize the number of sessions against the source system but at the same time have a larger number of sessions in Hive.
 
 
 Finish all Imports first
@@ -82,12 +82,12 @@ Now a new dummy task is added called *Import_Phase_Finished*. This Task will for
 Timezone
 --------
 
-When scheduling a job in Airflow, both the time of the jobs and the configured timezone comes into play to determine when the job should be executed. There are two different places to configure the timezone for a job. This also assumes that the Airflow server is running at UTC time. Otherwise that comes into play aswell.
+When scheduling a job in Airflow, both the time of the jobs and the configured timezone comes into play to determine when the job should be executed. There are two different places to configure the timezone for a job. This also assumes that the Airflow server is running at UTC time. Otherwise that comes into play as well.
 
 - | *default value*
   | In the configuration table, there is an entity called *timezone* that have a default value of UTC. That means that if nothing is specified on the DAG level, this is the timezone that the job will be scheduled at. This configuration must always exists. If you are running the Airflow server at a non-UTC timezone, just specify this as UTC and no time conversions will happen. 
 - | *DAG level*
-  | In all the 4 different DAG configuration tables, there is a column called *timezone*. Here you can override the default value and use something specific for that DAG. This is usefull if you for example import data from different regions around the world and want to schedule the time in the local time where the datasource exists. If no timezone is needed on the DAG level, put *null* into this column. 
+  | In all the 4 different DAG configuration tables, there is a column called *timezone*. Here you can override the default value and use something specific for that DAG. This is useful if you for example import data from different regions around the world and want to schedule the time in the local time where the datasource exists. If no timezone is needed on the DAG level, put *null* into this column. 
 
 
 .. note:: Specify a timezone other than UTC will also handle daylight time savings for that specific timezone. 
@@ -98,7 +98,7 @@ Customizing the DAG
 
 There are many ways to customize the DAG with additional Tasks. This can be SQL calls to execute after import is completed, sensors to run before the import to make sure that the data is loaded in the source system correctly before the import starts, trigger another DAG after a certain Task is completed or something else that solved each and every ones individual needs. 
 
-As there are many options for a custom Task to integrate into the DBImport DAG, we will first describe the place ment of the Task in the DAG. The best way to describe this is to add a number of Tasks to the Demo DAG that we use as an example on this page. The following Tasks have been created in the *airflow_tasks* table. 
+As there are many options for a custom Task to integrate into the DBImport DAG, we will first describe the placement of the Task in the DAG. The best way to describe this is to add a number of Tasks to the Demo DAG that we use as an example on this page. The following Tasks have been created in the *airflow_tasks* table. 
 
 +---------------+-----------------+--------------+-------------+-------------------------+-------------------+
 | dag_name      | task_name       | task_type    | placement   | task_dependency_in_main | task_config       |
@@ -123,7 +123,7 @@ With these custom Tasks the DAG will look something like this (custom Tasks mark
 Regarding the placement, these are the options you have
 
 ============ ================================================================================================================================
-before main  Tasks will be executed before the real DBImport starts. All these must be successfull in order for the normal imports to start
+before main  Tasks will be executed before the real DBImport starts. All these must be successful in order for the normal imports to start
 in main      Will be executed in parallel together with the import tasks
 after main   Once all imports are completed, these tasks will run
 ============ ================================================================================================================================
@@ -145,7 +145,7 @@ include_in_airflow  Enable or disable if this task should be in the configured D
 
 shell script
 ^^^^^^^^^^^^
-This task will run a Unix command or a shell script. The script to run is configued in the *task_config* column
+This task will run a Unix command or a shell script. The script to run is configured in the *task_config* column
 
 Hive SQL
 ^^^^^^^^
@@ -174,7 +174,7 @@ task_config column options
 <DAG>.<TASK>  Wait for a specific task in a DAG
 ============= =================================================
 
-There are two other parameters that controlls how ofter to poll for status and for how long the sensor should be doing that
+There are two other parameters that controls how often to poll for status and for how long the sensor should be doing that
 
 ======================= ======================================================================================================================
 sensor_poke_interval    The time in seconds between pokes. Too low number will create stress on the Airflow Scheduler. Defaults to 5 minutes
@@ -197,7 +197,7 @@ sensor_timeout_minutes  The timeout time in minutes until the sensor gives up an
 
 *Multi cluster ingestion*
 
-For multi cluster ingestions, this is the sensor that DBImport uses in the background to verify that data is loaded on the slave system beforestarting the import. The *sensor_connection* that is required is called **DBImport** and needs to be configured in Airflow connections with the same connection details as DBImport uses to connect to the configuration database. These are all available in the *dbimport.cfg* configuration file
+For multi cluster ingestions, this is the sensor that DBImport uses in the background to verify that data is loaded on the slave system before starting the import. The *sensor_connection* that is required is called **DBImport** and needs to be configured in Airflow connections with the same connection details as DBImport uses to connect to the configuration database. These are all available in the *dbimport.cfg* configuration file
 
 The actual SQL Query that is executed is::
 

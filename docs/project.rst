@@ -23,7 +23,7 @@ Versions
   - v0.51. Airflow integration
   - v0.50. Oracle Flashback support
   - v0.42. Support for more than MySQL as Hive Metastore
-  - v0.41. Adding imports and exports by searcing for tables and views
+  - v0.41. Adding imports and exports by searching for tables and views
   - v0.40. Exports to MsSQL, Oracle, MySQL and DB2 is fully supported
   - v0.30. Support for Merge in ETL Phase
   - v0.21. Import statistics in SQL Tables

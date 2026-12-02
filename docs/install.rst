@@ -4,7 +4,7 @@ Installing DBImport
 Installation
 ------------
 
-To install DBImport, please follow the steps on this page. That will setup DBImport and make you able to import your first database in notime.
+To install DBImport, please follow the steps on this page. That will setup DBImport and make you able to import your first database in no time.
 
 Download the source package from the latest release from the `GitHub Release Page <https://github.com/BerryOsterlund/DBImport/releases>`_. Create a directory and unpack the file::
 
@@ -54,7 +54,7 @@ There is a file inside the *conf* directory called *dbimport.cfg*. This file con
 SSL keys
 --------
 
-As DBImport is saving connection details to all databases its importing from, this data needs to be encrypted and stored in a secure way. To do that, we have a privat/public keypair that encrypts and decrypts the credentials to the source system. These keys needs to be configured. Default configuration is to have them under the conf directory. This can be changed in the *dbimport.cfg* if if needed. To create the keys with the default path, run the following command::
+As DBImport is saving connection details to all databases its importing from, this data needs to be encrypted and stored in a secure way. To do that, we have a privat/public keypair that encrypts and decrypts the credentials to the source system. These keys needs to be configured. Default configuration is to have them under the conf directory. This can be changed in the *dbimport.cfg* if needed. To create the keys with the default path, run the following command::
 
         openssl genrsa -out conf/dbimport_private_key.pem 8192
         openssl rsa -in conf/dbimport_private_key.pem -out conf/dbimport_public_key.pem -outform PEM -pubout
@@ -67,7 +67,7 @@ Database Setup
 
 As the configuration is all located in a MariaDB database, you need to create this database, give the DBImport user the permissions to create tables and then the *setup* tool will create the required tables in that database. We assume that you have a working MariaDB server as the setup of that is not part of this documentation.
 
-.. note:: Due to incombability between MariaDB and SQLAlchemy, MariaDB version 10.2.8 or earlier in the 10.2 series is not supported. Either run 10.1.x or 10.2.9 or newer
+.. note:: Due to incompatibility between MariaDB and SQLAlchemy, MariaDB version 10.2.8 or earlier in the 10.2 series is not supported. Either run 10.1.x or 10.2.9 or newer
 
 .. note:: The configuration database must use *latin1* as its character set. With *utf8mb3* or *utf8mb4*, creating the schema fails with error 1071 (specified key was too long), because several primary keys exceed the InnoDB key length limit of 3072 bytes. Create the database with::
 
@@ -103,7 +103,7 @@ Thats it. DBImport is now installed and ready for usage. If this is your first t
 Support for Spark
 -----------------
 
-If you are planning to use Spark there might be an incombability problem with python2 vs python3 and the topology script file in HDFS. 
+If you are planning to use Spark there might be an incompatibility problem with python2 vs python3 and the topology script file in HDFS. 
 
 .. note:: If you see the error ** SyntaxError: Missing parentheses in call to 'print'. Did you mean print(rack)?** when using the spark tool in DBImport, you know that you will have to fix this
 
@@ -115,9 +115,9 @@ The usual way to change this is the following
   - Make the same change on all nodes in the cluster. 
   - Restart affected services (HDFS, Yarn and so on)
 
-.. note:: If you dont want to create a seperate topology file and configuration, you can of course just change the first row in the default topology file on all nodes in the cluster
+.. note:: If you don't want to create a separate topology file and configuration, you can of course just change the first row in the default topology file on all nodes in the cluster
 
-Once that is changed, you need to update the Spark settings in the configuration file. These two different versions have been testad and works on HDP 2.6.5 and HDP 3.1.4
+Once that is changed, you need to update the Spark settings in the configuration file. These two different versions have been tested and works on HDP 2.6.5 and HDP 3.1.4
 
 Verified Spark settings for HDP 2.6.5::
 
@@ -193,7 +193,7 @@ Verified Spark settings for CDP 7.1.8::
 Iceberg
 -------
 
-.. note:: Iceberg support is in tech-preview state and havent been used as much in a stable production environment as normal imports have. Please keep this in mind when using it.
+.. note:: Iceberg support is in tech-preview state and haven't been used as much in a stable production environment as normal imports have. Please keep this in mind when using it.
 
 As Iceberg isn’t fully supported yet by CDP Private Cloud Base Edition, we need to manually install Iceberg and enable support for it. Download the Iceberg spark jar from Apache Iceberg homepage and upload that jar file to all nodes in the cluster. During development of Iceberg support in DBImport, the file and version used together with CDP 7.1.8 was *iceberg-spark-runtime-3.3_2.12-1.1.0.jar*.
 To enable DBImport to use Iceberg file format, you need to add the jar file to the *[Spark] jar_files* configuration in the config file.
