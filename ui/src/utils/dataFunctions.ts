@@ -870,7 +870,7 @@ export function updateImportDagData(
   )
 
   if (addTask === 'create') {
-    updatedDagData.tasks.push(newTaskData(filteredSettings))
+    updatedDagData.tasks = [...dagData.tasks, newTaskData(filteredSettings)]
   } else if (addTask === 'copy') {
     if (
       indexInTasks === undefined ||
@@ -929,7 +929,7 @@ export function updateExportDagData(
   )
 
   if (addTask === 'create') {
-    updatedDagData.tasks.push(newTaskData(filteredSettings))
+    updatedDagData.tasks = [...dagData.tasks, newTaskData(filteredSettings)]
   } else if (addTask === 'copy') {
     if (
       indexInTasks === undefined ||
@@ -986,7 +986,7 @@ export function updateCustomDagData(
   )
 
   if (addTask === 'create') {
-    updatedDagData.tasks.push(newTaskData(filteredSettings))
+    updatedDagData.tasks = [...dagData.tasks, newTaskData(filteredSettings)]
   } else if (addTask === 'copy') {
     if (
       indexInTasks === undefined ||
