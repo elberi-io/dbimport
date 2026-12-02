@@ -516,8 +516,8 @@ class DBCalls:
 
         log.info("User '%s' created", user.username)
 
-    def get_user(self, username):
-        """Returns a dict with user information from the database"""
+    def get_user(self, username: str) -> StoredUser | None:
+        """Returns the stored user, or None for an unknown name"""
         session = self.get_dbimport_session()
 
         try:
@@ -525,9 +525,11 @@ class DBCalls:
         finally:
             session.remove()
 
-        return None if stored is None else stored.model_dump()
+        return stored
 
-    def update_user(self, user, password_changed, current_user):
+    def update_user(
+        self, user: StoredUser, password_changed: bool, current_user: str
+    ) -> None:
         """Update a user object"""
         log = logging.getLogger(self.logger)
 
@@ -537,17 +539,17 @@ class DBCalls:
             log.info(
                 "User '%s' updated details for user '%s'",
                 current_user,
-                user["username"],
+                user.username,
             )
         else:
             log.info(
                 "User '%s' changed the password for user '%s'",
                 current_user,
-                user["username"],
+                user.username,
             )
 
         try:
-            AuthUsersRepository(session()).update(StoredUser.model_validate(user))
+            AuthUsersRepository(session()).update(user)
             session.commit()
         finally:
             session.remove()
@@ -1601,9 +1603,9 @@ class DBCalls:
             column: getattr(data, field)
             for column, field in IMPORT_TABLE_FIELDS.items()
         }
-        for column, default in _IMPORT_TABLE_DEFAULTS.items():
-            if settings[column] is None:
-                settings[column] = default
+        for key, default in _IMPORT_TABLE_DEFAULTS.items():
+            if settings[key] is None:
+                settings[key] = default
         settings["last_update_from_source"] = _stored_time(
             settings["last_update_from_source"], "last_update_from_source"
         )
