@@ -2568,7 +2568,9 @@ class DBCalls:
             "email_on_retries": self.convert_int_to_bool(dag.email_on_retries),
             "tags": dag.tags,
             "sla_warning_time": _time_text(dag.sla_warning_time),
-            "retry_exponential_backoff": dag.retry_exponential_backoff,
+            "retry_exponential_backoff": self.convert_int_to_bool(
+                dag.retry_exponential_backoff
+            ),
             "concurrency": dag.concurrency,
             "airflow_link": f"{airflow_url}/dags/{dag.dag_name}",
             "tasks": self.get_airflow_tasks(dagname),
@@ -2609,7 +2611,9 @@ class DBCalls:
             "email_on_retries": self.convert_int_to_bool(dag.email_on_retries),
             "tags": dag.tags,
             "sla_warning_time": _time_text(dag.sla_warning_time),
-            "retry_exponential_backoff": dag.retry_exponential_backoff,
+            "retry_exponential_backoff": self.convert_int_to_bool(
+                dag.retry_exponential_backoff
+            ),
             "concurrency": dag.concurrency,
             "airflow_link": f"{airflow_url}/dags/{dag.dag_name}",
             "tasks": self.get_airflow_tasks(dagname),
@@ -2655,7 +2659,9 @@ class DBCalls:
             "email_on_retries": self.convert_int_to_bool(dag.email_on_retries),
             "tags": dag.tags,
             "sla_warning_time": _time_text(dag.sla_warning_time),
-            "retry_exponential_backoff": dag.retry_exponential_backoff,
+            "retry_exponential_backoff": self.convert_int_to_bool(
+                dag.retry_exponential_backoff
+            ),
             "concurrency": dag.concurrency,
             "airflow_link": f"{airflow_url}/dags/{dag.dag_name}",
             "tasks": self.get_airflow_tasks(dagname),
@@ -2929,7 +2935,7 @@ class DBCalls:
             if airflow_dag.email_on_retries is None:
                 airflow_dag.email_on_retries = False
             if airflow_dag.retry_exponential_backoff is None:
-                airflow_dag.retry_exponential_backoff = 0
+                airflow_dag.retry_exponential_backoff = False
 
             dags.save_export_dag(
                 dagname,
@@ -3053,7 +3059,7 @@ class DBCalls:
             if airflow_dag.email_on_retries is None:
                 airflow_dag.email_on_retries = False
             if airflow_dag.retry_exponential_backoff is None:
-                airflow_dag.retry_exponential_backoff = 0
+                airflow_dag.retry_exponential_backoff = False
 
             dags.save_custom_dag(
                 dagname,

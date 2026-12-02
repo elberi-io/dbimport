@@ -3507,8 +3507,8 @@ DAG_DETAILS: dict[str, dict[str, object]] = {
         "metadata_import": True,
         "retry_exponential_backoff": True,
     },
-    "export": {"retries": 3, "retry_exponential_backoff": 1},
-    "custom": {"retries": 3, "retry_exponential_backoff": 1},
+    "export": {"retries": 3, "retry_exponential_backoff": True},
+    "custom": {"retries": 3, "retry_exponential_backoff": True},
 }
 LISTED_TASK = {
     "name": "prepare",
@@ -3717,6 +3717,43 @@ def test_bulk_update_of_airflow_dags_sets_every_field_it_accepts(
     ) == ("04:00", 0, "bulk", "etl", "UTC", "ops@example.com", 1, 1, "02:00:00", 6)
 
 
+@DAG_KINDS
+@pytest.mark.parametrize(("stored", "read"), [(1, True), (0, False), (2, False)])
+def test_get_airflow_dag_reads_retry_exponential_backoff_as_a_boolean(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    kind: str,
+    stored: int,
+    read: bool,
+) -> None:
+    _add_airflow_dag(db_connection, kind, retry_exponential_backoff=stored)
+
+    response = client.get(f"/airflow/dags/{kind}/dag_a", headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json()["retry_exponential_backoff"] is read
+
+
+@DAG_KINDS
+@pytest.mark.parametrize("number", [2, -1])
+def test_update_airflow_dag_with_retry_exponential_backoff_not_0_or_1_returns_422(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    db_connection: sa.Connection,
+    kind: str,
+    number: int,
+) -> None:
+    response = client.post(
+        f"/airflow/dags/{kind}/dag_a",
+        json={"name": "dag_a", "retry_exponential_backoff": number},
+        headers=auth_headers,
+    )
+
+    assert response.status_code == 422
+    assert _dag_names(db_connection, kind) == []
+
+
 DAG_DEFAULTED_COLUMNS: dict[str, tuple[str, ...]] = {
     "import": (
         "schedule_interval",
@@ -3793,9 +3830,9 @@ DAG_WRITE_FULL: dict[str, dict[str, object]] = {
         "filter_target_schema": "tgt",
         "filter_target_table": "ord*",
         "retries": 3,
-        "retry_exponential_backoff": 1,
+        "retry_exponential_backoff": True,
     },
-    "custom": {"retries": 3, "retry_exponential_backoff": 1},
+    "custom": {"retries": 3, "retry_exponential_backoff": True},
 }
 DAG_WRITE_COMMON: dict[str, object] = {
     "name": "dag_a",

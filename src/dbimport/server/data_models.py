@@ -759,7 +759,7 @@ class AirflowCustomDAG(RestModel):
     email_on_retries: bool | None = None
     tags: Varchar256 | None = None
     sla_warning_time: str | None = None
-    retry_exponential_backoff: TinyInt | None = None
+    retry_exponential_backoff: bool | None = None
     concurrency: TinyInt | None = None
     airflow_link: str | None = None
     tasks: list[AirflowTask] = []
@@ -783,7 +783,7 @@ class AirflowExportDAG(RestModel):
     email_on_retries: bool | None = None
     tags: Varchar256 | None = None
     sla_warning_time: str | None = None
-    retry_exponential_backoff: TinyInt | None = None
+    retry_exponential_backoff: bool | None = None
     concurrency: TinyInt | None = None
     airflow_link: str | None = None
     tasks: list[AirflowTask] = []
