@@ -209,14 +209,35 @@ def test_get_config_ignores_rows_of_unknown_keys(
 
 
 @pytest.mark.parametrize(
-    ("change", "status_code"),
+    ("change", "status_code", "detail"),
     [
-        ({"airflow_major_version": 3}, 400),
-        ({"restserver_authentication_method": "ldap"}, 400),
-        ({"timezone": " "}, 400),
-        ({"restserver_admin_user": "tester"}, 403),
-        ({"restserver_authentication_method": "pam"}, 403),
-        ({"restserver_token_ttl": 60}, 403),
+        (
+            {"airflow_major_version": 3},
+            400,
+            "The only valid values of 'airflow_major_version' are 1 and 2",
+        ),
+        (
+            {"restserver_authentication_method": "ldap"},
+            400,
+            "The only valid values of 'restserver_authentication_method' are"
+            " 'local' and 'pam'",
+        ),
+        ({"timezone": " "}, 400, "'timezone' must not be empty"),
+        (
+            {"restserver_admin_user": "tester"},
+            403,
+            "You are not allowed to update 'restserver_admin_user'",
+        ),
+        (
+            {"restserver_authentication_method": "pam"},
+            403,
+            "You are not allowed to update 'restserver_authentication_method'",
+        ),
+        (
+            {"restserver_token_ttl": 60},
+            403,
+            "You are not allowed to update 'restserver_token_ttl'",
+        ),
     ],
 )
 def test_update_config_invalid_or_admin_only_change_is_rejected(
@@ -224,10 +245,12 @@ def test_update_config_invalid_or_admin_only_change_is_rejected(
     auth_headers: dict[str, str],
     change: dict[str, object],
     status_code: int,
+    detail: str,
 ) -> None:
     response = client.post("/config/update_config", json=change, headers=auth_headers)
 
     assert response.status_code == status_code
+    assert response.json() == {"detail": detail}
 
 
 def test_update_config_stores_the_new_values(

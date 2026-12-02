@@ -795,51 +795,41 @@ class DBCalls:
         session = self.get_dbimport_session()
 
         # First check to make sure we have valid options in the changed options
-        try:
-            for key in data_models.Configuration.model_fields:
-                if type(getattr(configuration, key)) in (str, bool, int):
-                    # At this point, only configuration items that exists in the class is iterrated
-                    if type(getattr(configuration, key)) is str:
-                        if (
-                            getattr(configuration, key) is None
-                            or getattr(configuration, key).strip() == ""
-                        ):
-                            raise HTTPException(
-                                status_code=status.HTTP_400_BAD_REQUEST,
-                                detail=f"'{key}' requres a string value",
-                            )
+        for key in data_models.Configuration.model_fields:
+            if type(getattr(configuration, key)) in (str, bool, int):
+                if (
+                    type(getattr(configuration, key)) is str
+                    and getattr(configuration, key).strip() == ""
+                ):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"'{key}' must not be empty",
+                    )
 
-                    if key == "airflow_major_version" and getattr(
-                        configuration, key
-                    ) not in (1, 2):
-                        raise HTTPException(
-                            status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="only valid options for 'airflow_major_version' is '1' and '2'",
-                        )
+                if key == "airflow_major_version" and getattr(
+                    configuration, key
+                ) not in (1, 2):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="The only valid values of 'airflow_major_version' are 1 and 2",
+                    )
 
-                    if key == "restserver_authentication_method" and getattr(
-                        configuration, key
-                    ) not in ("local", "pam"):
-                        raise HTTPException(
-                            status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="only valid options for 'restserver_authentication_method' is 'local' and 'pam'",
-                        )
+                if key == "restserver_authentication_method" and getattr(
+                    configuration, key
+                ) not in ("local", "pam"):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="The only valid values of 'restserver_authentication_method' are 'local' and 'pam'",
+                    )
 
-                    if (
-                        config_keys.BY_NAME[key].admin_only
-                        and current_user != self.admin_user
-                    ):
-                        raise HTTPException(
-                            status_code=status.HTTP_403_FORBIDDEN,
-                            detail=f"You are not allowed to update '{key}'",
-                        )
-
-        except AttributeError as e:
-            print(e)
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="invalid configuration option",
-            ) from e
+                if (
+                    config_keys.BY_NAME[key].admin_only
+                    and current_user != self.admin_user
+                ):
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail=f"You are not allowed to update '{key}'",
+                    )
 
         changes = {
             key: getattr(configuration, key)
