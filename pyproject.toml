@@ -112,6 +112,11 @@ dev = [
     "pytest>=9.1.1",
     "ruff>=0.17.3",
 ]
+# Spark for the local end-to-end environment (compose.e2e.yaml);
+# on a cluster, pyspark comes with the Spark installation.
+e2e = [
+    "pyspark==4.1.4",
+]
 
 [tool.ruff]
 # The launchers in bin/ have no .py extension.
@@ -298,9 +303,10 @@ extra_checks = true
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-# Libraries without type information. pyspark and pyspark_llap are not
-# installed (they come with the cluster); spark_udf and spark_udf2 are
-# dbimport.common modules that Spark imports by file name.
+# Libraries without type information. pyspark_llap is not installed and
+# pyspark only in the uv group e2e (on a cluster both come with Spark);
+# spark_udf and spark_udf2 are dbimport.common modules that Spark imports
+# by file name.
 module = [
     "TCLIService.*",
     "boto3.*",
@@ -350,7 +356,8 @@ ignore_imports = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# tests/e2e runs only in the runner of compose.e2e.yaml (DEVELOPMENT.md).
+testpaths = ["tests/unit", "tests/integration"]
 # "." makes the shared test helpers importable as tests.configdb; the
 # dbimport package itself is installed into the environment by uv sync.
 pythonpath = ["."]

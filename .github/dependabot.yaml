@@ -22,6 +22,11 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # Iceberg 1.12 has no Spark runtime for 4.2 or later; the runner of
+      # compose.e2e.yaml pins the matching jar (DEVELOPMENT.md).
+      - dependency-name: "pyspark"
+        versions: [">=4.2"]
 
   - package-ecosystem: "npm"
     directory: "/ui"

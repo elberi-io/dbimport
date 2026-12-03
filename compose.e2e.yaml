@@ -1,0 +1,78 @@
+# Local end-to-end environment (DEVELOPMENT.md, "End-to-end tests"). Not
+# for production use.
+#
+#   docker compose -f compose.e2e.yaml up -d --wait --build    # start services
+#   docker compose -f compose.e2e.yaml run --rm --build runner  # run tests/e2e
+#   docker compose -f compose.e2e.yaml down -v                  # stop, delete data
+#
+# Credentials are throwaway values for local use; the Kerberos keys are
+# generated when the kdc service starts.
+name: dbimport-e2e
+
+services:
+  kdc:
+    build: tests/e2e/kdc
+    volumes:
+      - ./tests/e2e/krb5.conf:/etc/krb5.conf:ro
+      - keytabs:/keytabs
+    healthcheck:
+      test: ["CMD", "sh", "-c", "test -f /tmp/ready && pidof krb5kdc"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mysql:
+    image: mysql:9.7.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - ./tests/e2e/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-usource", "-psource"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  metastore:
+    build: tests/e2e/metastore
+    environment:
+      SERVICE_NAME: metastore
+      DB_DRIVER: mysql
+      HIVE_CUSTOM_CONF_DIR: /hive-conf
+    volumes:
+      - ./tests/e2e/metastore/hive-conf:/hive-conf:ro
+      - warehouse:/warehouse
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/9083"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  runner:
+    build:
+      context: .
+      dockerfile: tests/e2e/runner/Dockerfile
+    profiles: [runner]
+    command: ["uv", "run", "--locked", "--group", "e2e", "pytest", "-p", "no:cacheprovider", "tests/e2e"]
+    # Only what the tests need, read-only: not .env, conf/ or .git.
+    volumes:
+      - ./pyproject.toml:/work/pyproject.toml:ro
+      - ./uv.lock:/work/uv.lock:ro
+      - ./README.rst:/work/README.rst:ro
+      - ./src:/work/src:ro
+      - ./tests:/work/tests:ro
+      - ./tests/e2e/krb5.conf:/etc/krb5.conf:ro
+      - keytabs:/keytabs:ro
+      - warehouse:/warehouse
+    depends_on:
+      kdc:
+        condition: service_healthy
+      metastore:
+        condition: service_healthy
+
+volumes:
+  keytabs:
+  warehouse:
