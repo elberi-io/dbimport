@@ -1,7 +1,7 @@
 Statistics
 ==========
 
-There are three different ways to get statistics out of DBImport. Two of them saves the finished exports and imports statistics in a JSON format and sends them to a REST or Kafka endpoint and the third option is the statistics tables inside the DBImport configuration database. The JSON data is created only if configured in the configuration table. The statistics in the database tables are always created as DBImport is using that internally aswell.
+There are three different ways to get statistics out of DBImport. Two of them saves the finished exports and imports statistics in a JSON format and sends them to a REST or Kafka endpoint and the third option is the statistics tables inside the DBImport configuration database. The JSON data is created only if configured in the configuration table. The statistics in the database tables are always created as DBImport is using that internally as well.
 
 Database Tables
 ^^^^^^^^^^^^^^^
@@ -35,7 +35,7 @@ default format for imports
 
     {
         "type": "import", 
-        "hive_db": "defaul", 
+        "hive_db": "default", 
         "hive_table": "table1", 
         "import_phase": "full", 
         "etl_phase": "truncate_insert", 
@@ -133,7 +133,7 @@ The extended format depends on what import or export method you are using. The i
 JSON information about Airflow DAG executions
 ---------------------------------------------
 
-It's possible to send a JSON when an Airflow DAG is started and stopped. To enable this feature, set valueInt_ to 1 in configuration_ table where the configKey is post_airflow_dag_operations_. The result will be that the start task, after passsing if it's ok to start, will send a JSON saying that the DAG started. The stop task will also send a JSON saying that the DAG is finished. The JSON have the following format.
+It's possible to send a JSON when an Airflow DAG is started and stopped. To enable this feature, set valueInt_ to 1 in configuration_ table where the configKey is post_airflow_dag_operations_. The result will be that the start task, after passing if it's ok to start, will send a JSON saying that the DAG started. The stop task will also send a JSON saying that the DAG is finished. The JSON have the following format.
 
 Start JSON
 

@@ -23,7 +23,7 @@ Full imports reads the entire Hive table and makes a copy of it available in the
   101. | *Clear table rowcount*
        | Removes the number of rows that was import in the previous import of the table
   102. | *Update Hive statistics on exported table*
-       | Updates all the statistcs in Hive for the table that is exported. This is needed for correct row count
+       | Updates all the statistics in Hive for the table that is exported. This is needed for correct row count
   103. | *Create Export Temp table*
        | If required, the export will create an Export Temp Table.
   104. | *Truncate Export Temp table*
@@ -58,7 +58,7 @@ An incremental export keeps track of how much data have been read from the Hive 
   151. | *Clear table rowcount*
        | Removes the number of rows that was import in the previous import of the table
   152. | *Update Hive statistics on exported table*
-       | Updates all the statistcs in Hive for the table that is exported. This is needed for correct row count
+       | Updates all the statistics in Hive for the table that is exported. This is needed for correct row count
   153. | *Create Export Temp table*
        | The Export Temp Table will be created.
   154. | *Truncate Export Temp table*

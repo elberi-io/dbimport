@@ -386,6 +386,23 @@ def _save_airflow_tasks(
         )
 
 
+def _dag_name_conflict(
+    log: logging.Logger, dag_type: str, dagname: str, other_types: set[str]
+) -> HTTPException:
+    """The 409 to raise for saving a DAG whose name a DAG of another type has."""
+    types = ", ".join(sorted(other_types))
+    log.error(
+        "Airflow %s DAG '%s' was not saved: a DAG of type %s has that name",
+        dag_type,
+        dagname,
+        types,
+    )
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail=f"The Airflow DAG name is already used by a DAG of type {types}",
+    )
+
+
 def _time_text(value: time | None) -> str | None:
     return None if value is None else value.strftime("%H:%M:%S")
 
@@ -778,51 +795,41 @@ class DBCalls:
         session = self.get_dbimport_session()
 
         # First check to make sure we have valid options in the changed options
-        try:
-            for key in data_models.Configuration.model_fields:
-                if type(getattr(configuration, key)) in (str, bool, int):
-                    # At this point, only configuration items that exists in the class is iterrated
-                    if type(getattr(configuration, key)) is str:
-                        if (
-                            getattr(configuration, key) is None
-                            or getattr(configuration, key).strip() == ""
-                        ):
-                            raise HTTPException(
-                                status_code=status.HTTP_400_BAD_REQUEST,
-                                detail=f"'{key}' requres a string value",
-                            )
+        for key in data_models.Configuration.model_fields:
+            if type(getattr(configuration, key)) in (str, bool, int):
+                if (
+                    type(getattr(configuration, key)) is str
+                    and getattr(configuration, key).strip() == ""
+                ):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"'{key}' must not be empty",
+                    )
 
-                    if key == "airflow_major_version" and getattr(
-                        configuration, key
-                    ) not in (1, 2):
-                        raise HTTPException(
-                            status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="only valid options for 'airflow_major_version' is '1' and '2'",
-                        )
+                if key == "airflow_major_version" and getattr(
+                    configuration, key
+                ) not in (1, 2):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="The only valid values of 'airflow_major_version' are 1 and 2",
+                    )
 
-                    if key == "restserver_authentication_method" and getattr(
-                        configuration, key
-                    ) not in ("local", "pam"):
-                        raise HTTPException(
-                            status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="only valid options for 'restserver_authentication_method' is 'local' and 'pam'",
-                        )
+                if key == "restserver_authentication_method" and getattr(
+                    configuration, key
+                ) not in ("local", "pam"):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="The only valid values of 'restserver_authentication_method' are 'local' and 'pam'",
+                    )
 
-                    if (
-                        config_keys.BY_NAME[key].admin_only
-                        and current_user != self.admin_user
-                    ):
-                        raise HTTPException(
-                            status_code=status.HTTP_403_FORBIDDEN,
-                            detail=f"You are not allowed to update '{key}'",
-                        )
-
-        except AttributeError as e:
-            print(e)
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="invalid configuration option",
-            ) from e
+                if (
+                    config_keys.BY_NAME[key].admin_only
+                    and current_user != self.admin_user
+                ):
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail=f"You are not allowed to update '{key}'",
+                    )
 
         changes = {
             key: getattr(configuration, key)
@@ -2710,14 +2717,9 @@ class DBCalls:
 
         try:
             dags = AirflowDAGsRepository(session())
-            if dags.dag_types_named(dagname) - {"import"}:
-                log.error(
-                    "Airflow Import DAG creation was denied as the name was already existing on custom or export DAG"
-                )
-                return (
-                    "Ariflow DAG with the specified name already exists as Custom or Export",
-                    400,
-                )
+            other_types = dags.dag_types_named(dagname) - {"import"}
+            if other_types:
+                raise _dag_name_conflict(log, "import", dagname, other_types)
 
             log.info(
                 "User '%s' updated/created Airflow import DAG '%s'",
@@ -2842,14 +2844,9 @@ class DBCalls:
 
         try:
             dags = AirflowDAGsRepository(session())
-            if dags.dag_types_named(dagname) - {"export"}:
-                log.error(
-                    "Airflow Import DAG creation was denied as the name was already existing on custom or export DAG"
-                )
-                return (
-                    "Ariflow DAG with the specified name already exists as Custom or Export",
-                    400,
-                )
+            other_types = dags.dag_types_named(dagname) - {"export"}
+            if other_types:
+                raise _dag_name_conflict(log, "export", dagname, other_types)
 
             log.info(
                 "User '%s' updated/created Airflow export DAG '%s'",
@@ -2968,14 +2965,9 @@ class DBCalls:
 
         try:
             dags = AirflowDAGsRepository(session())
-            if dags.dag_types_named(dagname) - {"custom"}:
-                log.error(
-                    "Airflow Import DAG creation was denied as the name was already existing on custom or export DAG"
-                )
-                return (
-                    "Ariflow DAG with the specified name already exists as Custom or Export",
-                    400,
-                )
+            other_types = dags.dag_types_named(dagname) - {"custom"}
+            if other_types:
+                raise _dag_name_conflict(log, "custom", dagname, other_types)
 
             log.info(
                 "User '%s' updated/created Airflow custom DAG '%s'",

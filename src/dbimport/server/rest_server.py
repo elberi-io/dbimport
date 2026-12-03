@@ -212,7 +212,9 @@ def authenticate_user(username: str, password: str):
             return True
 
     else:
-        print("AUTHENTICATION_METHOD har fel värde")
+        log.error(
+            "Unknown REST server authentication method '%s'", AUTHENTICATION_METHOD
+        )
         return False
 
     return False

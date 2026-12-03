@@ -136,7 +136,7 @@ function AirflowCustom() {
       { type: 'custom', dagData: newDagDataCopy },
       {
         onSuccess: () => {
-          console.log('Save renamned copy successful')
+          console.log('Save renamed copy successful')
 
           deleteDag(
             { type: 'custom', dagName },

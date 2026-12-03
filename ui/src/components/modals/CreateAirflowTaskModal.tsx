@@ -299,7 +299,7 @@ function CreateAirflowTaskModal({
               duplicateTaskName
                 ? `Task Name already exists on this DAG. Please choose a different name.`
                 : reservedValue
-                ? `Task Name is reseved and can not be used. Please choose a different name.`
+                ? `Task Name is reserved and can not be used. Please choose a different name.`
                 : ''
             }
           />

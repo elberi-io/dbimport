@@ -106,7 +106,7 @@ KEYS: tuple[ConfigKey, ...] = (
         "airflow_dbimport_commandpath",
         "str",
         "sudo -iu ${SUDO_USER} /usr/local/dbimport/",
-        "This is the path to DBImport. If sudo is required, this can be added here aswell. Use the variable ${SUDO_USER} instead of hardcoding the sudo username. Must end with a /",
+        "This is the path to DBImport. If sudo is required, this can be added here as well. Use the variable ${SUDO_USER} instead of hardcoding the sudo username. Must end with a /",
     ),
     ConfigKey(
         "airflow_default_pool_size",
@@ -349,7 +349,7 @@ KEYS: tuple[ConfigKey, ...] = (
         "kafka_brokers",
         "str",
         "localhost:9092",
-        "Comma separeted list of Kafka brokers",
+        "Comma separated list of Kafka brokers",
     ),
     ConfigKey("kafka_saslmechanism", "str", "GSSAPI", "Kafka SASL mechanism"),
     ConfigKey("kafka_securityprotocol", "str", "SASL_SSL", "Kafka Security Protocol"),

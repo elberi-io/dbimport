@@ -139,7 +139,7 @@ function AirflowImport() {
       { type: 'import', dagData: newDagDataCopy },
       {
         onSuccess: () => {
-          console.log('Save renamned copy successful')
+          console.log('Save renamed copy successful')
 
           deleteDag(
             { type: 'import', dagName },

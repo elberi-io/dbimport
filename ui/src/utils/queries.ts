@@ -664,7 +664,7 @@ export const useCustomAirflows = (): UseQueryResult<
   })
 }
 
-// Get an airlow DAG
+// Get an Airflow DAG
 
 const getAirflowDAG = async (type: string, dagName: string) => {
   const encodedDagName = encodeURIComponent(dagName)

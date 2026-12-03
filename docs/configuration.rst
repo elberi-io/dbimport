@@ -1,7 +1,7 @@
 Configuration
 =============
 
-.. note:: The current version of DBImport dont have the webUI available. That means that the most of the configuration that needs to be done have to be directly in the MySQL database. Current users of DBImport use HeidiSQL_ as the client tool to change the configuration in the database
+.. note:: The current version of DBImport doesn't have the webUI available. That means that the most of the configuration that needs to be done have to be directly in the MySQL database. Current users of DBImport use HeidiSQL_ as the client tool to change the configuration in the database
 
 .. _HeidiSQL: https://www.heidisql.com/
 
@@ -21,7 +21,7 @@ airflow_dag_directory            valueStr Airflow path to DAG directory. When us
 airflow_dag_file_group           valueStr Group owner of created DAG file
 airflow_dag_file_permission      valueStr File permission of created DAG file
 airflow_dag_staging_directory    valueStr Airflow path to staging DAG directory
-airflow_dbimport_commandpath     valueStr This is the path to DBImport. If sudo is required, this can be added here aswell. Use the variable ${SUDO_USER} instead of hardcoding the sudo username. Must end with a /
+airflow_dbimport_commandpath     valueStr This is the path to DBImport. If sudo is required, this can be added here as well. Use the variable ${SUDO_USER} instead of hardcoding the sudo username. Must end with a /
 airflow_default_pool_size        valueInt If DBImport creates the Airflow pool, this is the initial size of it
 airflow_disable                  valueInt Disable All executions from Airflow. This is what the "start" Task is looking at
 airflow_dummy_task_queue         valueStr Queue to use for dummy tasks (stop, stage_one_complete and more)
@@ -64,7 +64,7 @@ import_staging_table             valueStr Name of staging table to use during Im
 import_start_disable             valueInt With 1, you prevent new Import tasks from starting. Running tasks will be completed
 import_work_database             valueStr Name of work database to use during Imports. This is used for internal tables and should not be accessed by end-users. {DATABASE} is supported within the name and will be replaced during import with the name of the import database.
 import_work_table                valueStr Prefix-name of work tables to use during Imports. These tables is used for internal DBImport tables and should not be access by end-users. Both {DATABASE} and {TABLE} is supported within the name and will be replaced during import with the name of the import database and table.  Both {DATABASE} and {TABLE} must be used once, but {DATABASE} could be specified in the "import_work_database" setting instead
-kafka_brokers                    valueStr Comma separeted list of Kafka brokers
+kafka_brokers                    valueStr Comma separated list of Kafka brokers
 kafka_saslmechanism              valueStr Kafka SASL mechanism
 kafka_securityprotocol           valueStr Kafka Security Protocol
 kafka_topic                      valueStr Kafka topic to send the data to
@@ -112,7 +112,7 @@ You will first get a question about what Database Connection that the username a
 JDBC Connection String
 ^^^^^^^^^^^^^^^^^^^^^^
 
-The JDBC string needs to be entered manually into the *jdbc_url* column in the *jdbc_connections* table. Common for all JDBC connection strings is that you can add additional settings that is separated by a ; after the JDBC string that is documentat at each database type. 
+The JDBC string needs to be entered manually into the *jdbc_url* column in the *jdbc_connections* table. Common for all JDBC connection strings is that you can add additional settings that is separated by a ; after the JDBC string that is documented at each database type. 
 
 
 **DB2 AS400**::
@@ -125,7 +125,7 @@ The JDBC string needs to be entered manually into the *jdbc_url* column in the *
 
 **Microsoft SQL Server**
 
-There are two different ways to enter the JDBC URL for MSSQL. Default Microsoft JDBC or jTDS JDBC. jTDS is used when you are autenticating with a user that is in AD and the standard Microsoft JDBC is used when the SQL Server have local users that you connect with::
+There are two different ways to enter the JDBC URL for MSSQL. Default Microsoft JDBC or jTDS JDBC. jTDS is used when you are authenticating with a user that is in AD and the standard Microsoft JDBC is used when the SQL Server have local users that you connect with::
 
     jdbc:sqlserver://<HOSTNAME>:<PORT>;database=<DATBASE NAME>
     jdbc:jtds:sqlserver://<HOSTNAME>:<PORT>;useNTLMv2=true;domain=<DOMAIN>;databaseName=<DATBASE NAME>
@@ -158,12 +158,12 @@ After the Database Connection is created, JDBC string is entered and username/pa
 AWS S3 Connections
 ------------------
 
-DBImport have support for writing data from Hive into a S3 bucket. Even if this is strictly not a JDBC connection, the configuration and handling of the S3 connection is still configured in the jdbc_connections table. In order to make the configuation of AWS connections compatiable with the rest of DBImport, the connection string in the *jdbc_url* column wont be following the S3 default bucket string path, but instead containing additional information that is required in order to successfully write data to S3.
+DBImport have support for writing data from Hive into a S3 bucket. Even if this is strictly not a JDBC connection, the configuration and handling of the S3 connection is still configured in the jdbc_connections table. In order to make the configuration of AWS connections compatible with the rest of DBImport, the connection string in the *jdbc_url* column wont be following the S3 default bucket string path, but instead containing additional information that is required in order to successfully write data to S3.
 
 AccessKeyId and SecretAccessKey
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The AccessKeyId and SecretAccessKey is encrypted and stored in the jdbc_connection table together with S3 adress string and other information. To encrypt and save the AccessKeyId and SecretAccessKey, you need to run the *manage* command tool::
+The AccessKeyId and SecretAccessKey is encrypted and stored in the jdbc_connection table together with S3 address string and other information. To encrypt and save the AccessKeyId and SecretAccessKey, you need to run the *manage* command tool::
 
     manage --encryptCredentials
 
@@ -205,7 +205,7 @@ assumeRole  Optional  What iam role to assume before starting to write to S3.
 proxy       Optional  Proxy server used to communicate outside the company network. Format is https://server:port
 =========== ========= ===========================================================================================
 
-A full example of a S3 string with both a role and a proxy conbfigured::
+A full example of a S3 string with both a role and a proxy configured::
 
     s3a://my-special-bucket/data-from-hive;format=parquet;assumeRole=arn:aws:iam::123456789012:role/AssumeRoleForMe;proxy=https://proxyserver.democompany.se:8080;region=eu-west-1
 
@@ -217,7 +217,7 @@ Target bucket and folder where the export will write it's data will be in the bu
 Adding tables to Import
 -----------------------
 
-There are two ways to add tables from sources that we are going to import. Manually direct in the database or by running the search tool and add the dicsovered tables to the import_tables table. This documentation is about the search tool
+There are two ways to add tables from sources that we are going to import. Manually direct in the database or by running the search tool and add the discovered tables to the import_tables table. This documentation is about the search tool
 
 The most simple way to search for tables to import is by running the following::
 
@@ -225,14 +225,14 @@ The most simple way to search for tables to import is by running the following::
 
 This will add all tables and view that the tool can discover on the source database specified by <DATABASE CONNECTION> and add them to the <HIVE DB>.
 
-In some cases, you dont want to add all the tables that the tool discovers. Maybe the tool discovers system tables, temp tables or other unwanted stuff that is not needed. To handle that, you can add filters for the schema and the table on the source system. The is done by adding the following to the **manage** command.
+In some cases, you don't want to add all the tables that the tool discovers. Maybe the tool discovers system tables, temp tables or other unwanted stuff that is not needed. To handle that, you can add filters for the schema and the table on the source system. The is done by adding the following to the **manage** command.
 
 == ===================================================
 -S Filter the schema name. * as wildcard is supported
 -T Filter the table name. * as wildcard is supported
 == ===================================================
 
-You also have the ability to controll what the table in Hive should be called. The following options are available for you to change the table name
+You also have the ability to control what the table in Hive should be called. The following options are available for you to change the table name
 
 ===========================  ===================================================================================================================
 \\-\\-addCounterToTable      Adds a number to the table name. Starts from 1 if not \\-\\-counterStart is supplied
@@ -245,7 +245,7 @@ You also have the ability to controll what the table in Hive should be called. T
 Adding tables to Export
 -----------------------
 
-There are two ways to add tables from Hive that we are going to export. Manually direct in the database or by running the search tool and add the dicsovered tables to the export_tables table. This documentation is about the search tool
+There are two ways to add tables from Hive that we are going to export. Manually direct in the database or by running the search tool and add the discovered tables to the export_tables table. This documentation is about the search tool
 
 The most simple way to search for tables to export is by running the following::
 
@@ -253,14 +253,14 @@ The most simple way to search for tables to export is by running the following::
 
 This will add all tables and view that the tool can discover in Hive as exports to the connection specified by <DATABASE CONNECTION> and in the schema specified in <SCHEMA>.
 
-In most cases, you dont want to export all tables in Hive to a specific database. To handle that, you can add filters for the Hive database and/or table. The is done by adding the following to the **manage** command.
+In most cases, you don't want to export all tables in Hive to a specific database. To handle that, you can add filters for the Hive database and/or table. The is done by adding the following to the **manage** command.
 
 == ======================================================
 -h Filter the Hive Database. * as wildcard is supported
 -t Filter the Hive Table. * as wildcard is supported
 == ======================================================
 
-You also have the ability to controll what the table in the remote database should be called. The following options are available for you to change the table name
+You also have the ability to control what the table in the remote database should be called. The following options are available for you to change the table name
 
 ===========================  ====================================================================================================================
 \\-\\-addCounterToTable      Adds a number to the table name. Starts from 1 if not \\-\\-counterStart is supplied
@@ -273,7 +273,7 @@ You also have the ability to controll what the table in the remote database shou
 Validation
 ----------
 
-There are two validation methods available for DBImport. Row count and custom SQL. Row count is doing exactly what it says it's doing. Count the number of rows available in the source/target database and count the number of rows in Hive. If these match, validation succeeded. There is a certain amonut of missmatch allowed and this can be configured to allow a certain amount of missmatched rows. The other option is to use a custom SQL code. There is one SQL for the source/target database and one SQL for the Hive database. These SQL codes will be executed and the result will be converted to a json document with only the values. Columnnames and such are not part of the json document. When both SQL queries have been executed, the two json documents must match. So if you want to use a sum() on the primary key and compare that result, it would work. Or if you want a max() on a timestamp column, that works as well. Or maybe just the last 10 rows inserted, that is also possible. There is a limit on 512 bytes for the json file, but nothing else.
+There are two validation methods available for DBImport. Row count and custom SQL. Row count is doing exactly what it says it's doing. Count the number of rows available in the source/target database and count the number of rows in Hive. If these match, validation succeeded. There is a certain amount of mismatch allowed and this can be configured to allow a certain amount of mismatched rows. The other option is to use a custom SQL code. There is one SQL for the source/target database and one SQL for the Hive database. These SQL codes will be executed and the result will be converted to a json document with only the values. Columnnames and such are not part of the json document. When both SQL queries have been executed, the two json documents must match. So if you want to use a sum() on the primary key and compare that result, it would work. Or if you want a max() on a timestamp column, that works as well. Or maybe just the last 10 rows inserted, that is also possible. There is a limit on 512 bytes for the json file, but nothing else.
 
 
 Row count validation
@@ -292,11 +292,11 @@ validationMethod
 
 validate_source
  Where should the source row count come from. There are two option. DBImport can execute a "select count(*) from ..." or just take the number of rows that spark or sqoop imported and use that as the number of rows in the source system. 
- Both have it's advantages. Running the select count(*) statement will return the actual rows on the source systemen, regardless of how many rows sqoop or spark imported. But lets say it's a log table and the table is filled with new data all the time. Then the number of rows that was added between the select statement and the time for spark or sqoop to execute will most likely exceed the allowed number of difference in row count between source and Hive. In this case, it's better to use the 'sqoop' method. Then the number of rows in the source system will be what spark or sqoop imported. 
+ Both have it's advantages. Running the select count(*) statement will return the actual rows on the source system, regardless of how many rows sqoop or spark imported. But lets say it's a log table and the table is filled with new data all the time. Then the number of rows that was added between the select statement and the time for spark or sqoop to execute will most likely exceed the allowed number of difference in row count between source and Hive. In this case, it's better to use the 'sqoop' method. Then the number of rows in the source system will be what spark or sqoop imported. 
  **Note**: Even if the setting is 'sqoop', it also works for spark. This is a legacy setting that was created when only sqoop was supported by DBImport.
 
 validate_diff_allowed
- The default setting is -1. That means that the number of rows that are allowed to diff is handled automaticly. If it's a large table with many rows, the allowed diff is larger than a small table. 
+ The default setting is -1. That means that the number of rows that are allowed to diff is handled automatically. If it's a large table with many rows, the allowed diff is larger than a small table. 
  Setting this to a fixed value will only allow these many rows in diff. 
  **Note**: Formula for auto settings is the following. *rowcount*(50/(100*math.sqrt(rowcount)))*
 
