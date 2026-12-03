@@ -133,6 +133,40 @@ uv run pytest
 Known bugs are recorded as expected failures (`xfail`, strict), so a fix
 shows up as an unexpected pass and the marker must be removed with it.
 
+### End-to-end tests
+
+End-to-end tests (`tests/e2e/`) run against a local stand-in for a
+cluster, so import runs can be tested without one. `compose.e2e.yaml`
+defines it: Spark in local mode in a runner container, a Hive metastore
+on MySQL, an MIT Kerberos KDC, and an Iceberg warehouse on a shared
+Docker volume. The MySQL server also holds the source database. `uv run
+pytest` does not collect these tests; they run only in the runner, which
+installs the uv group `e2e` (`pyspark`):
+
+```bash
+docker compose -f compose.e2e.yaml up -d --wait --build
+docker compose -f compose.e2e.yaml run --rm --build runner
+docker compose -f compose.e2e.yaml down -v
+```
+
+The first build downloads the base images, Java, `pyspark` and the jars;
+the four images take about 8 GB of disk. The services use their own
+compose project (`dbimport-e2e`), so they do not touch the database from
+`compose.yaml`. The runner needs network access when it runs: it installs
+DBImport from the mounted sources with the `uv_build` backend from PyPI.
+Hadoop security is off, so Kerberos is covered by the ticket check only,
+not between Spark and the metastore. Not covered: exports, running a
+generated DAG, sqoop, the Hive engine, Glue and S3.
+
+`pyspark`, the Iceberg Spark runtime jar in `tests/e2e/runner/Dockerfile`
+and the metastore image are upgraded together: the jar must match the
+Spark minor version (Dependabot ignores `pyspark` 4.2 and later until
+Iceberg has a runtime for them), and the metastore must still serve the
+Hive 2.3 client that comes with Spark (the reason for Hive 4.0.0 is in
+`tests/e2e/metastore/Dockerfile`). A newer metastore needs an Iceberg
+catalog that does not go through that client, such as the Iceberg REST
+catalog that the Hive metastore serves from 4.1.0.
+
 ## Checks
 
 CI (`.github/workflows/ci.yaml`) runs these on every pull request. Run them

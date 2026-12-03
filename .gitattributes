@@ -1,0 +1,5 @@
+# Files that run in Linux containers keep LF line endings in every
+# checkout, also where core.autocrlf would convert them (Windows): sh
+# fails on CRLF.
+*.sh text eol=lf
+tests/e2e/** text eol=lf
