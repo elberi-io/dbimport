@@ -14,7 +14,10 @@ under `~/work`), not under `/mnt/c`.
 - Linux, or WSL 2 with Ubuntu 24.04 on Windows
 - Docker, with Docker Compose. On WSL 2, Docker Desktop with the WSL
   integration enabled for the Ubuntu distribution
-- [uv](https://docs.astral.sh/uv/)
+- [uv](https://docs.astral.sh/uv/), for example with
+  `curl -LsSf https://astral.sh/uv/install.sh | sh`, then
+  `source $HOME/.local/bin/env` or a new shell
+- Node.js 22 or later with npm, for the web UI (CI uses 22)
 - A C compiler and the Kerberos development headers, needed to build some
   of the Python packages. On Debian and Ubuntu:
 
@@ -203,6 +206,10 @@ The UI's REST types come from the server's OpenAPI schema in
 tracked). After a change to the REST API, regenerate `ui/openapi.json`
 (see "Generated files"); the build then shows the UI code that no
 longer matches.
+
+`npm run dev` serves the UI with Vite and passes the requests under
+`/api` to the REST server named by `VITE_PROXY_TARGET`, for example
+`VITE_PROXY_TARGET=https://localhost:5188 npm run dev`.
 
 All Python code is formatted with `ruff format` and checked with one
 rule set, `select` in `pyproject.toml` (pycodestyle E4, E7 and E9,

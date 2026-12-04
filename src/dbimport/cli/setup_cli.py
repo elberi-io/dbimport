@@ -40,7 +40,7 @@ def print_help():
     )
     print("")
     print(
-        "  --buildHTML        Installs required npm packages and guild HTML files for DBImport UI"
+        "  --buildHTML        Installs required npm packages and builds the HTML files of the DBImport UI"
     )
     print("")
     print("  --help             Show this help message and exit")
