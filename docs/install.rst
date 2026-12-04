@@ -6,46 +6,60 @@ Installation
 
 To install DBImport, please follow the steps on this page. That will setup DBImport and make you able to import your first database in no time.
 
-Download the source package from the latest release from the `GitHub Release Page <https://github.com/BerryOsterlund/DBImport/releases>`_. Create a directory and unpack the file::
+Download the source package from the latest release on the `GitHub release page <https://github.com/elberi-io/dbimport/releases>`_. Create a directory and unpack the file::
 
         mkdir /usr/local/dbimport
         cd /usr/local/dbimport
         tar -xf dbimport-VERSION.tar
-   
-
-There is a number of Python dependencies that needs to be in place before DBImport can start. DBImport supports Python 3.11. This needs Spark 3.4 or later on the cluster, as earlier Spark versions do not support Python 3.11. It's also preferable to use a virtual environment for Python, but creating a virtual environment is not part of this documentation. All required Python packages and their pinned versions are listed in *bin/requirements.txt*, which is generated from *uv.lock*.
-
-Some of the packages are built from source during installation. This requires a C compiler and the Kerberos development headers, for example the *libkrb5-dev* package on Debian and Ubuntu, or the equivalent package on other distributions.
 
 
-**Python 3.11**
+There is a number of Python dependencies that needs to be in place before DBImport can start. DBImport supports Python 3.11. This needs Spark 3.4 or later on the cluster, as earlier Spark versions do not support Python 3.11. All required Python packages and their pinned versions are listed in *bin/requirements.txt*, which is generated from *uv.lock*.
 
-Install the Python packages and then DBImport itself with::
+Some of the packages are built from source during installation. This requires a C compiler and the Kerberos development headers, for example the *build-essential* and *libkrb5-dev* packages on Debian and Ubuntu, or the equivalent packages on other distributions.
 
-        python3.11 -m pip install -r bin/requirements.txt
-        python3.11 -m pip install --no-deps .
+**With uv**
 
-The second command builds DBImport with its build backend *uv_build*, which pip downloads from PyPI, and installs it into the environment: DBImport runs from there, not from the unpacked files. Use one virtual environment per DBImport installation. On a host without internet access, provide the *uv_build* wheel, or install a DBImport wheel built elsewhere (``uv build --wheel``) instead of the source directory.
+`uv <https://docs.astral.sh/uv/>`_ creates the virtual environment *.venv* from the lock file and installs DBImport into it. If the host has no Python 3.11, uv installs one in the home directory of the user who runs it, and the environment uses it from there; so install as the user that runs DBImport, for example *dbimport*. Install uv (see its documentation for other ways), then create the environment without the development tools::
 
-If you use `uv <https://docs.astral.sh/uv/>`_, you can create the environment from the lock file instead. This also installs DBImport::
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        source $HOME/.local/bin/env
+        uv sync --locked --no-dev
 
-        uv sync --locked
+**With pip**
 
-The commands in *bin* (*import*, *export*, *manage*, ...) work as before. The same commands are also installed into the environment as *dbimport-import*, *dbimport-export*, *dbimport-manage* and so on.
+Create a virtual environment with Python 3.11 and activate it, then install the Python packages and DBImport itself::
+
+        python3.11 -m venv .venv
+        source .venv/bin/activate
+        python -m pip install -r bin/requirements.txt
+        python -m pip install --no-deps .
+
+The last command builds DBImport with its build backend *uv_build*, which pip downloads from PyPI, and installs it into the environment: DBImport runs from there, not from the unpacked files. Use one virtual environment per DBImport installation. On a host without internet access, provide the *uv_build* wheel, or install a DBImport wheel built elsewhere (``uv build --wheel``) instead of the source directory. Some distributions, Ubuntu 24.04 for example, do not package Python 3.11; use uv there.
+
+**Running the commands**
+
+The commands in *bin* (*import*, *export*, *manage*, *setup*, ...) start with *python3* from the PATH, so run them with the environment activated. The same commands are also installed into the environment as *dbimport-import*, *dbimport-export*, *dbimport-manage*, *dbimport-setup* and so on, which work without activating it. Every command needs the environment variable *DBIMPORT_HOME*, the installation directory. *DBIMPORT_CONFIGFILE* names the configuration file (next section); without it, DBImport reads the template *conf/dbimport.cfg.dist*, not your copy::
+
+        source /usr/local/dbimport/.venv/bin/activate
+        export DBIMPORT_HOME=/usr/local/dbimport
+        export DBIMPORT_CONFIGFILE=/usr/local/dbimport/conf/dbimport.cfg
 
 
 
 Base configuration
 ------------------
 
-There is a file inside the *conf* directory called *dbimport.cfg*. This file contains configuration that is required to connect databases, HDFS and such. Before running any DBImport commands, this file needs to be configured. DBImport checks the whole file when a command starts: a missing required setting or a value of the wrong type (for example a port that is not a number) stops the command with a list of every problem. The Atlas settings and *airflow_alchemy_conn* are only needed when Atlas or the Airflow database integration is used, and a blank value of an optional setting counts as not set. A literal *%* in a value is written as *%%*. Any setting can also be given as an environment variable named *DBIMPORT_<SECTION>__<KEY>*, for example *DBIMPORT_DATABASE__MYSQL_PASSWORD*; it takes precedence over the file, which keeps passwords out of the file. The important settings that you must configure is the following
+The configuration file contains the settings that are required to connect databases, HDFS and such. Create it from the template in the *conf* directory and point *DBIMPORT_CONFIGFILE* at it::
+
+        cp conf/dbimport.cfg.dist conf/dbimport.cfg
+
+Before running any DBImport commands, this file needs to be configured. DBImport checks the whole file when a command starts: a missing required setting or a value of the wrong type (for example a port that is not a number) stops the command with a list of every problem. The Atlas settings and *airflow_alchemy_conn* are only needed when Atlas or the Airflow database integration is used, and a blank value of an optional setting counts as not set. A literal *%* in a value is written as *%%*. Any setting can also be given as an environment variable named *DBIMPORT_<SECTION>__<KEY>*, for example *DBIMPORT_DATABASE__MYSQL_PASSWORD*; it takes precedence over the file, which keeps passwords out of the file. The important settings that you must configure is the following
 
   - Section [Database], all settings starting with *mysql*. This is the connection to the DBImport configuration database.
-  - Section [REST_statistics]. Put *post_column_data* and *post_column_data* to *false* or configure a valid REST interface on *rest_endpoint*
   - Section [Kerberos]. *keytab* and *principal* need to point to a valid keytab file and the principal that it contains.
-  - Section [Hive]. *hive_metastore_alchemy_conn* must have a valid Alchemy connection string to the Hive Metastore SQL database. 
-  - Section [Hive]. *servers*, *port* and *kerberos_service_name* must all be set against a Hive server with binary transport mode.
-  - Section [Spark]. *servers*, *port* and *kerberos_service_name* must all be set against a Hive server with binary transport mode.
+  - Section [Metastore]. *hive_metastore_alchemy_conn* must have a valid Alchemy connection string to the Hive Metastore SQL database.
+  - Section [Hive]. *servers* (a list of *host:port*) and *kerberos_service_name* must be set against a Hive server with binary transport mode.
+  - Section [Spark]. See "Support for Spark" further down on this page.
   - Section [Airflow]. *airflow_alchemy_conn* must have a valid Alchemy connection string to the Airflow SQL database. Only needed if Airflow integrations will be used
   - Section [Credentials]. Both public and private keys need to be valid. See SSL keys section further down on this side for more information.
 
@@ -65,20 +79,29 @@ Once created, make sure that the unix permission only enabled the correct users 
 Database Setup
 --------------
 
-As the configuration is all located in a MariaDB database, you need to create this database, give the DBImport user the permissions to create tables and then the *setup* tool will create the required tables in that database. We assume that you have a working MariaDB server as the setup of that is not part of this documentation.
-
-.. note:: Due to incompatibility between MariaDB and SQLAlchemy, MariaDB version 10.2.8 or earlier in the 10.2 series is not supported. Either run 10.1.x or 10.2.9 or newer
-
-.. note:: The configuration database must use *latin1* as its character set. With *utf8mb3* or *utf8mb4*, creating the schema fails with error 1071 (specified key was too long), because several primary keys exceed the InnoDB key length limit of 3072 bytes. Create the database with::
+As the configuration is all located in a MariaDB database, you need to create this database, give the DBImport user the permissions to create tables and then the *setup* tool will create the required tables in that database. We assume that you have a working MariaDB server as the setup of that is not part of this documentation. Create the database and the user with the names and password of *mysql_database*, *mysql_username* and *mysql_password* in the [Database] section, for example::
 
         CREATE DATABASE DBImport CHARACTER SET latin1;
+        CREATE USER 'dbimport'@'%' IDENTIFIED BY 'PASSWORD';
+        GRANT ALL ON DBImport.* TO 'dbimport'@'%';
 
-   This was verified with MariaDB 11.4.
+.. note:: The configuration database must use *latin1* as its character set. With *utf8mb3* or *utf8mb4*, creating the schema fails with error 1071 (specified key was too long), because several primary keys exceed the InnoDB key length limit of 3072 bytes. This was verified with MariaDB 11.4.
 
 Create the configuration schema running this command::
 
         bin/setup --createDB
-   
+
+Web UI
+------
+
+The web UI is built from *ui* with Node.js 22 or later and npm, and served by nginx with *bin/webServer*. Build it with::
+
+        bin/setup --buildHTML
+
+Copy *conf/webserver.cfg.dist* to *conf/webserver.cfg* and set *ssl_certificate* and *ssl_certificate_key* to the certificate and key of the host. The template uses */usr/local/dbimport* in all its paths; change them when DBImport is installed elsewhere. nginx serves the UI from *ui/dist* on port 5180 and passes the requests under */api* to the REST server on port 5188 of the same host (see :doc:`servers`). nginx writes its logs to */var/log/dbimport*; create that directory first, as described for the servers below, and start nginx as the user it belongs to. Start and stop it with *bin/webServer start* and *bin/webServer stop*.
+
+The template is written for nginx 1.25.1 or later on Red Hat Enterprise Linux and similar distributions. Older nginx versions, such as 1.24 on Ubuntu 24.04, do not know the *http2* directive; remove that line there. *ssl_ciphers PROFILE=SYSTEM* uses the system-wide crypto policy of these distributions; on others, remove the line to use the defaults of nginx or set your own cipher list.
+
 Database Configuration
 ----------------------
 
@@ -273,7 +296,7 @@ In order to upgrade DBImport, all files from the source package needs to be repl
 
 With uv, run *uv sync --locked* instead. Many versions also needs a configuration database schema upgrade. To be sure that you are on the last schema for the configuration database, please run the following after upgrading::
 
-        ./setup --upgradeDB
+        bin/setup --upgradeDB
 
 This command will only upgrade the schema if it's not in the last version. So it's safe to run it even if there are no new schema.
 
@@ -281,7 +304,7 @@ It also adds new keys to the *configuration* table with their default values and
 
 Versions after 1.00.006 store the times of the configuration database in UTC (ADR-0007). Before, DBImport wrote them in the local time zone of the host it ran on, and the database does not record that zone. The first *setup --upgradeDB* after that change converts the stored times and needs the zone they were written in; without it, it stops with an error before it changes a stored time::
 
-        ./setup --upgradeDB --localTimeZone=Europe/Stockholm
+        bin/setup --upgradeDB --localTimeZone=Europe/Stockholm
 
 Use the zone the DBImport hosts ran in. The conversion rewrites every time column, which takes long on large statistics tables; take a backup of the configuration database first. Times written in the hour that repeats when daylight saving time ends are taken as the earlier of the two. Three columns took their value from the database server's clock (*copy_async_status.last_status_update* when a copy is queued, *json_to_send.create_time* and *auto_discovered_tables.discovery_time*); they are converted with the same zone, so a database server in another time zone than the DBImport hosts leaves them off by the difference. Going back with *setup --downgradeDB* needs the same option and converts the times back; it stops without a change when two times of a key column would become the same local time.
 
