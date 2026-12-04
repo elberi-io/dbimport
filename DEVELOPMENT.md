@@ -163,10 +163,9 @@ the four images take about 8 GB of disk. The services use their own
 compose project (`dbimport-e2e`), so they do not touch the database from
 `compose.yaml`. The runner needs network access when it runs: it installs
 DBImport from the mounted sources with the `uv_build` backend from PyPI.
-Hadoop security is off: Kerberos is covered by DBImport's ticket check
-and its request to the Spark UI (principal `HTTP/runner`), not between
-Spark and the metastore. Not covered: exports, running a generated DAG,
-sqoop, the Hive engine, Glue and S3.
+Hadoop security is off: Kerberos is covered by DBImport's ticket check,
+not between Spark and the metastore. Not covered: exports, running a
+generated DAG, sqoop, the Hive engine, Glue and S3.
 
 `pyspark`, the Iceberg Spark runtime jar in `tests/e2e/runner/Dockerfile`
 and the metastore image are upgraded together: the jar must match the

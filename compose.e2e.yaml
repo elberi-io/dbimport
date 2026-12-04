@@ -64,8 +64,6 @@ services:
       context: .
       dockerfile: tests/e2e/runner/Dockerfile
     profiles: [runner]
-    # The Spark UI host; the kdc has the principal HTTP/runner for it.
-    hostname: runner
     command: ["uv", "run", "--locked", "--group", "e2e", "pytest", "-p", "no:cacheprovider", "tests/e2e"]
     environment:
       # The database host of the test configuration (tests/conftest.py).

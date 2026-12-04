@@ -67,7 +67,6 @@
   },
   "src/dbimport/operations/export_operations.py": {
     "arg-type": 4,
-    "attr-defined": 1,
     "list-item": 4,
     "misc": 1,
     "operator": 7,
@@ -76,7 +75,6 @@
   "src/dbimport/operations/import_operations.py": {
     "arg-type": 15,
     "assignment": 11,
-    "attr-defined": 1,
     "list-item": 6,
     "misc": 5,
     "operator": 13,
