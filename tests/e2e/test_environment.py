@@ -6,7 +6,6 @@ docker compose -f compose.e2e.yaml run --rm --build runner
 
 import os
 import subprocess
-from collections.abc import Iterator
 from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import urlparse
@@ -14,42 +13,16 @@ from urllib.parse import urlparse
 import pytest
 import sqlalchemy as sa
 
+from tests.e2e.environment import (
+    KEYTAB,
+    METASTORE_DB,
+    PRINCIPAL,
+    SOURCE_JDBC,
+    WAREHOUSE,
+)
+
 if TYPE_CHECKING:
     from pyspark.sql import SparkSession
-
-KEYTAB = "/keytabs/dbimport.keytab"
-PRINCIPAL = "dbimport@DBIMPORT.TEST"
-JARS = Path("/opt/e2e/jars")
-WAREHOUSE = Path("/warehouse")
-METASTORE_DB = "mysql+pymysql://hive:hive@mysql:3306/metastore"
-SOURCE_JDBC = "jdbc:mysql://mysql:3306/source"
-
-
-@pytest.fixture(scope="module")
-def spark() -> Iterator["SparkSession"]:
-    from pyspark.sql import SparkSession
-
-    # The settings of import_operations.Operation.start_spark for hive_direct;
-    # the metastore URI comes from spark-defaults.conf, as on a cluster. Hadoop
-    # security is off here, so Spark ignores the Kerberos settings: only the
-    # kinit test covers Kerberos.
-    session = (
-        SparkSession.builder.master("local[2]")
-        .appName("DBImport e2e environment check")
-        .config("spark.jars", ",".join(str(j) for j in sorted(JARS.glob("*.jar"))))
-        .config("spark.kerberos.keytab", KEYTAB)
-        .config("spark.kerberos.principal", PRINCIPAL)
-        .config(
-            "spark.sql.extensions",
-            "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
-        )
-        .config("spark.sql.catalog.hive", "org.apache.iceberg.spark.SparkCatalog")
-        .config("spark.sql.catalog.hive.type", "hive")
-        .config("spark.sql.catalog.hive.cache-enabled", "false")
-        .getOrCreate()
-    )
-    yield session
-    session.stop()
 
 
 @pytest.fixture(scope="module")

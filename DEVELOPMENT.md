@@ -139,9 +139,18 @@ End-to-end tests (`tests/e2e/`) run against a local stand-in for a
 cluster, so import runs can be tested without one. `compose.e2e.yaml`
 defines it: Spark in local mode in a runner container, a Hive metastore
 on MySQL, an MIT Kerberos KDC, and an Iceberg warehouse on a shared
-Docker volume. The MySQL server also holds the source database. `uv run
-pytest` does not collect these tests; they run only in the runner, which
-installs the uv group `e2e` (`pyspark`):
+Docker volume. The MySQL server also holds the source database, and the
+configuration database is a copy of the MariaDB service of
+`compose.yaml` without its host port (`extends` with the `!reset` YAML
+tag; older Docker Compose versions without it would publish the port;
+tested with 5.7.1). `uv run pytest` does not collect these tests; they
+run only in the runner, which installs the uv group `e2e` (`pyspark`).
+
+The journeys run DBImport through its console scripts with a
+configuration file for this environment: a full import of a MySQL table
+into Iceberg, an incremental import that fails part-way (the target
+database is missing) and then resumes, and the generation of an Airflow
+DAG. Known bugs are recorded as strict `xfail` tests, as elsewhere.
 
 ```bash
 docker compose -f compose.e2e.yaml up -d --wait --build
@@ -154,9 +163,10 @@ the four images take about 8 GB of disk. The services use their own
 compose project (`dbimport-e2e`), so they do not touch the database from
 `compose.yaml`. The runner needs network access when it runs: it installs
 DBImport from the mounted sources with the `uv_build` backend from PyPI.
-Hadoop security is off, so Kerberos is covered by the ticket check only,
-not between Spark and the metastore. Not covered: exports, running a
-generated DAG, sqoop, the Hive engine, Glue and S3.
+Hadoop security is off: Kerberos is covered by DBImport's ticket check
+and its request to the Spark UI (principal `HTTP/runner`), not between
+Spark and the metastore. Not covered: exports, running a generated DAG,
+sqoop, the Hive engine, Glue and S3.
 
 `pyspark`, the Iceberg Spark runtime jar in `tests/e2e/runner/Dockerfile`
 and the metastore image are upgraded together: the jar must match the
