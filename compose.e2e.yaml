@@ -21,6 +21,14 @@ services:
       timeout: 5s
       retries: 30
 
+  # The configuration database of compose.yaml, without its host port, so
+  # that it can run next to the one of compose.yaml.
+  mariadb:
+    extends:
+      file: compose.yaml
+      service: mariadb
+    ports: !reset []
+
   mysql:
     image: mysql:9.7.4
     environment:
@@ -56,7 +64,12 @@ services:
       context: .
       dockerfile: tests/e2e/runner/Dockerfile
     profiles: [runner]
+    # The Spark UI host; the kdc has the principal HTTP/runner for it.
+    hostname: runner
     command: ["uv", "run", "--locked", "--group", "e2e", "pytest", "-p", "no:cacheprovider", "tests/e2e"]
+    environment:
+      # The database host of the test configuration (tests/conftest.py).
+      DBIMPORT_TEST_DB_HOST: mariadb
     # Only what the tests need, read-only: not .env, conf/ or .git.
     volumes:
       - ./pyproject.toml:/work/pyproject.toml:ro
@@ -69,6 +82,8 @@ services:
       - warehouse:/warehouse
     depends_on:
       kdc:
+        condition: service_healthy
+      mariadb:
         condition: service_healthy
       metastore:
         condition: service_healthy
