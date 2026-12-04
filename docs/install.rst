@@ -289,18 +289,45 @@ If the number of *distcp* commands running in parallel gets to high, the log fil
 Upgrading
 --------------------
 
-In order to upgrade DBImport, all files from the source package needs to be replaced with new versions. Then install the Python packages and DBImport itself again, as during the installation, so that the environment runs the new version::
+In order to upgrade DBImport, all files from the source package needs to be replaced with new versions. Then install the Python packages and DBImport itself again, as during the installation, so that the environment runs the new version: *uv sync --locked --no-dev*, or with pip in the activated environment::
 
-        python3.11 -m pip install -r bin/requirements.txt
-        python3.11 -m pip install --no-deps .
+        python -m pip install -r bin/requirements.txt
+        python -m pip install --no-deps .
 
-With uv, run *uv sync --locked* instead. Many versions also needs a configuration database schema upgrade. To be sure that you are on the last schema for the configuration database, please run the following after upgrading::
+Many versions also needs a configuration database schema upgrade. To be sure that you are on the last schema for the configuration database, please run the following after upgrading::
 
         bin/setup --upgradeDB
 
 This command will only upgrade the schema if it's not in the last version. So it's safe to run it even if there are no new schema.
 
-It also adds new keys to the *configuration* table with their default values and sets the description of every key to the text of the installed version. The values of existing keys are not changed.
+It also adds new keys to the *configuration* table with their default values and sets the description of every key to the text of the installed version, also a description you changed. The values of existing keys are not changed.
+
+There might also be changes in the *conf/dbimport.cfg* configuration file. Please compare your local version with the default config file available in the release. If you are missing certain settings in your local configuration, please add those. DBImport checks the whole file when a command starts, so a missing required setting stops every command, also one that does not use the setting, with a list of the missing settings.
+
+If you deploy DAGs to another DBImport instance (*deploy --deployTarget*), upgrade that instance too: *deploy* stops with an error while the two configuration databases are at different schema revisions.
+
+To go back to an earlier version of DBImport, run *setup --downgradeDB* with the newer version first, once for each schema revision that the newer version added. Each run undoes one revision; it does not go below the schema of 1.00.006.
+
+Upgrading from 1.00.006
+~~~~~~~~~~~~~~~~~~~~~~~
+
+The versions after 1.00.006 change how DBImport is installed, configured and started, store and send times in UTC, and rename the fields of the REST API. Upgrade in this order:
+
+1. Stop the servers and take a backup of the configuration database.
+2. Replace the files and install DBImport into a virtual environment as described under "Installation" above; set *DBIMPORT_HOME* and *DBIMPORT_CONFIGFILE*.
+3. Compare the configuration file with *conf/dbimport.cfg.dist* (see "Configuration file" below).
+4. Run *bin/setup --upgradeDB --localTimeZone=ZONE* (see "Configuration database" below).
+5. Start the servers from a service manager (see "Servers and logs" below and :doc:`servers`), and build the web UI again (see "Web UI" below).
+6. Change the programs that call the REST API or read the statistics (see "REST API" and "Statistics and DAG documents" below).
+7. Upgrade the other DBImport instances you deploy DAGs to.
+
+When upgrading from a version before 1.0.0: upgrade to 1.00.006 first and run *setup --upgradeDB* with it. The versions after 1.00.006 start the schema history with the schema of 1.00.006 and stop with an error on an older configuration database.
+
+**Configuration file**
+
+DBImport reads the configuration file once when a command starts and checks all of it: a missing required setting or a value of the wrong type stops the command with one line per problem, also when the command does not use the setting. Before, a setting failed only when the code that read it ran. Settings that are true or false accept *true*, *false*, *yes*, *no*, *1* and *0*; other values stop the command (before, every value other than *true* counted as false). An invalid *airflow_mode* or *spark_major_version* also stops it. Settings can be given as environment variables (see "Base configuration" above). The *pidfile* setting in the [Server] section is no longer used and can be removed.
+
+**Configuration database**
 
 Versions after 1.00.006 store the times of the configuration database in UTC (ADR-0007). Before, DBImport wrote them in the local time zone of the host it ran on, and the database does not record that zone. The first *setup --upgradeDB* after that change converts the stored times and needs the zone they were written in; without it, it stops with an error before it changes a stored time::
 
@@ -308,19 +335,31 @@ Versions after 1.00.006 store the times of the configuration database in UTC (AD
 
 Use the zone the DBImport hosts ran in. The conversion rewrites every time column, which takes long on large statistics tables; take a backup of the configuration database first. Times written in the hour that repeats when daylight saving time ends are taken as the earlier of the two. Three columns took their value from the database server's clock (*copy_async_status.last_status_update* when a copy is queued, *json_to_send.create_time* and *auto_discovered_tables.discovery_time*); they are converted with the same zone, so a database server in another time zone than the DBImport hosts leaves them off by the difference. Going back with *setup --downgradeDB* needs the same option and converts the times back; it stops without a change when two times of a key column would become the same local time.
 
-The times DBImport sends are UTC too, written as ISO 8601 with the offset (*2026-06-01T10:00:00+00:00*): the statistics documents (see :doc:`statistics`), the Airflow DAG document and the REST API; the Atlas lineage keeps its format with a *Z* and now gets UTC. A REST update takes only a time with an offset and answers a time without one, such as *2026-06-01 12:00:00*, with HTTP 400. Programs that read these times or send them back need that format.
+The upgrade also corrects the comments of 81 columns and 11 tables (see :doc:`database`); nothing else in the schema of 1.00.006 changes.
 
-The REST API uses snake_case names in versions after 1.00.006 (ADR-0009): the fields of every request and response (*importPhaseType* is now *import_phase_type*), nine paths such as */users/createUser* (now */users/create_user*) and */connection/testConnection/{connection}* (now */connection/test_connection/{connection}*), and the query parameters *listOnlyName* and *includeColumns* (now *list_only_name* and *include_columns*). Programs that call the REST API need the new names: a request that still has an old name, or any other unknown field, gets HTTP 422. The */docs* page of the REST server lists the new names. The web UI changes together with the server: search favourites saved in the browser are gone and need to be saved again, and bookmarked links with search filters open the unfiltered list.
+**Servers and logs**
 
-When upgrading from a version before 1.0.0: upgrade to 1.00.006 first and run *setup --upgradeDB* with it. The versions after 1.00.006 start the schema history with the schema of 1.00.006 and stop with an error on an older configuration database.
+*restServer* and *mainServer* run in the foreground only in versions after 1.00.006 (ADR-0008): start them with *restServer run* and *mainServer run* from a service manager such as systemd (see :doc:`servers`). Their actions *start*, *stop*, *restart* and *status* end with an error. gunicorn and the daemons package are no longer used.
 
-To go back to an earlier version of DBImport, run *setup --downgradeDB* with the newer version first, once for each schema revision that the newer version added. Each run undoes one revision; it does not go below the schema of 1.00.006.
+The REST server writes its messages to *restServer.log*, which stayed empty before, and logs them as *restServer* instead of *gunicorn.error*. The main server writes its messages to stdout too, and messages of the code it shares with the commands, such as the configuration database code, now reach *dbimport_server.log*.
 
-If you deploy DAGs to another DBImport instance (*deploy --deployTarget*), upgrade that instance too: *deploy* stops with an error while the two configuration databases are at different schema revisions.
+**Web UI**
 
-*restServer* and *mainServer* run in the foreground only in versions after 1.00.006 (ADR-0008): start them with *restServer run* and *mainServer run* from a service manager such as systemd (see :doc:`servers`). Their actions *start*, *stop*, *restart* and *status* end with an error. The *pidfile* setting in the [Server] section is no longer used and can be removed, and gunicorn and the daemons package are no longer used.
+The code moved from *bin/* into the *dbimport* package and the web UI from *bin/Server/html* to *ui*. Change *root* in *conf/webserver.cfg* to */usr/local/dbimport/ui/dist* (see *conf/webserver.cfg.dist*) and build the UI again with *setup --buildHTML*. Search favourites saved in the browser are gone and need to be saved again, and bookmarked links with search filters open the unfiltered list.
 
-When upgrading from 1.00.006 or earlier: the code moved from *bin/* into the *dbimport* package and the web UI from *bin/Server/html* to *ui*. Change *root* in *conf/webserver.cfg* to */usr/local/dbimport/ui/dist* (see *conf/webserver.cfg.dist*) and build the UI again with *setup --buildHTML*.
+**REST API**
 
-There might also be changes in the *conf/dbimport.cfg* configuration file. Please compare your local version with the default config file available in the release. If you are missing certain settings in your local configuration, please add those. DBImport checks the whole file when a command starts, so a missing required setting stops every command, also one that does not use the setting, with a list of the missing settings. 
+The REST API uses snake_case names in versions after 1.00.006 (ADR-0009): the fields of every request and response (*importPhaseType* is now *import_phase_type*), nine paths such as */users/createUser* (now */users/create_user*) and */connection/testConnection/{connection}* (now */connection/test_connection/{connection}*), and the query parameters *listOnlyName* and *includeColumns* (now *list_only_name* and *include_columns*). Programs that call the REST API need the new names: a request that still has an old name, or any other unknown field, gets HTTP 422. The */docs* page of the REST server lists the new names.
 
+Other changes for programs that call the REST API:
+
+- A request body is read as JSON only with the header *Content-Type: application/json*; a body without it fails validation.
+- Times are UTC with an offset, as described under "Statistics and DAG documents"; an update with a time without an offset, such as *2026-06-01 12:00:00*, gets HTTP 400.
+- Requests that answered a bare HTTP 500 get a status that names the problem, and nothing is saved: 422 for a value the database cannot store, a value outside the allowed list, a task connection or connection environment that does not exist, or a missing *last_update_from_hive* of an export column; 401 for a login with an unknown user; 409 for deleting a connection that Airflow tasks still use, and for saving a DAG under a name that a DAG of another type has (before 400 with a bare text); 503 while the configuration database cannot be reached (before also 401).
+- *POST /connection* takes times only as *HH:MM* or *HH:MM:SS* and answers 400 for other forms.
+- *retry_exponential_backoff* of export and custom DAGs is *true* or *false* (before *1* or *0*).
+- *GET /export/connection* returns the time of the last export for every connection.
+
+**Statistics and DAG documents**
+
+The times DBImport sends are UTC too, written as ISO 8601 with the offset (*2026-06-01T10:00:00+00:00*): the statistics documents (see :doc:`statistics`), the Airflow DAG document and the REST API; the Atlas lineage keeps its format with a *Z* and now gets UTC. Programs that read these times or send them back need that format. The start and statistics documents of *merge* imports send *history: false* and no history table (before *true* and the history table names).
