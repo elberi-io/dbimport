@@ -26,8 +26,6 @@ import time
 from datetime import UTC, datetime, timedelta
 
 import pandas as pd
-import requests
-from requests_kerberos import OPTIONAL, HTTPKerberosAuth
 
 from dbimport.common import constants as constant
 from dbimport.common import spark_udf
@@ -39,7 +37,7 @@ from dbimport.common.exceptions import (
 )
 from dbimport.common.singleton import Singleton
 from dbimport.config_db import import_config
-from dbimport.operations import atlas_operations, common_operations
+from dbimport.operations import atlas_operations, common_operations, spark_status
 from dbimport.settings import get_settings
 
 # Spark gets the UDF modules as files (addPyFile) and imports them on the
@@ -1641,26 +1639,7 @@ class Operation(metaclass=Singleton):
         if self.spark_context == None:
             return
 
-        # Connect to the Spark UI and request the API to get the total number of Executors used. This will be saved in the 'yarn_statistics' table
-        spark_url = "%s/api/v1/applications/%s/allexecutors" % (
-            self.spark_context.uiWebUrl,
-            self.yarn_application_id,
-        )
-        self.kerberos_principal = get_settings().kerberos.principal
-        spark_auth = HTTPKerberosAuth(
-            force_preemptive=True,
-            principal=self.kerberos_principal,
-            mutual_authentication=OPTIONAL,
-        )
-
-        requests.packages.urllib3.disable_warnings()  # Disable SSL/Cert warnings for Spark application API call
-        response = requests.get(spark_url, auth=spark_auth, verify=False)
-        response_json = response.json()
-
-        spark_executor_count = 0
-        for i in response_json:
-            if i["id"] != "driver":
-                spark_executor_count += 1
+        spark_executor_count = spark_status.count_executors(self.spark_context)
 
         self.import_config.common_config.update_yarn_statistics(
             self.yarn_application_id,

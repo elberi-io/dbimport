@@ -135,7 +135,7 @@
     "E722": 16,
     "F841": 2,
     "G002": 8,
-    "UP031": 49
+    "UP031": 48
   },
   "src/dbimport/operations/import_operations.py": {
     "B904": 3,
@@ -145,7 +145,7 @@
     "E722": 17,
     "F841": 6,
     "G002": 20,
-    "UP031": 167
+    "UP031": 166
   },
   "src/dbimport/schedule/airflow_dags.py": {
     "B904": 6,

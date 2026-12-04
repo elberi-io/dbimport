@@ -179,8 +179,7 @@ def spark() -> Iterator["SparkSession"]:
     # The settings of import_operations.Operation.start_spark for hive_direct;
     # the metastore URI comes from spark-defaults.conf, as on a cluster. Hadoop
     # security is off here, so Spark ignores the Kerberos settings: Kerberos
-    # is covered by the kinit test, the ticket check of dbimport-import and
-    # its request to the Spark UI.
+    # is covered by the kinit test and the ticket check of dbimport-import.
     session = (
         SparkSession.builder.master("local[2]")
         .appName("DBImport e2e tests")
