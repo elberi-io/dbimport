@@ -264,6 +264,7 @@ Do not edit these by hand; regenerate them and review the diff:
 | `uv.lock` | `uv lock` (after changing dependencies in `pyproject.toml`) |
 | `bin/requirements.txt` | `uv export --locked --no-dev --no-emit-project --format requirements-txt -o bin/requirements.txt` |
 | `tests/fixtures/dags/*.py.txt` | `DBIMPORT_UPDATE_EXPECTED_DAGS=1 uv run pytest tests/integration/test_airflow_dag_generation.py` |
+| `tests/fixtures/sql/**/*.sql` | `DBIMPORT_UPDATE_EXPECTED_SQL=1 uv run pytest tests/integration/test_*_sql.py` (the SQL DBImport generates; a diff is a change of behaviour) |
 | `tests/fixtures/ruff_baseline.json` | `DBIMPORT_UPDATE_RUFF_BASELINE=1 uv run pytest tests/unit/test_ruff_ratchet.py` |
 | `tests/fixtures/mypy_baseline.json` | `DBIMPORT_UPDATE_MYPY_BASELINE=1 uv run pytest tests/unit/test_mypy_ratchet.py` |
 | `ui/openapi.json` | `DBIMPORT_UPDATE_OPENAPI=1 uv run pytest tests/integration/test_openapi_schema.py` (after a change to the REST API) |
