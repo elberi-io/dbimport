@@ -6,53 +6,21 @@ today, also where it is odd.
 """
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
 
 import pytest
 import sqlalchemy as sa
 
 from dbimport.common.exceptions import UndevelopedFeatureError
-from dbimport.config_db import common_config
 from dbimport.operations import import_operations
-from tests.clock import STORED_NOW
-from tests.configdb import insert_row, set_driver_path
-from tests.sqlcapture import (
-    CatalogTable,
-    FakeCatalog,
-    FakeHiveCursor,
-    FakeSpark,
-    Warehouse,
-    check_expected_sql,
+from tests.importsetup import (
+    HISTORY,
+    INCREMENTAL,
+    MERGE,
+    SPARK,
+    Scenario,
+    import_operation,
 )
-
-HIVE_DB = "testdb"
-HIVE_TABLE = "orders"
-DBALIAS = "test_mysql"
-SPARK = {"import_tool": "spark", "etl_engine": "spark"}
-MERGE = {"import_phase_type": "full", "etl_phase_type": "merge"}
-HISTORY = {"import_phase_type": "full", "etl_phase_type": "merge_history_audit"}
-INCREMENTAL = {
-    "import_phase_type": "incr",
-    "etl_phase_type": "insert",
-    "incr_column": "id",
-    "incr_mode": "append",
-}
-# name, Hive type, source primary key position, imported, comment
-COLUMNS = [
-    ("id", "int", 1, 1, "Order number"),
-    ("customer", "varchar(50)", None, 1, None),
-    ("updated", "timestamp", None, 1, "Last change"),
-    ("internal_note", "string", None, 0, None),
-]
-
-
-@dataclass
-class Scenario:
-    create: Callable[[import_operations.Operation], None]
-    table: Mapping[str, object] = field(default_factory=dict)
-    config: dict[str, int] = field(default_factory=dict)
-    # Tables in the catalog before the run, by role: target, history, delete.
-    existing: dict[str, CatalogTable] = field(default_factory=dict)
+from tests.sqlcapture import CatalogTable, Warehouse, check_expected_sql
 
 
 def _target(operation: import_operations.Operation) -> None:
@@ -125,95 +93,15 @@ SCENARIOS = {
 }
 
 
-def _add_import(conn: sa.Connection, scenario: Scenario) -> None:
-    set_driver_path(conn, "MySQL")
-    insert_row(
-        conn,
-        "jdbc_connections",
-        dbalias=DBALIAS,
-        jdbc_url="jdbc:mysql://source.example:3306/sourcedb",
-    )
-    common_config.Config().encrypt_user_password(DBALIAS, "user", "secret")
-    for key, value in scenario.config.items():
-        updated = conn.execute(
-            sa.text(
-                "UPDATE configuration SET valueInt = :value WHERE configKey = :key"
-            ),
-            {"value": value, "key": key},
-        )
-        assert updated.rowcount == 1, key
-    insert_row(
-        conn,
-        "import_tables",
-        **{
-            "hive_db": HIVE_DB,
-            "hive_table": HIVE_TABLE,
-            "dbalias": DBALIAS,
-            "source_schema": "src",
-            "source_table": "orders",
-            "import_phase_type": "full",
-            "etl_phase_type": "truncate_insert",
-            "comment": "Orders of the shop",
-            "last_update_from_source": STORED_NOW,
-            **scenario.table,
-        },
-    )
-    table_id = conn.execute(
-        sa.text("SELECT table_id FROM import_tables WHERE hive_table = :table"),
-        {"table": HIVE_TABLE},
-    ).scalar_one()
-    for order, (name, column_type, pk, imported, comment) in enumerate(COLUMNS, 1):
-        insert_row(
-            conn,
-            "import_columns",
-            table_id=table_id,
-            hive_db=HIVE_DB,
-            hive_table=HIVE_TABLE,
-            column_name=name,
-            source_column_name=name,
-            column_type=column_type,
-            source_column_type=column_type,
-            column_order=order,
-            source_primary_key=pk,
-            include_in_import=imported,
-            comment=comment,
-            last_update_from_source=STORED_NOW,
-        )
-
-
-def _operation(
-    conn: sa.Connection, warehouse: Warehouse, scenario: Scenario
-) -> import_operations.Operation:
-    """The import operation of HIVE_DB.HIVE_TABLE as the import command
-    builds it, connected to the fake catalog, HiveServer2 and Spark."""
-    _add_import(conn, scenario)
-    operation = import_operations.Operation(HIVE_DB, HIVE_TABLE)
-    config = operation.import_config
-    assert config is not None
-    tables = {
-        "target": (HIVE_DB, HIVE_TABLE),
-        "history": (config.hive_history_db, config.hive_history_table),
-        "delete": (config.hive_delete_db, config.hive_delete_table),
-    }
-    for role, state in scenario.existing.items():
-        warehouse.tables[tables[role]] = state
-    # mypy infers metastore from its first assignment; there is no catalog
-    # protocol yet.
-    operation.common_operations.metastore = FakeCatalog(warehouse)  # type: ignore[assignment]
-    operation.common_operations.hive_cursor = FakeHiveCursor(warehouse)
-    operation.spark = FakeSpark(warehouse)
-    return operation
-
-
 @pytest.mark.parametrize("name", sorted(SCENARIOS))
 def test_create_table_sends_expected_sql(
     clean_config_db: None, db_connection: sa.Connection, name: str
 ) -> None:
     scenario = SCENARIOS[name]
     warehouse = Warehouse()
-    operation = _operation(db_connection, warehouse, scenario)
+    operation = import_operation(db_connection, warehouse, scenario)
 
-    scenario.create(operation)
+    scenario.run(operation)
 
     check_expected_sql(f"import_create/{name}", warehouse.recorded_sql())
 
@@ -237,9 +125,9 @@ def test_create_table_spark_with_non_iceberg_table_raises(
         existing={"target": CatalogTable(), "history": CatalogTable()},
     )
     warehouse = Warehouse()
-    operation = _operation(db_connection, warehouse, scenario)
+    operation = import_operation(db_connection, warehouse, scenario)
 
     with pytest.raises(UndevelopedFeatureError):
-        scenario.create(operation)
+        scenario.run(operation)
 
     assert warehouse.statements == []
