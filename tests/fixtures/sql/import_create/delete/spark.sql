@@ -1,3 +1,3 @@
 -- spark
-create table hive.`etl_import_staging`.`testdb__orders__staging__pkonly__deleted` (`id` int COMMENT "Order number") USING iceberg COMMENT "Orders of the shop" ;
+create table hive.`etl_import_staging`.`testdb__orders__staging__pkonly__deleted` (`id` bigint COMMENT "Order number") USING iceberg COMMENT "Orders of the shop" ;
 
