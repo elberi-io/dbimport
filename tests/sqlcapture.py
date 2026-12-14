@@ -1,11 +1,12 @@
-"""Fakes for the Hive catalog, HiveServer2, Spark, the source database and
-subprocesses that record the SQL and commands DBImport sends, and the
-check against the expected SQL files.
+"""Fakes for the Hive catalog, HiveServer2, Spark, the source and target
+databases and subprocesses that record the SQL and commands DBImport
+sends, and the check against the expected SQL files.
 
 The expected files in tests/fixtures/sql/ are generated: to change them,
 run the tests with DBIMPORT_UPDATE_EXPECTED_SQL=1 and review the diff.
 """
 
+import copy
 import json
 import os
 import re
@@ -15,9 +16,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
+import jaydebeapi
 import pandas as pd
 from pyhive import exc
 from TCLIService.ttypes import TOperationState
+
+from dbimport.common.exceptions import DatabaseNotFoundError
 
 EXPECTED_SQL_DIR = Path(__file__).resolve().parent / "fixtures" / "sql"
 UPDATE_EXPECTED_SQL = os.environ.get("DBIMPORT_UPDATE_EXPECTED_SQL") == "1"
@@ -178,8 +182,19 @@ class FakeCatalog:
     def __init__(self, warehouse: Warehouse) -> None:
         self._warehouse = warehouse
 
+    def check_db(self, hive_db: str) -> bool:
+        if not any(db == hive_db for db, _ in self._warehouse.tables):
+            raise DatabaseNotFoundError(f"Can't find database '{hive_db}' in Hive")
+        return True
+
     def check_table(self, hive_db: str, hive_table: str) -> bool:
         return (hive_db, hive_table) in self._warehouse.tables
+
+    def is_table_transactional(self, hive_db: str, hive_table: str) -> bool:
+        return False
+
+    def is_table_view(self, hive_db: str, hive_table: str) -> bool:
+        return False
 
     def is_table_external(self, hive_db: str, hive_table: str) -> bool:
         return self._warehouse.tables[(hive_db, hive_table)].external
@@ -269,24 +284,135 @@ def _answer(answers: Sequence[Answer], query: str) -> Answer | None:
     return next((answer for answer in answers if answer.part in query), None)
 
 
-class FakeJdbcCursor:
-    """A jaydebeapi cursor of the source database. Each query is recorded
-    and answered by the first answer whose part it contains; a query
-    without an answer fails the test."""
+_TARGET_TABLE = r"ALTER TABLE \S+ "
+_TARGET_NAME = r'"?(?P<name>\w+)"?'
+# The column statements of export_config.update_target_table for all
+# target dialects: "add" adds a column, "change" changes the named (or
+# old) column.
+_TARGET_CHANGES = [
+    ("add", rf"{_TARGET_TABLE}ADD (?:COLUMN )?{_TARGET_NAME} (?P<type>.+?)(?: NULL)?"),
+    ("change", rf'{_TARGET_TABLE}RENAME COLUMN "?(?P<old>\w+)"? TO {_TARGET_NAME}'),
+    ("change", r"EXEC sp_rename '[^']*\.(?P<old>\w+)', '(?P<name>\w+)', 'COLUMN'"),
+    (
+        "change",
+        rf"{_TARGET_TABLE}CHANGE COLUMN (?P<old>\w+) (?P<name>\w+) (?P<type>.+?)"
+        r"(?: NULL)?(?: COMMENT '(?P<comment>.*)')?",
+    ),
+    ("change", rf"{_TARGET_TABLE}ALTER COLUMN (?P<name>\w+) (?P<type>.+?) NULL"),
+    ("change", rf"{_TARGET_TABLE}MODIFY \({_TARGET_NAME} (?P<type>.+)\)"),
+    (
+        "change",
+        rf"{_TARGET_TABLE}ALTER COLUMN (?P<name>\w+) SET DATA TYPE (?P<type>.+)",
+    ),
+    ("change", rf"{_TARGET_TABLE}ALTER COLUMN {_TARGET_NAME} TYPE (?P<type>.+)"),
+    (
+        "change",
+        rf"{_TARGET_TABLE}ALTER COLUMN {_TARGET_NAME} COMMENT '(?P<comment>.*)'",
+    ),
+]
+# The columns of source_schema.schema_reader.read_table_columns, in its
+# order.
+_TABLE_DEFINITION_COLUMNS = [
+    "TABLE_COMMENT",
+    "SOURCE_COLUMN_NAME",
+    "SOURCE_COLUMN_TYPE",
+    "SOURCE_COLUMN_LENGTH",
+    "SOURCE_COLUMN_COMMENT",
+    "IS_NULLABLE",
+    "TABLE_TYPE",
+    "TABLE_CREATE_TIME",
+    "DEFAULT_VALUE",
+]
 
-    def __init__(self, warehouse: Warehouse, answers: Sequence[Answer]) -> None:
+
+class FakeTarget:
+    """The table of an export target database: its columns as the test sets
+    them, changed by the column statements the target gets.
+    A statement on a column the table does not have fails with
+    jaydebeapi.DatabaseError, as on the database."""
+
+    def __init__(self, columns: Sequence[CatalogColumn]) -> None:
+        self.columns = copy.deepcopy(list(columns))
+
+    def _column(self, name: str) -> CatalogColumn:
+        for column in self.columns:
+            if column.name == name:
+                return column
+        raise jaydebeapi.DatabaseError(f"Invalid column name '{name}'")
+
+    def apply(self, statement: str) -> None:
+        """Apply statement if it changes a column; other statements, such
+        as CREATE, TRUNCATE or COMMENT ON, leave the columns as they are."""
+        found = next(
+            (
+                (kind, match)
+                for kind, pattern in _TARGET_CHANGES
+                if (match := re.fullmatch(pattern, statement.strip()))
+            ),
+            None,
+        )
+        if found is None:
+            if statement.lstrip().upper().startswith(("ALTER", "EXEC")):
+                raise AssertionError(f"The fake target cannot apply: {statement}")
+            return
+        kind, match = found
+        changes = match.groupdict()
+        if kind == "add":
+            self.columns.append(CatalogColumn(match["name"], match["type"]))
+            return
+        column = self._column(changes.get("old") or match["name"])
+        column.name = match["name"]
+        if changes.get("type") is not None:
+            column.type = match["type"]
+        if changes.get("comment") is not None:
+            column.comment = match["comment"]
+
+    def definition(self) -> pd.DataFrame:
+        """The columns as source_schema.schema_reader.read_table_columns
+        returns them."""
+        return pd.DataFrame(
+            [
+                (None, column.name, column.type, None, column.comment)
+                + ("YES", "TABLE", None, None)
+                for column in self.columns
+            ],
+            columns=_TABLE_DEFINITION_COLUMNS,
+        )
+
+
+class FakeJdbcCursor:
+    """A jaydebeapi cursor of the source or target database. Each statement
+    is recorded and answered by the first answer whose part it contains; a
+    statement without an answer fails the test. With a target, statements
+    that change its columns are applied to it, and statements other than
+    SELECT need no answer: they have no result set, as DDL on the
+    database."""
+
+    def __init__(
+        self,
+        warehouse: Warehouse,
+        answers: Sequence[Answer],
+        target: FakeTarget | None = None,
+    ) -> None:
         self._warehouse = warehouse
         self._answers = answers
+        self._target = target
         self._result: Answer | None = None
 
     def execute(self, query: str) -> None:
         self._warehouse.record("jdbc", query)
+        if self._target is not None:
+            self._target.apply(query)
         self._result = _answer(self._answers, query)
-        if self._result is None:
-            raise AssertionError(f"The fake source database cannot answer: {query}")
+        no_result_set = (
+            self._target is not None and not query.lstrip().lower().startswith("select")
+        )
+        if self._result is None and not no_result_set:
+            raise AssertionError(f"The fake database cannot answer: {query}")
 
     def _row(self) -> Answer:
-        assert self._result is not None
+        if self._result is None:
+            raise jaydebeapi.Error("No result set")
         return self._result
 
     @property

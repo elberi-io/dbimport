@@ -1,0 +1,30 @@
+-- target schema read
+DBO.ORDERS;
+
+-- jdbc
+ALTER TABLE DBO.ORDERS RENAME COLUMN CUST TO CUSTOMER;
+
+-- target schema read
+DBO.ORDERS;
+
+-- jdbc
+ALTER TABLE DBO.ORDERS ADD COLUMN CREATED TIMESTMP;
+
+-- target schema read
+DBO.ORDERS;
+
+-- jdbc
+ALTER TABLE DBO.ORDERS ALTER COLUMN QTY SET DATA TYPE INT;
+
+-- target schema read
+DBO.ORDERS;
+
+-- jdbc
+call SYSPROC.ADMIN_CMD('REORG TABLE DBO.ORDERS');
+
+-- jdbc
+COMMENT ON COLUMN DBO.ORDERS.AMOUNT IS 'Order amount';
+
+-- jdbc
+COMMENT ON COLUMN DBO.ORDERS.CREATED IS 'Created at';
+
