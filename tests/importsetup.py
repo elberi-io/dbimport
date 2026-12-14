@@ -51,7 +51,8 @@ class Scenario:
     run: Callable[[import_operations.Operation], None]
     table: Mapping[str, object] = field(default_factory=dict)
     config: Mapping[str, int] = field(default_factory=dict)
-    # Tables in the catalog before the run, by role: target, history, delete.
+    # Tables in the catalog before the run, by role: target, history, delete,
+    # import.
     existing: Mapping[str, CatalogTable] = field(default_factory=dict)
     # Spark statements that fail, by a part of their text, with the message.
     failing: Mapping[str, str] = field(default_factory=dict)
@@ -128,6 +129,7 @@ def import_operation(
         "target": (HIVE_DB, HIVE_TABLE),
         "history": (config.hive_history_db, config.hive_history_table),
         "delete": (config.hive_delete_db, config.hive_delete_table),
+        "import": (config.hive_import_db, config.hive_import_table),
     }
     for role, state in scenario.existing.items():
         warehouse.tables[tables[role]] = copy.deepcopy(state)
