@@ -41,6 +41,29 @@ _ALTER_COLUMN_COMMENT = re.compile(
     rf"alter column {_NAME} comment \"(?P<comment>[^\"]*)\""
 )
 _DROP_COLUMN = re.compile(rf"drop column {_NAME}\s*")
+_DROP_CONSTRAINT = re.compile(r"drop constraint (?P<name>\w+)")
+_ADD_PRIMARY_KEY = re.compile(
+    r"add constraint (?P<name>\w+) primary key \((?P<columns>[^)]*)\) "
+    r"DISABLE NOVALIDATE"
+)
+_ADD_FOREIGN_KEY = re.compile(
+    r"add constraint (?P<name>\w+) foreign key \((?P<columns>[^)]*)\) "
+    r"REFERENCES `(?P<ref_db>[^`]+)`\.`(?P<ref_table>[^`]+)` "
+    r"\((?P<ref_columns>[^)]*)\) DISABLE NOVALIDATE RELY"
+)
+_FOREIGN_KEY_COLUMNS = [
+    "fk_name",
+    "source_hive_db",
+    "source_hive_table",
+    "ref_hive_db",
+    "ref_hive_table",
+    "source_column_name",
+    "ref_column_name",
+]
+
+
+def _column_list(text: str) -> list[str]:
+    return [name.strip().strip("`") for name in text.split(",")]
 
 
 @dataclass
@@ -51,10 +74,22 @@ class CatalogColumn:
 
 
 @dataclass
+class CatalogForeignKey:
+    name: str
+    columns: list[str]
+    ref_db: str
+    ref_table: str
+    ref_columns: list[str]
+
+
+@dataclass
 class CatalogTable:
     external: bool = False
     iceberg: bool = False
     columns: list[CatalogColumn] = field(default_factory=list)
+    pk_name: str | None = None
+    pk: list[str] = field(default_factory=list)
+    foreign_keys: list[CatalogForeignKey] = field(default_factory=list)
 
     def column(self, name: str) -> CatalogColumn:
         return next(column for column in self.columns if column.name == name)
@@ -65,7 +100,7 @@ class Warehouse:
     """Tables of the fake catalog and the SQL sent to Hive and Spark, in
     order, each as (engine, statement).
 
-    The column changes in the recorded SQL are applied to the tables, as
+    The column and key changes in the recorded SQL are applied to the tables, as
     the metastore would show them to the next read. A Hive change column
     without a comment keeps the comment the column had.
     """
@@ -108,6 +143,27 @@ def _apply_column_change(table: CatalogTable, change: str) -> None:
         table.column(match["name"]).comment = match["comment"]
     elif match := _DROP_COLUMN.fullmatch(change):
         table.columns.remove(table.column(match["name"]))
+    elif match := _DROP_CONSTRAINT.fullmatch(change):
+        if table.pk_name == match["name"]:
+            table.pk_name = None
+            table.pk = []
+        else:
+            table.foreign_keys.remove(
+                next(key for key in table.foreign_keys if key.name == match["name"])
+            )
+    elif match := _ADD_PRIMARY_KEY.fullmatch(change):
+        table.pk_name = match["name"]
+        table.pk = _column_list(match["columns"])
+    elif match := _ADD_FOREIGN_KEY.fullmatch(change):
+        table.foreign_keys.append(
+            CatalogForeignKey(
+                match["name"],
+                _column_list(match["columns"]),
+                match["ref_db"],
+                match["ref_table"],
+                _column_list(match["ref_columns"]),
+            )
+        )
     else:
         raise AssertionError(f"The fake catalog cannot apply: {change}")
 
@@ -160,6 +216,41 @@ class FakeCatalog:
         if force_column_uppercase:
             result["name"] = result["name"].str.upper()
         return result
+
+    def get_pk(
+        self, hive_db: str, hive_table: str, quoted_columns: bool = False
+    ) -> str:
+        """The primary key columns, comma separated; "" without a key."""
+        columns = self._warehouse.tables[(hive_db, hive_table)].pk
+        if quoted_columns:
+            columns = [f"`{column}`" for column in columns]
+        return ",".join(columns)
+
+    def get_pk_name(self, hive_db: str, hive_table: str) -> str | None:
+        return self._warehouse.tables[(hive_db, hive_table)].pk_name
+
+    def get_fks(self, hive_db: str, hive_table: str) -> pd.DataFrame:
+        """One row per foreign key, sorted by name, as HiveMetastoreDirect
+        returns them."""
+        keys = sorted(
+            self._warehouse.tables[(hive_db, hive_table)].foreign_keys,
+            key=lambda key: key.name,
+        )
+        return pd.DataFrame(
+            [
+                (
+                    key.name,
+                    hive_db,
+                    hive_table,
+                    key.ref_db,
+                    key.ref_table,
+                    ",".join(key.columns),
+                    ",".join(key.ref_columns),
+                )
+                for key in keys
+            ],
+            columns=_FOREIGN_KEY_COLUMNS,
+        )
 
 
 class FakeHiveCursor:
