@@ -1,0 +1,46 @@
+-- jdbc
+select count(1) from orders;
+
+-- subprocess
+[
+  "sqoop",
+  "import",
+  "-D",
+  "mapreduce.job.user.classpath.first=true",
+  "-D",
+  "mapreduce.job.queuename=default",
+  "-D",
+  "oraoop.disabled=true",
+  "-D",
+  "yarn.timeline-service.enabled=false",
+  "-D",
+  "org.apache.sqoop.splitter.allow_text_splitter=False",
+  "-D",
+  "sqoop.parquet.logical_types.decimal.enable=false",
+  "-D",
+  "sqoop.avro.logical_types.decimal.enable=false",
+  "--autoreset-to-one-mapper",
+  "--class-name",
+  "dbimport",
+  "--fetch-size=10000",
+  "--as-parquetfile",
+  "--compress",
+  "--compression-codec",
+  "snappy",
+  "--target-dir",
+  "/apps/dbimport/testdb/orders/data",
+  "--outdir",
+  "<tempdir>",
+  "--connect",
+  "\"jdbc:mysql://source.example:3306/sourcedb\"",
+  "--username",
+  "user",
+  "--password-file",
+  "file://<tempdir>/jdbc_passwd",
+  "--num-mappers",
+  "1",
+  "--table",
+  "orders",
+  "--delete-target-dir"
+];
+

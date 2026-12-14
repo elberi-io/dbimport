@@ -2,7 +2,7 @@
 operation connected to the fakes of tests/sqlcapture.py."""
 
 import copy
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 import sqlalchemy as sa
@@ -12,12 +12,26 @@ from dbimport.operations import import_operations
 from tests.clock import STORED_NOW
 from tests.configdb import insert_row, set_driver_path
 from tests.sqlcapture import (
+    Answer,
     CatalogTable,
     FakeCatalog,
     FakeHiveCursor,
+    FakeJdbcCursor,
     FakeSpark,
     Warehouse,
 )
+
+
+@dataclass(frozen=True)
+class Source:
+    """The source database: its jdbc_connections_drivers.database_type and
+    JDBC URL."""
+
+    database_type: str
+    jdbc_url: str
+
+
+MYSQL = Source("MySQL", "jdbc:mysql://source.example:3306/sourcedb")
 
 HIVE_DB = "testdb"
 HIVE_TABLE = "orders"
@@ -56,15 +70,18 @@ class Scenario:
     existing: Mapping[str, CatalogTable] = field(default_factory=dict)
     # Spark statements that fail, by a part of their text, with the message.
     failing: Mapping[str, str] = field(default_factory=dict)
+    source: Source = MYSQL
+    source_answers: Sequence[Answer] = ()
+    hive_answers: Sequence[Answer] = ()
 
 
 def _add_import(conn: sa.Connection, scenario: Scenario) -> None:
-    set_driver_path(conn, "MySQL")
+    set_driver_path(conn, scenario.source.database_type)
     insert_row(
         conn,
         "jdbc_connections",
         dbalias=DBALIAS,
-        jdbc_url="jdbc:mysql://source.example:3306/sourcedb",
+        jdbc_url=scenario.source.jdbc_url,
     )
     common_config.Config().encrypt_user_password(DBALIAS, "user", "secret")
     for key, value in scenario.config.items():
@@ -120,7 +137,8 @@ def import_operation(
     conn: sa.Connection, warehouse: Warehouse, scenario: Scenario
 ) -> import_operations.Operation:
     """The import operation of HIVE_DB.HIVE_TABLE as the import command
-    builds it, connected to the fake catalog, HiveServer2 and Spark."""
+    builds it, connected to the fake catalog, HiveServer2, Spark and source
+    database."""
     _add_import(conn, scenario)
     operation = import_operations.Operation(HIVE_DB, HIVE_TABLE)
     config = operation.import_config
@@ -136,6 +154,12 @@ def import_operation(
     # mypy infers metastore from its first assignment; there is no catalog
     # protocol yet.
     operation.common_operations.metastore = FakeCatalog(warehouse)  # type: ignore[assignment]
-    operation.common_operations.hive_cursor = FakeHiveCursor(warehouse)
+    operation.common_operations.hive_cursor = FakeHiveCursor(
+        warehouse, scenario.hive_answers
+    )
     operation.spark = FakeSpark(warehouse, scenario.failing)
+    assert config.common_config is not None
+    config.common_config.jdbc_cursor = FakeJdbcCursor(
+        warehouse, scenario.source_answers
+    )
     return operation

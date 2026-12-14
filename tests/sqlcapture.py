@@ -1,13 +1,16 @@
-"""Fakes for the Hive catalog, HiveServer2 and Spark that record the SQL
-DBImport sends, and the check against the expected SQL files.
+"""Fakes for the Hive catalog, HiveServer2, Spark, the source database and
+subprocesses that record the SQL and commands DBImport sends, and the
+check against the expected SQL files.
 
 The expected files in tests/fixtures/sql/ are generated: to change them,
 run the tests with DBIMPORT_UPDATE_EXPECTED_SQL=1 and review the diff.
 """
 
+import json
 import os
 import re
-from collections.abc import Mapping
+import subprocess
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
@@ -253,15 +256,68 @@ class FakeCatalog:
         )
 
 
-class FakeHiveCursor:
-    """A PyHive cursor whose statements finish at once without a result
-    set, as DDL and DML do on HiveServer2."""
+@dataclass(frozen=True)
+class Answer:
+    """The one result row of a query whose text contains part."""
 
-    def __init__(self, warehouse: Warehouse) -> None:
+    part: str
+    columns: tuple[str, ...]
+    row: tuple[object, ...]
+
+
+def _answer(answers: Sequence[Answer], query: str) -> Answer | None:
+    return next((answer for answer in answers if answer.part in query), None)
+
+
+class FakeJdbcCursor:
+    """A jaydebeapi cursor of the source database. Each query is recorded
+    and answered by the first answer whose part it contains; a query
+    without an answer fails the test."""
+
+    def __init__(self, warehouse: Warehouse, answers: Sequence[Answer]) -> None:
         self._warehouse = warehouse
+        self._answers = answers
+        self._result: Answer | None = None
+
+    def execute(self, query: str) -> None:
+        self._warehouse.record("jdbc", query)
+        self._result = _answer(self._answers, query)
+        if self._result is None:
+            raise AssertionError(f"The fake source database cannot answer: {query}")
+
+    def _row(self) -> Answer:
+        assert self._result is not None
+        return self._result
+
+    @property
+    def description(self) -> list[tuple[str]]:
+        return [(column,) for column in self._row().columns]
+
+    def fetchone(self) -> tuple[object, ...]:
+        return self._row().row
+
+    def fetchall(self) -> list[tuple[object, ...]]:
+        return [self._row().row]
+
+
+class FakeHiveCursor:
+    """A PyHive cursor whose statements finish at once. A statement that
+    contains the part of an answer returns its row; any other has no
+    result set, as DDL and DML on HiveServer2."""
+
+    def __init__(self, warehouse: Warehouse, answers: Sequence[Answer] = ()) -> None:
+        self._warehouse = warehouse
+        self._answers = answers
+        self._result: Answer | None = None
 
     def execute(self, operation: str, async_: bool = False) -> None:
         self._warehouse.record("hive", operation)
+        self._result = _answer(self._answers, operation)
+
+    @property
+    def description(self) -> list[tuple[str]]:
+        assert self._result is not None
+        return [(column,) for column in self._result.columns]
 
     def poll(self) -> SimpleNamespace:
         # Field names of the Thrift structs TGetOperationStatusResp and
@@ -275,7 +331,9 @@ class FakeHiveCursor:
         return []
 
     def fetchall(self) -> list[tuple[object, ...]]:
-        raise exc.ProgrammingError("No result set")
+        if self._result is None:
+            raise exc.ProgrammingError("No result set")
+        return [self._result.row]
 
     def close(self) -> None:
         pass
@@ -298,16 +356,131 @@ def pyspark_stub_modules() -> dict[str, ModuleType]:
     return {"pyspark": pyspark, "pyspark.sql": sql, "pyspark.sql.utils": utils}
 
 
+def _literal(value: object) -> str:
+    return json.dumps(value) if isinstance(value, str) else repr(value)
+
+
+class _CallChain:
+    """Records a builder chain such as read.format(...).option(...) and
+    writes it to the warehouse when its last call comes."""
+
+    def __init__(self, warehouse: Warehouse, engine: str) -> None:
+        self._warehouse = warehouse
+        self._engine = engine
+        self._calls: list[str] = []
+
+    def _add(self, name: str, *args: object) -> None:
+        self._calls.append(f"{name}({', '.join(_literal(arg) for arg in args)})")
+
+    def _record(self) -> None:
+        self._warehouse.record(self._engine, "\n  .".join(self._calls))
+
+
+class FakeDataFrameReader(_CallChain):
+    """spark.read; the value of the password option is not recorded."""
+
+    def __init__(self, warehouse: Warehouse) -> None:
+        super().__init__(warehouse, "spark read")
+
+    def format(self, source: str) -> "FakeDataFrameReader":
+        self._add("format", source)
+        return self
+
+    def option(self, key: str, value: object) -> "FakeDataFrameReader":
+        self._add("option", key, "<password>" if key == "password" else value)
+        return self
+
+    def load(self, *paths: str) -> "FakeDataFrame":
+        self._add("load", *paths)
+        self._record()
+        return FakeDataFrame(self._warehouse)
+
+
+class FakeDataFrameWriter(_CallChain):
+    def __init__(self, warehouse: Warehouse) -> None:
+        super().__init__(warehouse, "spark write")
+
+    def mode(self, save_mode: str) -> "FakeDataFrameWriter":
+        self._add("mode", save_mode)
+        return self
+
+    def format(self, source: str) -> "FakeDataFrameWriter":
+        self._add("format", source)
+        return self
+
+    def save(self, path: str) -> None:
+        self._add("save", path)
+        self._record()
+
+
+class FakeDataFrame:
+    """A DataFrame of ROWS rows; every aggregate of it is AGGREGATE."""
+
+    ROWS = 3
+    AGGREGATE = 42
+
+    def __init__(self, warehouse: Warehouse) -> None:
+        self._warehouse = warehouse
+
+    @property
+    def write(self) -> FakeDataFrameWriter:
+        return FakeDataFrameWriter(self._warehouse)
+
+    def count(self) -> int:
+        return self.ROWS
+
+    def groupBy(self, *columns: str) -> "FakeDataFrame":  # noqa: N802 - the name in pyspark
+        return self
+
+    def max(self, *columns: str) -> "FakeDataFrame":
+        return self
+
+    def first(self) -> tuple[int]:
+        return (self.AGGREGATE,)
+
+
+class FakeProcess:
+    """A process that has finished without output and with exit code 0."""
+
+    stdout = SimpleNamespace(readline=lambda: b"", readlines=lambda: [])
+
+    def poll(self) -> int:
+        return 0
+
+    def communicate(self) -> tuple[bytes, bytes]:
+        return b"", b""
+
+
+class FakeSubprocess:
+    """The subprocess module for code that starts sqoop and hdfs: Popen
+    records the command, one argument per line."""
+
+    PIPE = subprocess.PIPE
+    STDOUT = subprocess.STDOUT
+
+    def __init__(self, warehouse: Warehouse) -> None:
+        self._warehouse = warehouse
+
+    def Popen(self, args: Sequence[str], **kwargs: object) -> FakeProcess:  # noqa: N802 - the name of subprocess.Popen
+        self._warehouse.record("subprocess", json.dumps(list(args), indent=2))
+        return FakeProcess()
+
+
 class FakeSpark:
-    """A SparkSession that records the statements given to sql(). A
-    statement that contains a key of failing raises StubAnalysisError
-    with its value and changes no table."""
+    """A SparkSession that records the statements given to sql() and the
+    reads and writes of its DataFrames. A statement that contains a key
+    of failing raises StubAnalysisError with its value and changes no
+    table."""
 
     def __init__(
         self, warehouse: Warehouse, failing: Mapping[str, str] | None = None
     ) -> None:
         self._warehouse = warehouse
         self._failing = failing or {}
+
+    @property
+    def read(self) -> FakeDataFrameReader:
+        return FakeDataFrameReader(self._warehouse)
 
     def sql(self, statement: str) -> None:
         for part, message in self._failing.items():
