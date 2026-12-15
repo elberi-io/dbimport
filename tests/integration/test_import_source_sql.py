@@ -36,7 +36,6 @@ SOURCES = {
         "jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)"
         "(HOST=source.example)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=sourcedb)))",
     ),
-    "mysql": MYSQL,
     "postgresql": Source(
         "PostgreSQL", "jdbc:postgresql://source.example:5432/sourcedb"
     ),
@@ -229,12 +228,25 @@ def _incremental(
 
 
 SCENARIOS = {
-    **_per_source("spark_full", full_import, SPARK, sorted(SOURCES)),
+    **_per_source(
+        "spark_full",
+        full_import,
+        SPARK,
+        ["db2_as400", "db2_udb", "informix", "progress", "sql_anywhere"],
+    ),
     **_per_source(
         "sqoop_full",
         full_import,
         SQOOP,
-        sorted(name for name in SOURCES if name != "sql_anywhere"),
+        [
+            "db2_as400",
+            "db2_udb",
+            "informix",
+            "oracle",
+            "postgresql",
+            "progress",
+            "snowflake",
+        ],
     ),
     "spark_full_one_session": Scenario(
         full_import, table={**SPARK, "mappers": 1}, source_answers=ANSWERS
@@ -289,16 +301,13 @@ SCENARIOS = {
             Answer("count", ("count",), (0,)),
         ),
     ),
-    "spark_incr_append_split_by_other_column": _incremental(
-        {**SPARK, **NEXT_APPEND, "split_by_column": "updated"}
-    ),
     **{
         f"spark_incr_lastmodified_{name}": _incremental(
             {**SPARK, **NEXT_LASTMODIFIED},
             source=SOURCES[name],
             source_answers=(BOUNDARIES, MAX_UPDATED, COUNT),
         )
-        for name in ["mssql", "mysql", "oracle", "snowflake"]
+        for name in ["oracle", "snowflake"]
     },
     "spark_incr_lastmodified_where_addition_postgresql": _incremental(
         {

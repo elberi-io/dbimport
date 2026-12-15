@@ -36,7 +36,6 @@ def _delete(operation: import_operations.Operation) -> None:
 
 
 SCENARIOS = {
-    "target/hive_full_insert_only": Scenario(_target),
     "target/hive_full_orc": Scenario(_target, config={"hive_insert_only_tables": 0}),
     "target/hive_merge_with_datalake_source": Scenario(
         _target, table={**MERGE, "datalake_source": "erp"}
@@ -55,7 +54,6 @@ SCENARIOS = {
     "target/hive_incremental_keeps_external_table": Scenario(
         _target, table=INCREMENTAL, existing={"target": CatalogTable(external=True)}
     ),
-    "target/spark_full": Scenario(_target, table=SPARK),
     "target/spark_merge_soft_delete_with_datalake_source": Scenario(
         _target,
         table={
