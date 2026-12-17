@@ -33,6 +33,14 @@ _ALTER_TABLE = re.compile(
     r"alter table (?:`?\w+`?\.)?`(?P<db>[^`]+)`\.`(?P<table>[^`]+)` (?P<change>.*)",
     re.DOTALL,
 )
+# The CREATE of export_operations.create_export_temp_table.
+_CREATE_EXPORT_TEMP_TABLE = re.compile(
+    r"create table `(?P<db>[^`]+)`\.`(?P<table>[^`]+)` \((?P<columns>.*)\) "
+    r"STORED AS ORC TBLPROPERTIES \('orc\.compress'='ZLIB'\)"
+)
+_CREATED_COLUMN = re.compile(
+    rf"`(?P<name>\w+)` {_TYPE}(?: COMMENT \"(?P<comment>[^\"]*)\")?"
+)
 _ADD_COLUMN = re.compile(
     rf"add columns \(\s*{_NAME} {_TYPE}(?: comment \"(?P<comment>[^\"]*)\")?\s*\)\s*",
     re.IGNORECASE,
@@ -107,9 +115,10 @@ class Warehouse:
     """Tables of the fake catalog and the SQL sent to Hive and Spark, in
     order, each as (engine, statement).
 
-    The column and key changes in the recorded SQL are applied to the tables, as
-    the metastore would show them to the next read. A Hive change column
-    without a comment keeps the comment the column had.
+    The CREATE of an export temp table and the column and key changes in
+    the recorded SQL are applied to the tables, as the metastore would show
+    them to the next read. A Hive change column without a comment keeps the
+    comment the column had.
     """
 
     tables: dict[tuple[str, str], CatalogTable] = field(default_factory=dict)
@@ -120,6 +129,14 @@ class Warehouse:
         dropped = _DROP_TABLE.match(statement)
         if dropped:
             self.tables.pop((dropped.group(1), dropped.group(2)), None)
+        created = _CREATE_EXPORT_TEMP_TABLE.fullmatch(statement)
+        if created:
+            self.tables[(created["db"], created["table"])] = CatalogTable(
+                columns=[
+                    CatalogColumn(column["name"], column["type"], column["comment"])
+                    for column in _CREATED_COLUMN.finditer(created["columns"])
+                ]
+            )
         altered = _ALTER_TABLE.match(statement)
         if altered:
             table = self.tables[(altered["db"], altered["table"])]
