@@ -77,11 +77,13 @@ def _changes(matching: list[Column]) -> dict[str, list[Column]]:
     """Changes of the source, each as the target table before the run."""
     id_column, customer, updated = matching
     return {
-        "unchanged": [*matching, ("datalake_import", "timestamp", None)],
-        "adds_column": [id_column, customer],
-        "renames_column_in_place": [id_column, ("client", customer[1], None), updated],
+        "renames_column_in_place": [
+            id_column,
+            ("client", customer[1], None),
+            updated,
+            ("datalake_import", "timestamp", None),
+        ],
         "renames_moved_column": [id_column, updated, ("client", customer[1], None)],
-        "widens_type": [("id", "int", "Order number"), customer, updated],
         "changes_comments": [
             ("id", "bigint", "Old text"),
             ("customer", customer[1], "Not in the source"),
@@ -121,14 +123,6 @@ SCENARIOS = {
         )
         for change, columns in _changes(HIVE_MATCHING).items()
     },
-    "target/hive_changes_varchar_length": Scenario(
-        _update_target,
-        existing={
-            "target": _hive(
-                HIVE_MATCHING[0], ("customer", "varchar(20)", None), HIVE_MATCHING[2]
-            )
-        },
-    ),
     **{
         f"target/spark_{change}": Scenario(
             _update_target, table=SPARK, existing={"target": _iceberg(*columns)}

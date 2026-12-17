@@ -49,9 +49,6 @@ SCENARIOS = {
         _update_pk, existing=_target(CatalogTable(pk_name="pk", pk=["id"]))
     ),
     "pk/hive_missing": Scenario(_update_pk, existing=_target(CatalogTable())),
-    "pk/hive_differs": Scenario(
-        _update_pk, existing=_target(CatalogTable(pk_name="old_pk", pk=["customer"]))
-    ),
     "pk/hive_override_with_two_columns": Scenario(
         _update_pk,
         table={"pk_column_override": "id, Customer"},

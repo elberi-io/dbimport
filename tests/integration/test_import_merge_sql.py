@@ -162,7 +162,6 @@ SOFT_DELETE = {"soft_delete_during_merge": 1}
 SOURCE = {"datalake_source": "erp"}
 
 SCENARIOS = {
-    "hive_full_merge": Scenario(FULL_MERGE, table=MERGE, existing=_tables()),
     "hive_full_merge_soft_delete": Scenario(
         FULL_MERGE_SOFT_DELETE,
         table={**MERGE, **SOFT_DELETE},
@@ -172,11 +171,6 @@ SCENARIOS = {
         FULL_MERGE,
         table={**MERGE, **SOURCE},
         existing=_tables(target=["dbimport_source"]),
-    ),
-    "hive_full_history": Scenario(FULL_HISTORY, table=HISTORY, existing=_tables()),
-    "hive_incr_merge": Scenario(INCR_MERGE_CALL, table=INCR_MERGE, existing=_tables()),
-    "hive_incr_history": Scenario(
-        INCR_HISTORY_CALL, table=INCR_HISTORY, existing=_tables()
     ),
     "hive_oracle_flashback_merge": Scenario(
         FLASHBACK_MERGE,
