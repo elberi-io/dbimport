@@ -93,6 +93,14 @@ class Scenario:
     # target table definition returns them; None if there is no target
     # table.
     existing_target: Sequence[CatalogColumn] | None = None
+    # export_tables settings.
+    table: Mapping[str, object] = field(default_factory=dict)
+    # The columns of the export temp table in Hive before the run; None if
+    # there is none.
+    existing_temp: Sequence[CatalogColumn] | None = None
+    hive_answers: Sequence[Answer] = ()
+    # Answers of the target database before the one to "does it exist".
+    target_answers: Sequence[Answer] = ()
 
 
 def _add_export(conn: sa.Connection, scenario: Scenario) -> None:
@@ -112,6 +120,7 @@ def _add_export(conn: sa.Connection, scenario: Scenario) -> None:
             "hive_table": HIVE_TABLE,
             "export_type": "full",
             "export_tool": "sqoop",
+            **scenario.table,
         },
     )
     table_id = conn.execute(
@@ -149,16 +158,24 @@ def export_operation(
     # mypy infers metastore from its first assignment; there is no catalog
     # protocol yet.
     common.metastore = FakeCatalog(warehouse)  # type: ignore[assignment]
-    common.hive_cursor = FakeHiveCursor(warehouse)
+    common.hive_cursor = FakeHiveCursor(warehouse, scenario.hive_answers)
     operation = export_operations.Operation(
         DBALIAS, scenario.target_schema, TARGET_TABLE
     )
+    if scenario.existing_temp is not None:
+        config = operation.export_config
+        temp_table = (config.hive_export_temp_db, config.hive_export_temp_table)
+        warehouse.tables[temp_table] = CatalogTable(
+            columns=copy.deepcopy(list(scenario.existing_temp))
+        )
     target_config = operation.export_config.common_config
     assert target_config is not None
     existing = scenario.existing_target
     target = FakeTarget(existing or [])
     target_config.jdbc_cursor = FakeJdbcCursor(
-        warehouse, [TABLE_MISSING if existing is None else TABLE_EXISTS], target
+        warehouse,
+        [*scenario.target_answers, TABLE_MISSING if existing is None else TABLE_EXISTS],
+        target,
     )
 
     def read_definition(
